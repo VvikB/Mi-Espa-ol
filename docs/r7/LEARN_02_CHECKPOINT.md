@@ -38,3 +38,9 @@ This checkpoint proves source changes only, not green CI or live functional qual
 - Code commits: `d106303` Web strict bug; `3a43bec` browser-state VM test; `80d5753` review signal; `3f6e294` Expo UI; `75ede7e` regression; `7e9a96f` CI inclusion.
 - QA **OPEN**: files saved via GitHub; actual execution of test suite / HTML preview / Expo iOS bundle / physical iPhone / real Web browser / owner sign-off is not claimed. Regression and owner acceptance are required before VISUAL-01 or LEARN-02 can be closed as a major product pass.
 - Safety: no state migration, deletion, import, archive upload or changes to the 16 original grammar sheets, word counts and lesson IDs. Roll back code commits only, never user data.
+
+## LEARN-02 accessibility/navigation hardening — 2026-11-30
+- Web R7 cockpit `src/adaptive/web.js` now gives explanatory fallback when optional `LessonUI.show` or `setLib` handler is absent. Previously selecting a lesson did nothing, and missing library handler closed the cockpit without showing its warning.
+- Expanded `tests/web-study-save.test.cjs` with navigation fallback and library fallback cases. Existing test suite is already referenced by R7 workflow; no additional dependencies.
+- Code commits: `82100ba` Web UI fallback, `9370fb2` browser VM regressions. This is a targeted correction; unrelated course and state files untouched.
+- QA: source saved and readback pending. No green CI, real browser, Expo bundle, iPhone, device audio, or owner-acceptance proof. Do not close VISUAL-01 or LEARN-02.
