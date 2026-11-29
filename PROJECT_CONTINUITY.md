@@ -69,6 +69,11 @@
 - `mobile/journey.js` exposes pending objectively wrong review separately from lesson completion. `mobile/App.js` says completed with errors when appropriate; past results and course record remain unchanged. Details, commit list, rollback and QA: `docs/r7/LEARN_02_CHECKPOINT.md`.
 - GitHub code save confirmed. NOT YET VERIFIED: test execution, CI run, Expo bundle, physical iPhone, real HTML browser, owner acceptance. VISUAL-01 and LEARN-02 still OPEN, no historic product pass deducted. Next mandatory action: run Node tests and build both platforms, inspect actual screenshots, test iPhone TTS/zoom/persistence, then advance lesson pedagogy.
  
+## LEARN-02 — проверка доступности HTML переходов (2026-11-30)
+- Web R7 `src/adaptive/web.js`: если обработчики LessonUI или setLib отсутствуют, кнопки не должны молчать или закрывать панель; теперь показывается понятное сообщение. Добавлены два регрессионных сценария в `tests/web-study-save.test.cjs`.
+- Сохранено через GitHub: `82100ba` и `9370fb2`, дополнен `docs/r7/LEARN_02_CHECKPOINT.md` (`b77b7b8`). Ни хранилище, ни учебные материалы, ни обе версии курса не мигрировали.
+- Честные статусы: SOURCE SAVED, тесты/CI/browser/iPhone/OWNER UNVERIFIED; VISUAL-01 и LEARN-02 открыты. Следующий gate — реально запустить Node tests, HTML preview, Expo iOS bundle и проверить физический iPhone (звук/оригиналы/прогресс); считать продуктовый проход закрытым только после доказательств.
+
 ## НЕПРЕЛОЖНЫЙ ПРОТОКОЛ СОХРАНЕНИЯ (для каждого крупного прохода)
 1. Сначала читать этот файл, `AGENTS.md`, R7 STATUS, действующую спецификацию, `git status`, ветку/HEAD; затем только файлы задачи. Не проводить бессмысленный полный повторный аудит.
 2. Перед кодом сохранить задачу, её одобрение, scope, базовый SHA, критерии QA, способ rollback; не обнулять данные и не сокращать контент.
