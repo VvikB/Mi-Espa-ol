@@ -28,7 +28,11 @@ function begin(state,lessonId) {
  if(!lesson) throw Error('Неизвестный урок');
  const p=clone(read(state));
  if(p.active && p.active.lessonId===lessonId) return withCourse(state,p);
- p.active={lessonId,step:0,startedAt:Date.now()};
+ // Resume the first unanswered authored step after switching lessons.
+ // Completed lessons can still be retaken deliberately from step 0.
+ const firstUnanswered=lesson.tasks.findIndex(task=>p.results[task.id]===undefined);
+ const step=p.completedLessons[lessonId]?0:(firstUnanswered<0?0:firstUnanswered);
+ p.active={lessonId,step,startedAt:Date.now()};
  return withCourse(state,p);
 }
 function norm(s){return String(s||'').trim().toLocaleLowerCase('es').normalize('NFC').replace(/[¿¡!?.,;:]/g,'').replace(/\s+/g,' ');}
