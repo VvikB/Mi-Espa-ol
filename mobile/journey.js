@@ -9,10 +9,15 @@ function journey(state){
   const progress=learning.lessonProgress(state,lesson.id);
   const isActive=course.active?.lessonId===lesson.id;
   const status=isActive?'active':progress.completed?'completed':progress.done>0?'started':'available';
+  // Completion means all steps visited, not every checked answer correct.
+  const needsReview=lesson.tasks.some(task=>{
+   const graded=course.results[task.id],review=course.taskReviews?.[task.id];
+   return review?review.needsWork===true:graded?.objective===true&&graded.ok===false;
+  });
   return {id:lesson.id,index,level:lesson.level||lesson.id.split('-')[0],
    title:lesson.title,objective:lesson.objective,estimatedMinutes:lesson.estimatedMinutes,
    originalMaterials:(lesson.originalMaterials||[]).slice(),status,
-   completedSteps:progress.done,totalSteps:progress.total,
+   completedSteps:progress.done,totalSteps:progress.total,needsReview,
    checked:progress.checked,correct:progress.correct,
    nextStep:isActive?course.active.step+1:null};
  });
