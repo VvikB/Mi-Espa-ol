@@ -35,3 +35,15 @@ test('Web design mirrors the shared tokens without changing R6 storage contract'
  assert.match(web,/setLib\('originals'\)/);
  assert.doesNotMatch(web,/localStorage\.clear\(|\.removeItem\(/);
 });
+
+test('LEARN-02 preserves real-only Expo course map and Web R6 lesson route',()=>{
+ const journey=fs.readFileSync(path.join(base,'mobile/journey.js'),'utf8');
+ assert.match(journey,/const LEVELS=\['A1','A2','B1','B2'\]/);
+ assert.match(journey,/status:items.length\?'available':'not-published'/);
+ assert.match(expo,/journeyModel\.journey\(store\)/);
+ assert.match(expo,/Мой учебный маршрут/);
+ assert.match(expo,/lessonJourney\.nextLessonId/);
+ assert.match(web,/data-r7-route-lesson/);
+ assert.match(web,/LessonUI\.show\(b\.dataset\.r7RouteLesson\)/);
+ assert.match(expo,/const KEY='mi-espanol-r7-native-preview-v1'/);
+});
