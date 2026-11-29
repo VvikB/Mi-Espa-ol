@@ -51,3 +51,11 @@ This checkpoint proves source changes only, not green CI or live functional qual
 - Added regression cases to `tests/mobile-course.test.cjs` (dynamic resume boundary) and `tests/premium-visual.test.cjs` (accent keyboard feedback reset). Existing R7 workflow already includes both files.
 - Commits: `0a24a9c` resume boundary, `07e644c` native accent input, `0f557e9` resume test, `1a5a3e5` visual contract.
 - **Release status unchanged**: NODE TEST RUN / GITHUB ACTIONS / HTML REAL BROWSER / EXPO iOS BUNDLE / PHYSICAL iPHONE / OWNER acceptance not yet proven. Git clone in execution container still failed host DNS. No new course content, no migration, no state reset. Do not count an official historical product pass until acceptance.
+
+## LEARN-02 cross-lesson resume fix — 2026-11-30
+- **Root cause:** `mobile/learning.js::begin` always reset `active.step` to 0 when returning to a previously started lesson after switching to another. Previously saved task results were preserved, but the student was forced to repeat previously answered tasks. No saved-state schema version change required.
+- **Fix:** on starting a lesson without matching active pointer, derive the earliest unanswered canonical task from `results` by stable ID. For a lesson with completion marker, a deliberate retake still starts at step 0. Same-lesson active resume is unchanged. `mobile/App.js` route action directly starts/resumes in-progress lessons rather than merely opening their description.
+- **Tests:** two new cases in `tests/mobile-course.test.cjs` for switch→return and deliberate retake. After changes, 6/6 executable targeted JavaScript checks passed in isolated V8 using fresh code fetched from GitHub. These are NOT the complete Node suite, CI, Expo bundling, live browser or iPhone verification.
+- **Commits:** `e16d375` resume fix, `9b1b669` tests, `cf76613` Expo continuation action.
+- **Safety:** no migration, no original-material edits, no deletion or resetting of existing R6/Expo data. Rollback with code revert only.
+- **Still open:** full CI, Node suite, HTML build/browser QA, Expo export, iPhone TTS and originals zoom, backups and owner approval. VISUAL-01 / LEARN-02 remain unaccepted product packages.
