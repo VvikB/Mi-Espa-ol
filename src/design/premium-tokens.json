@@ -1,0 +1,28 @@
+{
+  "name": "Mi Español Premium Academy",
+  "version": 1,
+  "colors": {
+    "navy": "#18314E",
+    "ink": "#24394F",
+    "muted": "#61748A",
+    "accent": "#256DAB",
+    "sky": "#E7F2FA",
+    "white": "#FFFFFF",
+    "line": "#DCE7EF",
+    "background": "#F8F7F3",
+    "gold": "#B58C56",
+    "hero": "#E8F0F5",
+    "softGold": "#F6EFE4"
+  },
+  "radii": {
+    "panel": 22,
+    "button": 14,
+    "stat": 16,
+    "chip": 12
+  },
+  "spacing": {
+    "screen": 20,
+    "panel": 18,
+    "section": 16
+  }
+}
