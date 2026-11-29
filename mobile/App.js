@@ -194,6 +194,7 @@ export default function App(){
  const active=course.active;
  const opened=lessonId&&learning.COURSE.lessons.find(l=>l.id===lessonId);
  const currentTask=opened&&active?.lessonId===opened.id?opened.tasks[active.step]:null;
+ const taskFeedback=feedback&&currentTask?feedbackModel.feedbackFor(currentTask,feedback):null;
  const due=learning.COURSE.lessons.filter(l=>!learning.lessonProgress(store,l.id)?.completed).length;
  const found=learning.COURSE.words.filter(w=>(w.es+' '+w.ru+' '+w.cat).toLocaleLowerCase().includes(wordSearch.toLocaleLowerCase())).slice(0,80);
  const grammar=learning.COURSE.atlas[section],table=grammar.tables[tableIndex]||grammar.tables[0];
@@ -265,19 +266,19 @@ export default function App(){
       {transcript&&<><Text style={s.spanish}>{currentTask.text}</Text><Note>Результат учитывается как чтение, а не аудирование.</Note></>}
     </>}
     {!currentTask.stage&&['input','reading','listening'].includes(currentTask.type)&&<>
-      {!!currentTask.options.length?learning.optionsFor(currentTask).map((x,i)=><Pressable key={i} onPress={()=>setAnswer(x)} style={[s.option,answer===x&&s.optionSelected]}><Text style={s.body}>{x}</Text></Pressable>):
-        <><TextInput value={answer} onChangeText={setAnswer} accessibilityLabel="Ответ на испанском" autoCapitalize="none" autoCorrect={false} style={s.input} placeholder="Respuesta en español"/><View style={s.chips}>{'áéíóúüñ¿¡'.split('').map(c=>chip(c,()=>setAnswer(v=>v+c)))}</View></>}
+      {!!currentTask.options.length?learning.optionsFor(currentTask).map((x,i)=><Pressable key={i} onPress={()=>{setAnswer(x);setFeedback(null);}} style={[s.option,answer===x&&s.optionSelected]}><Text style={s.body}>{x}</Text></Pressable>):
+        <><TextInput value={answer} onChangeText={v=>{setAnswer(v);setFeedback(null);}} accessibilityLabel="Ответ на испанском" autoCapitalize="none" autoCorrect={false} style={s.input} placeholder="Respuesta en español"/><View style={s.chips}>{'áéíóúüñ¿¡'.split('').map(c=>chip(c,()=>setAnswer(v=>v+c)))}</View></>}
     </>}
     {!currentTask.stage&&['writing','speaking'].includes(currentTask.type)&&<>
      <TextInput multiline value={answer} onChangeText={setAnswer} accessibilityLabel="Собственный текст или заметка" style={[s.input,{minHeight:110,textAlignVertical:'top'}]} placeholder="Напиши свои фразы…"/>
      <Note>Свободный текст и произношение не оцениваются автоматически. Это самопроверка.</Note>
     </>}
-    {feedback&&<View style={s.feedbackPanel}>
-      <Text style={s.h3}>{feedbackModel.feedbackFor(currentTask,feedback).title}</Text>
-      <Text style={s.body}>{feedbackModel.feedbackFor(currentTask,feedback).description}</Text>
-      {feedbackModel.feedbackFor(currentTask,feedback).showExpected&&<Text style={s.spanish}>Правильный вариант: {feedbackModel.feedbackFor(currentTask,feedback).expected}</Text>}
-      {!!feedbackModel.feedbackFor(currentTask,feedback).explanation&&<Note>{feedbackModel.feedbackFor(currentTask,feedback).explanation}</Note>}
-      <Note>{feedbackModel.feedbackFor(currentTask,feedback).nextAction}</Note>
+    {taskFeedback&&<View style={s.feedbackPanel}>
+      <Text style={s.h3}>{taskFeedback.title}</Text>
+      <Text style={s.body}>{taskFeedback.description}</Text>
+      {taskFeedback.showExpected&&<Text style={s.spanish}>Правильный вариант: {taskFeedback.expected}</Text>}
+      {!!taskFeedback.explanation&&<Note>{taskFeedback.explanation}</Note>}
+      <Note>{taskFeedback.nextAction}</Note>
     </View>}
     {feedback||currentTask.stage||currentTask.type==='gap'?<Action onPress={()=>nextTask(currentTask)}>{active.step===opened.tasks.length-1?'Завершить урок':'Следующий шаг →'}</Action>:
       <Action onPress={()=>submitTask(currentTask)}>Проверить ответ</Action>}
