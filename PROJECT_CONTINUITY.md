@@ -63,6 +63,12 @@
 - GitHub сохранение и повторное чтение необходимо подтвердить после этого checkpoint. Никакого Node-test/CI/browser/iPhone/OWNER PASS пока не заявлять; попытка `git ls-remote` в контейнере снова завершилась DNS error. LEARN-02 и VISUAL-01 не считаются закрытыми проходами.
 - Следующий шаг: локальный запуск всех тестов и сборок через Codex/на Mac, реальная проверка iPhone и HTML, затем развитие объяснений и проверки понимания на обоих клиентах.
 
+## LEARN-02 latest QA hardening — 2026-11-30
+- Fixed `src/adaptive/web.js` strict-mode ReferenceError after writing available minutes/manual study: removed unbound `state` assignment; StateStore readback remains.
+- New runnable VM test `tests/web-study-save.test.cjs` and additional `tests/native-journey.test.cjs` review-warning scenario; CI R7 workflow includes both.
+- `mobile/journey.js` exposes pending objectively wrong review separately from lesson completion. `mobile/App.js` says completed with errors when appropriate; past results and course record remain unchanged. Details, commit list, rollback and QA: `docs/r7/LEARN_02_CHECKPOINT.md`.
+- GitHub code save confirmed. NOT YET VERIFIED: test execution, CI run, Expo bundle, physical iPhone, real HTML browser, owner acceptance. VISUAL-01 and LEARN-02 still OPEN, no historic product pass deducted. Next mandatory action: run Node tests and build both platforms, inspect actual screenshots, test iPhone TTS/zoom/persistence, then advance lesson pedagogy.
+ 
 ## НЕПРЕЛОЖНЫЙ ПРОТОКОЛ СОХРАНЕНИЯ (для каждого крупного прохода)
 1. Сначала читать этот файл, `AGENTS.md`, R7 STATUS, действующую спецификацию, `git status`, ветку/HEAD; затем только файлы задачи. Не проводить бессмысленный полный повторный аудит.
 2. Перед кодом сохранить задачу, её одобрение, scope, базовый SHA, критерии QA, способ rollback; не обнулять данные и не сокращать контент.
