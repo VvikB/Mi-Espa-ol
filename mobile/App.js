@@ -99,6 +99,8 @@ export default function App(){
   }catch(e){setSpeechStatus('Не удалось проверить голоса: '+e.message);Alert.alert('Диагностика голоса',e.message);}
  }
  function openLesson(id){
+  // Invalidate callbacks from a different lesson's TTS before navigation.
+  speechSerial.current++;Speech.stop().catch(()=>{});
   setLessonId(id);setTab('lessons');setFeedback(null);setAnswer('');setHeard(false);setSpeechCompleted(false);setTranscript(false);
   setShowTranslation(false);setShowReference(false);
  }
