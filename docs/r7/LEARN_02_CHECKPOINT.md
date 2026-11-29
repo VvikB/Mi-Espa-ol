@@ -59,3 +59,18 @@ This checkpoint proves source changes only, not green CI or live functional qual
 - **Commits:** `e16d375` resume fix, `9b1b669` tests, `cf76613` Expo continuation action.
 - **Safety:** no migration, no original-material edits, no deletion or resetting of existing R6/Expo data. Rollback with code revert only.
 - **Still open:** full CI, Node suite, HTML build/browser QA, Expo export, iPhone TTS and originals zoom, backups and owner approval. VISUAL-01 / LEARN-02 remain unaccepted product packages.
+
+## LEARN-02 listening-integrity checkpoint — 2026-11-30
+**Root cause identified:** the Expo screen could retain a previously checked listening result in the local `feedback` state after the student restarted speech or opened a transcript. `nextTask` previously used this cached result without re-evaluating audio evidence, potentially counting listening that no longer qualified for an objective grade.
+
+**Implemented in `r7-adaptive-learning`:**
+- `mobile/learning.js`: pure `reassessBeforeSave(task, answer, flags)` re-evaluates from current answer and current `heard`, `speechCompleted`, `transcript` flags before any learning result or activity event is written. Requires prior check for non-study tasks, rejects a changed answer, and keeps self-assessed speech/writing nonobjective. Does not alter schema, existing saved grades or lesson IDs.
+- `mobile/App.js`: `nextTask` saves freshly checked evaluation; `submitTask` only accepts hearing with confirmed finished speech. Restarting audio, opening transcript and subsequently confirming audio invalidate old feedback. Navigation between lessons increments the speech token and stops prior TTS to prevent stale completion callbacks.
+- `tests/mobile-course.test.cjs`: three regression scenarios (post-check audio evidence, stale answer/unchecked task, self/study grading). `tests/premium-visual.test.cjs`: code-level UI contract for reset pathways. Both files are already included in the R7 workflow.
+- Commits: `74510ed` logic, `c44d4f3` Expo, `1c3cf57` cross-lesson speech reset, `f47c06f` model tests, `e8f7cec` UI contract.
+
+**Executed verification:** nine distinct targeted JavaScript assertions over the latest GitHub-fetched module were actually evaluated in an isolated V8 runtime: **9/9 PASS**. Cases included successful listening, transcript after success, replay, unfinished speech, changed answer, unchecked answer, free speaking, study exposure and UI wiring.
+
+**Not verified:** full native Node test suite, official GitHub Actions runs, Expo iOS export, real HTML/browser rendering, iPhone speaker TTS or owner visuals. Container git clone fails DNS. This incremental code checkpoint does NOT close either VISUAL-01 or LEARN-02 and is not an additional accepted major product pass.
+
+**Rollback:** revert only these code commits if regression; never erase SQLite/Expo Go or R6 browser data. Next mandatory QA: run Node + Web + iOS bundles and inspect real device sound (silent-mode behavior, replay/background, originals). Continue source-linked teaching improvements after stability gates.
