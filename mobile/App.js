@@ -16,7 +16,8 @@ const KEY='mi-espanol-r7-native-preview-v1';
 const NAV=[['today','Сегодня'],['lessons','Уроки'],['words','Слова'],['grammar','Грамматика'],['progress','Прогресс']];
 const SKILLS=[['vocabulary','Слова'],['grammar','Грамматика'],['reading','Чтение'],['listening','Аудирование'],['writing','Письмо'],['speaking','Разговор']];
 const format=n=>Math.max(0,Math.floor(n||0));
-const colors={navy:'#15395d',sky:'#e7f0f9',ink:'#20344b',muted:'#64748b',white:'#fff',line:'#d7e3ef',background:'#f5f7fb',accent:'#2f77bb'};
+const design=require('../src/design/premium-tokens.json');
+const colors=design.colors;
 
 function Action({children,onPress,secondary=false,disabled=false}){
  return <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress} style={[s.action,secondary&&s.secondary,disabled&&s.disabled]}>
@@ -196,8 +197,17 @@ export default function App(){
  const chip=(label,handler,selected=false)=><Pressable key={label} accessibilityRole="button" onPress={handler} style={[s.chip,selected&&s.chipSelected]}><Text style={[s.chipText,selected&&s.chipSelectedText]}>{label}</Text></Pressable>;
  const body=()=>{
  if(tab==='today')return <>
-  <Text style={s.eyebrow}>TU CAMINO · A1</Text><Text style={s.title}>¡Hola! 👋</Text>
-  <Note>Твой испанский каждый день: выбирай удобный темп, возвращайся к урокам и закрепляй изученное.</Note>
+  <View style={s.hero}>
+   <Text style={s.heroEyebrow}>MI ESPAÑOL · TU ACADEMIA</Text>
+   <Text style={s.heroTitle}>¡Hola! Твой испанский</Text>
+   <Text style={s.heroSubtitle}>Продолжай в своём ритме. Сегодня важен реальный шаг, а не идеальный план.</Text>
+   <View style={s.heroRule}/>
+   <View style={s.heroMetrics}>
+    <View style={s.heroMetric}><Text style={s.heroNumber}>{format(dailyPulse.actualMinutes)}</Text><Text style={s.heroMetricLabel}>минут практики сегодня</Text></View>
+    <View style={s.heroMetric}><Text style={s.heroNumber}>{reviewDue.length}</Text><Text style={s.heroMetricLabel}>заданий к повторению</Text></View>
+   </View>
+   <Action secondary onPress={()=>{if(active){openLesson(active.lessonId);}else if(firstPending){startLesson(firstPending.id);}else setTab('lessons');}}>{active?'Продолжить текущий урок':firstPending?'Начать следующий урок':'Открыть уроки'}</Action>
+  </View>
   <View style={s.stats}><SmallStat number={learning.COURSE.words.length} caption="слов в библиотеке"/><SmallStat number={learning.COURSE.lessons.length} caption="уроков A1"/><SmallStat number={report.activeDays} caption="дней практики за 7 дней"/></View>
   <Panel><Heading>Сегодня · {today()}</Heading><Note>Время — ориентир, а не обязательный норматив. Пропущенные занятия не считаются поражением.</Note>
    <View style={s.inline}><TextInput value={minutes} onChangeText={setMinutes} keyboardType="number-pad" accessibilityLabel="Доступные минуты" style={[s.input,{width:90}]}/><Action onPress={()=>{const n=Number(minutes);if(!Number.isInteger(n)||n<0||n>180)return Alert.alert('Время','Введите от 0 до 180 минут');save(bridge.setMinutes(store,n));}}>Сохранить</Action></View>
@@ -361,21 +371,29 @@ export default function App(){
  </View>;
 }
 const s=StyleSheet.create({
- screen:{flex:1,backgroundColor:colors.background},main:{flex:1},content:{paddingHorizontal:18,paddingTop:65,paddingBottom:55,gap:16},
+ screen:{flex:1,backgroundColor:colors.background},main:{flex:1},content:{paddingHorizontal:design.spacing.screen,paddingTop:65,paddingBottom:55,gap:design.spacing.section},
  loading:{flex:1,alignItems:'center',justifyContent:'center',padding:30,gap:15},
  eyebrow:{color:colors.accent,fontSize:11,letterSpacing:1.4,fontWeight:'800',textTransform:'uppercase'},
  title:{fontSize:32,fontWeight:'800',color:colors.navy,marginVertical:4},
+ hero:{backgroundColor:colors.navy,borderRadius:26,padding:23,gap:15,overflow:'hidden'},
+ heroEyebrow:{color:'#DCE8F4',fontSize:11,fontWeight:'800',letterSpacing:2},
+ heroTitle:{color:colors.white,fontSize:30,fontWeight:'800',lineHeight:38},
+ heroSubtitle:{color:'#EDF4F9',fontSize:15,lineHeight:23},
+ heroRule:{height:1,backgroundColor:'#526E89'},
+ heroMetrics:{flexDirection:'row',gap:12},heroMetric:{flex:1,gap:3},
+ heroNumber:{fontSize:27,color:colors.white,fontWeight:'800'},
+ heroMetricLabel:{color:'#E0EAF3',fontSize:12,lineHeight:17},
  h2:{fontSize:20,fontWeight:'700',color:colors.navy,marginBottom:6},
  h3:{fontSize:16,fontWeight:'700',color:colors.ink,marginBottom:5},
  spanish:{fontSize:19,color:colors.navy,lineHeight:28},
  body:{color:colors.ink,fontSize:15,lineHeight:23},
  note:{color:colors.muted,fontSize:12,lineHeight:19},
  big:{fontSize:30,fontWeight:'800',color:colors.navy},
- panel:{backgroundColor:colors.white,borderRadius:20,padding:17,gap:11,borderWidth:1,borderColor:'#e6edf4'},
- stats:{flexDirection:'row',gap:8},stat:{flex:1,backgroundColor:colors.white,padding:12,borderRadius:15,minWidth:0},
+ panel:{backgroundColor:colors.white,borderRadius:design.radii.panel,padding:design.spacing.panel,gap:11,borderWidth:1,borderColor:colors.line},
+ stats:{flexDirection:'row',gap:8},stat:{flex:1,backgroundColor:colors.white,padding:12,borderRadius:design.radii.stat,minWidth:0},
  statNumber:{fontSize:22,fontWeight:'800',color:colors.navy},inline:{flexDirection:'row',gap:9,alignItems:'center',justifyContent:'space-between',flexWrap:'wrap'},
  section:{borderTopWidth:1,borderTopColor:colors.line,paddingTop:12,gap:7},
- action:{backgroundColor:colors.navy,paddingVertical:13,paddingHorizontal:15,borderRadius:13,alignItems:'center',justifyContent:'center',minHeight:42,flexGrow:0},
+ action:{backgroundColor:colors.navy,paddingVertical:13,paddingHorizontal:15,borderRadius:design.radii.button,alignItems:'center',justifyContent:'center',minHeight:42,flexGrow:0},
  actionText:{color:colors.white,fontWeight:'700',fontSize:14},secondary:{backgroundColor:colors.sky},
  secondaryText:{color:colors.navy},disabled:{opacity:.45},input:{backgroundColor:colors.white,borderWidth:1,borderColor:'#bfcfe1',borderRadius:12,padding:12,color:colors.navy,fontSize:16},
  chips:{flexDirection:'row',flexWrap:'wrap',gap:7,paddingVertical:5},
@@ -394,6 +412,6 @@ const s=StyleSheet.create({
  calendarText:{color:colors.navy,fontSize:12,fontWeight:'600'},
  footer:{color:colors.muted,fontSize:11,textAlign:'center',marginTop:14},
  nav:{flexDirection:'row',backgroundColor:colors.white,borderTopWidth:1,borderColor:colors.line,paddingBottom:22,paddingTop:10},
- navItem:{flex:1,alignItems:'center',justifyContent:'center',paddingVertical:6},navSelected:{borderTopWidth:2,borderTopColor:colors.accent},
+ navItem:{flex:1,alignItems:'center',justifyContent:'center',paddingVertical:9,minHeight:43},navSelected:{borderTopWidth:2,borderTopColor:colors.accent},
  navLabel:{fontSize:11,color:colors.muted},navTextSelected:{color:colors.navy,fontWeight:'800'}
 });
