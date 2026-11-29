@@ -114,13 +114,13 @@ export default function App(){
   if(['writing','speaking'].includes(task.type)&&!answer.trim())
    return Alert.alert('Практика','Напишите свою фразу или заметку о произнесённом ответе.');
   try {
-   const result=learning.assess(task,answer,{heard,transcript,selfAssessed:['writing','speaking'].includes(task.type)});
+   const result=learning.assess(task,answer,{heard:heard&&speechCompleted,transcript,selfAssessed:['writing','speaking'].includes(task.type)});
    setFeedback(result);
   }catch(e){Alert.alert('Проверка',e.message);}
  }
  async function nextTask(task){
   try{
-   const result=feedback||learning.assess(task,'');
+   const result=learning.reassessBeforeSave(task,answer,{heard,transcript,speechCompleted,priorFeedback:feedback});
    const before=learning.read(store).active,step=before?.step;
    let next=learning.advance(store,result);
    // Non-objective exposure and self-checks never increase objective accuracy.
@@ -258,11 +258,11 @@ export default function App(){
     {currentTask.stage==='lexicon'&&opened.lexicon.map(x=><View key={x.id} style={s.section}><View style={s.inline}><View style={{flex:1}}><Text style={s.spanish}>{x.es}</Text><Note>{x.ru} · {x.note}</Note></View><Pressable onPress={()=>say(x.es)}><Text style={s.link}>🔊</Text></Pressable></View></View>)}
     {!currentTask.stage&&currentTask.type==='reading'&&<View style={s.section}><Text style={s.spanish}>{currentTask.text}</Text></View>}
     {!currentTask.stage&&currentTask.type==='listening'&&<>
-      <Action secondary onPress={()=>{setHeard(false);setSpeechCompleted(false);say(currentTask.text,()=>setSpeechCompleted(true));}}>🔊 Прослушать испанский</Action>
+      <Action secondary onPress={()=>{setHeard(false);setSpeechCompleted(false);setFeedback(null);say(currentTask.text,()=>setSpeechCompleted(true));}}>🔊 Прослушать испанский</Action>
       <Note>{heard?'Ты подтвердил(а), что услышал(а) запись.':speechCompleted?'Озвучка завершилась. Слышал(а) фразу?':'Прослушай аудио до конца перед проверкой.'}</Note>
-      {speechCompleted&&!transcript&&!heard&&<Action secondary onPress={()=>setHeard(true)}>Да, я услышал(а) запись</Action>}
+      {speechCompleted&&!transcript&&!heard&&<Action secondary onPress={()=>{setHeard(true);setFeedback(null);}}>Да, я услышал(а) запись</Action>}
       <Note>{speechStatus}</Note>
-      <Pressable onPress={()=>{setTranscript(true);setHeard(false);}}><Text style={s.link}>Нет звука? Открыть текст вместо аудио</Text></Pressable>
+      <Pressable onPress={()=>{setTranscript(true);setHeard(false);setFeedback(null);}}><Text style={s.link}>Нет звука? Открыть текст вместо аудио</Text></Pressable>
       {transcript&&<><Text style={s.spanish}>{currentTask.text}</Text><Note>Результат учитывается как чтение, а не аудирование.</Note></>}
     </>}
     {!currentTask.stage&&['input','reading','listening'].includes(currentTask.type)&&<>
