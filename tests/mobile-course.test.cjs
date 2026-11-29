@@ -128,3 +128,31 @@ test('a completed lesson can be retaken deliberately from the first step',()=>{
  assert.equal(learning.read(next).active.step,0);
  assert.equal(learning.lessonProgress(state,lesson.id).completed,true);
 });
+
+test('listening evidence is revalidated at save after transcript or replay changes',()=>{
+ const task=COURSE.lessons[0].tasks.find(t=>t.type==='listening');
+ const prior=learning.assess(task,task.expected,{heard:true,transcript:false});
+ assert.equal(prior.objective,true);
+ const original={heard:true,transcript:false,speechCompleted:true,priorFeedback:prior};
+ assert.equal(learning.reassessBeforeSave(task,task.expected,original).objective,true);
+ assert.equal(learning.reassessBeforeSave(task,task.expected,{...original,transcript:true}).objective,false);
+ assert.equal(learning.reassessBeforeSave(task,task.expected,{...original,heard:false}).objective,false);
+ assert.equal(learning.reassessBeforeSave(task,task.expected,{...original,speechCompleted:false}).objective,false);
+});
+test('recheck before saving prevents stale answers and bypassing response verification',()=>{
+ const task=COURSE.lessons[0].tasks.find(t=>t.type==='input'&&!t.stage);
+ const check=learning.assess(task,task.expected);
+ assert.throws(()=>learning.reassessBeforeSave(task,task.expected,{}),/Сначала проверь ответ/);
+ assert.throws(()=>learning.reassessBeforeSave(task,'changed',{priorFeedback:check}),/Ответ изменился/);
+ assert.equal(learning.reassessBeforeSave(task,task.expected,{priorFeedback:check}).ok,true);
+});
+test('study stages and self-rated speech are retained without objective grades',()=>{
+ const lesson=COURSE.lessons[0];
+ const study=lesson.tasks.find(t=>t.stage);
+ const speech=lesson.tasks.find(t=>t.type==='speaking');
+ assert.equal(learning.reassessBeforeSave(study,'').objective,false);
+ const previous=learning.assess(speech,'Mi respuesta',{selfAssessed:true});
+ const result=learning.reassessBeforeSave(speech,'Mi respuesta',{priorFeedback:previous});
+ assert.equal(result.objective,false);
+ assert.equal(result.kind,'self');
+});
