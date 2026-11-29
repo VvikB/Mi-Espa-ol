@@ -47,3 +47,11 @@ test('LEARN-02 preserves real-only Expo course map and Web R6 lesson route',()=>
  assert.match(web,/LessonUI\.show\(b\.dataset\.r7RouteLesson\)/);
  assert.match(expo,/const KEY='mi-espanol-r7-native-preview-v1'/);
 });
+
+test('Expo LEARN-02 feedback uses authored model and clears stale evaluation on edits',()=>{
+ assert.match(expo,/import feedbackModel from '\.\/feedback'/);
+ assert.match(expo,/feedbackModel\.feedbackFor\(currentTask,feedback\)/);
+ assert.match(expo,/taskFeedback\.description/);
+ assert.match(expo,/taskFeedback\.showExpected/);
+ assert.match(expo,/setAnswer\(x\);setFeedback\(null\)/);
+});
