@@ -270,7 +270,7 @@ export default function App(){
         <><TextInput value={answer} onChangeText={v=>{setAnswer(v);setFeedback(null);}} accessibilityLabel="Ответ на испанском" autoCapitalize="none" autoCorrect={false} style={s.input} placeholder="Respuesta en español"/><View style={s.chips}>{'áéíóúüñ¿¡'.split('').map(c=>chip(c,()=>setAnswer(v=>v+c)))}</View></>}
     </>}
     {!currentTask.stage&&['writing','speaking'].includes(currentTask.type)&&<>
-     <TextInput multiline value={answer} onChangeText={setAnswer} accessibilityLabel="Собственный текст или заметка" style={[s.input,{minHeight:110,textAlignVertical:'top'}]} placeholder="Напиши свои фразы…"/>
+     <TextInput multiline value={answer} onChangeText={v=>{setAnswer(v);setFeedback(null);}} accessibilityLabel="Собственный текст или заметка" style={[s.input,{minHeight:110,textAlignVertical:'top'}]} placeholder="Напиши свои фразы…"/>
      <Note>Свободный текст и произношение не оцениваются автоматически. Это самопроверка.</Note>
     </>}
     {taskFeedback&&<View style={s.feedbackPanel}>
