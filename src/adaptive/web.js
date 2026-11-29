@@ -15,7 +15,7 @@
   let opened=false,notice='';
   const skillNames={vocabulary:'Слова',grammar:'Грамматика',reading:'Чтение',listening:'Аудирование',writing:'Письмо',speaking:'Разговор'};
   function snapshot() {return StateStore.loadProgress();}
-  function persist(next) {StateStore.saveProgress(next); state=StateStore.loadProgress();}
+  function persist(next) {StateStore.saveProgress(next); return StateStore.loadProgress();}
   function render() {
     const day=dateLocal();
     if(!opened){mount.innerHTML='<button type="button" data-r7-toggle style="padding:13px 18px;border-radius:30px;background:#18314E;color:white;border:0;box-shadow:0 3px 16px #0003">📚 Мой день · R7</button>';return;}
