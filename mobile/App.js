@@ -290,7 +290,7 @@ export default function App(){
      <Text style={s.levelName}>{l.id}</Text>
      <Note>{l.status==='not-published'?'Материалы готовятся':l.completedLessons+' из '+l.availableLessons+' уроков пройдено'}</Note>
    </View>)}</View>
-   {!!lessonJourney.nextLessonId&&<Panel><Heading>Точка продолжения</Heading><Note>Следующий урок выбран по твоим сохранённым результатам.</Note><Action onPress={()=>openLesson(lessonJourney.nextLessonId)}>Продолжить · {lessonJourney.nextLessonId}</Action></Panel>}
+   {!!lessonJourney.nextLessonId&&<Panel><Heading>Точка продолжения</Heading><Note>Следующий урок выбран по твоим сохранённым результатам.</Note><Action onPress={()=>{const next=lessonJourney.lessons.find(x=>x.id===lessonJourney.nextLessonId);if(next?.status==='active'||next?.status==='started')startLesson(next.id);else openLesson(lessonJourney.nextLessonId);}}>Продолжить · {lessonJourney.nextLessonId}</Action></Panel>}
    {learning.COURSE.lessons.map((l,i)=>{const p=learning.lessonProgress(store,l.id),route=lessonJourney.lessons.find(x=>x.id===l.id);return <Panel key={l.id}>
      <View style={s.inline}><Text style={s.eyebrow}>{l.id} · {l.estimatedMinutes} мин (ориентир)</Text><Text style={s.eyebrow}>{route?.status==='active'?'В ПРОЦЕССЕ':p.completed?(route?.needsReview?'✓ ЗАВЕРШЁН · ЕСТЬ ОШИБКИ':'✓ ПРОЙДЕН'):route?.status==='started'?'НАЧАТ':'ДОСТУПЕН'}</Text></View>
      <Heading>{l.title}</Heading><Text style={s.body}>{l.objective}</Text>
