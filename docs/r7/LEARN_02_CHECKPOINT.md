@@ -20,3 +20,12 @@ Use project Git history to revert individual LEARN-02 code commits. Do not reset
 
 ## Known open QA
 This checkpoint proves source changes only, not green CI or live functional quality. User-tested Expo sound, font scaling, browser routes, offline source sheets, and both private backup flows require real QA. Do not count LEARN-02 as a completed major product pass.
+
+## LEARN-02 feedback increment — 2026-11-30
+- Added pure read-only `mobile/feedback.js` based on each existing authored task: independently identifies objective verified answers, incorrect answers, self-assessed writing/speaking, study exposure, and unverified audio. The reference answer is shown only when the response was objectively checked. Explanations come from the authored task, with no generated factual corrections or invented score.
+- Native `mobile/App.js` now uses this feedback view, separates checked and unverified states, and invalidates old feedback whenever an answer is edited before advancing. Existing `learning.assess`, saved task identifiers, state schema, originals and the five text tabs remain unchanged.
+- New `tests/native-feedback.test.cjs` (five scenarios) plus native UI integration contract tests in `tests/premium-visual.test.cjs`; CI workflow includes the new suite.
+- Commits: `913b1f2` model, `f2af252` tests, `f9b8df9` native view, `c3ec8b2` CI, `730b83e` stale feedback fix, `0dfed53` writing edit fix, `264c6ff` visual contract.
+- STATUS: GitHub source readback to verify. Actual Node test execution, browser, Expo bundle, iPhone, sound and owner QA **NOT VERIFIED**. Direct GitHub clone in execution container failed DNS. Do not call this a completed major pass.
+- Next after actual QA: Web R6 assessment feedback review and true A1 completion/understanding criteria; do not alter R6 original materials silently.
+
