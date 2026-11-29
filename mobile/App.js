@@ -267,7 +267,7 @@ export default function App(){
     </>}
     {!currentTask.stage&&['input','reading','listening'].includes(currentTask.type)&&<>
       {!!currentTask.options.length?learning.optionsFor(currentTask).map((x,i)=><Pressable key={i} onPress={()=>{setAnswer(x);setFeedback(null);}} style={[s.option,answer===x&&s.optionSelected]}><Text style={s.body}>{x}</Text></Pressable>):
-        <><TextInput value={answer} onChangeText={v=>{setAnswer(v);setFeedback(null);}} accessibilityLabel="Ответ на испанском" autoCapitalize="none" autoCorrect={false} style={s.input} placeholder="Respuesta en español"/><View style={s.chips}>{'áéíóúüñ¿¡'.split('').map(c=>chip(c,()=>setAnswer(v=>v+c)))}</View></>}
+        <><TextInput value={answer} onChangeText={v=>{setAnswer(v);setFeedback(null);}} accessibilityLabel="Ответ на испанском" autoCapitalize="none" autoCorrect={false} style={s.input} placeholder="Respuesta en español"/><View style={s.chips}>{'áéíóúüñ¿¡'.split('').map(c=>chip(c,()=>{setAnswer(v=>v+c);setFeedback(null);}))}</View></>}
     </>}
     {!currentTask.stage&&['writing','speaking'].includes(currentTask.type)&&<>
      <TextInput multiline value={answer} onChangeText={v=>{setAnswer(v);setFeedback(null);}} accessibilityLabel="Собственный текст или заметка" style={[s.input,{minHeight:110,textAlignVertical:'top'}]} placeholder="Напиши свои фразы…"/>
