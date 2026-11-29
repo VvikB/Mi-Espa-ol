@@ -47,6 +47,20 @@ function assess(task,answer,{heard=false,transcript=false,selfAssessed=false}={}
  const objective=task.type!=='listening'||(heard===true&&transcript!==true);
  return {kind:task.type,ok,objective,answer:String(answer||''),skill:task.type==='listening'&&!objective?'reading':task.skill};
 }
+// Re-evaluate from current answer + current audio evidence before a result is persisted.
+// This guards against reopening the transcript or restarting speech AFTER a checked answer.
+function reassessBeforeSave(task,answer,{heard=false,transcript=false,speechCompleted=false,priorFeedback=null}={}){
+ if(!task)throw Error('Нет задания для сохранения');
+ if(task.stage||task.type==='gap')return assess(task,'');
+ if(!priorFeedback)throw Error('Сначала проверь ответ');
+ if(String(priorFeedback.answer||'')!==String(answer||''))
+   throw Error('Ответ изменился — проверь его ещё раз');
+ return assess(task,answer,{
+   heard:heard===true&&speechCompleted===true,
+   transcript:transcript===true,
+   selfAssessed:['writing','speaking'].includes(task.type)
+ });
+}
 function advance(state,assessment) {
  const p=clone(read(state)),a=p.active;
  if(!a)throw Error('Нет активного урока');
@@ -124,4 +138,4 @@ function optionsFor(task) {
  }
  return src;
 }
-module.exports={COURSE,fresh,read,withCourse,begin,assess,advance,updateCard,lessonProgress,optionsFor,reviewQueue,recordReview,day,norm};
+module.exports={COURSE,fresh,read,withCourse,begin,assess,reassessBeforeSave,advance,updateCard,lessonProgress,optionsFor,reviewQueue,recordReview,day,norm};
