@@ -29,3 +29,12 @@ This checkpoint proves source changes only, not green CI or live functional qual
 - STATUS: GitHub source readback to verify. Actual Node test execution, browser, Expo bundle, iPhone, sound and owner QA **NOT VERIFIED**. Direct GitHub clone in execution container failed DNS. Do not call this a completed major pass.
 - Next after actual QA: Web R6 assessment feedback review and true A1 completion/understanding criteria; do not alter R6 original materials silently.
 
+
+## LEARN-02 quality and comprehension increment — 2026-11-30
+- Fixed a **real Web R7 bug**: `src/adaptive/web.js` had `state=StateStore.loadProgress()` inside a strict-mode function without a local binding. On time save/manual practice this could throw `ReferenceError` after the persistent write; now the readback is returned without assigning an undeclared variable. No R6 storage keys or schemas changed.
+- Added `tests/web-study-save.test.cjs`: VM mounts actual `src/adaptive/web.js`, opens cockpit, saves planned minutes and checks persisted state and no alert. Included in `.github/workflows/r7-preview.yml`.
+- `mobile/journey.js` now computes an explicit `needsReview` flag from wrong objectively checked answers or existing targeted task-review state; a successful later short review clears this UI warning, while historical full-lesson scores remain untouched.
+- `mobile/App.js` renders completed lesson as `✓ ЗАВЕРШЁН · ЕСТЬ ОШИБКИ` when applicable, not a misleading all-clear. Added nonmutating journey regression to `tests/native-journey.test.cjs`.
+- Code commits: `d106303` Web strict bug; `3a43bec` browser-state VM test; `80d5753` review signal; `3f6e294` Expo UI; `75ede7e` regression; `7e9a96f` CI inclusion.
+- QA **OPEN**: files saved via GitHub; actual execution of test suite / HTML preview / Expo iOS bundle / physical iPhone / real Web browser / owner sign-off is not claimed. Regression and owner acceptance are required before VISUAL-01 or LEARN-02 can be closed as a major product pass.
+- Safety: no state migration, deletion, import, archive upload or changes to the 16 original grammar sheets, word counts and lesson IDs. Roll back code commits only, never user data.
