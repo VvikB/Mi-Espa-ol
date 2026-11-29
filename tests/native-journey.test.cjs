@@ -42,3 +42,16 @@ test('journey keeps non-native R6 history separate and does not invent a sync',(
  assert.equal(route.lessons[0].status,'available');
  assert.equal(JSON.stringify(state),before);
 });
+
+test('completed lesson can still require review of objectively wrong answers',()=>{
+ const state=initial();
+ state.miMobileCourse7.completedLessons['A1-01']={at:1,completedTasks:20};
+ const task=learning.COURSE.lessons[0].tasks.find(x=>x.type==='input'&&!x.stage);
+ state.miMobileCourse7.results[task.id]={objective:true,ok:false};
+ const l=journey(state).lessons[0];
+ assert.equal(l.status,'completed');
+ assert.equal(l.needsReview,true);
+ state.miMobileCourse7.taskReviews={[task.id]:{needsWork:false}};
+ assert.equal(journey(state).lessons[0].needsReview,false);
+ assert.equal(learning.lessonProgress(state,'A1-01').completed,true);
+});
