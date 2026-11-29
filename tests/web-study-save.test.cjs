@@ -36,7 +36,7 @@ function mountWeb(){
   saveProgress:p=>{progress=p;}
  };
  vm.runInNewContext(source,{document:doc,MiAdaptiveCore:core,MiAdaptiveBridge:bridge,StateStore:store,Date,FormData:class{},Math});
- const click=(name)=>handlers.click({target:{closest:()=>({dataset:{},hasAttribute:key=>key==='data-r7-'+name})}});
+ const click=(name,dataset={})=>handlers.click({target:{closest:()=>({dataset,hasAttribute:key=>key==='data-r7-'+name})}});
  return {click,mount,get:()=>progress};
 }
 
@@ -47,4 +47,18 @@ test('Web cockpit saves time without strict-mode ReferenceError after persistenc
  assert.equal(ui.get().miAdaptive7.availableMinutes,21);
  assert.match(ui.mount.innerHTML,/План обновлён/);
  assert.doesNotMatch(ui.mount.innerHTML,/R7 не может прочитать данные/);
+});
+
+test('Web cockpit gives a usable message if the native R6 lesson handler is missing',()=>{
+ const ui=mountWeb();
+ ui.click('toggle');
+ ui.click('route-lesson',{r7RouteLesson:'A1-01'});
+ assert.match(ui.mount.innerHTML,/Открой урок через раздел/);
+ assert.doesNotMatch(ui.mount.innerHTML,/R7 не может прочитать данные/);
+});
+test('Unavailable originals navigation is explained rather than closing the panel silently',()=>{
+ const ui=mountWeb();
+ ui.click('toggle');
+ ui.click('originals');
+ assert.match(ui.mount.innerHTML,/Оригиналы доступны в разделе/);
 });
