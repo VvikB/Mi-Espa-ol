@@ -24,6 +24,11 @@
       const due=bridge.dueFromReviews(progress,day);
       const lessons=typeof LESSON_DATA!=='undefined'?LESSON_DATA:[];
       const nextLesson=lessons.find(l=>!progress.miJourney3?.lessonReviews?.[l.id]?.cycleCompletedAt)?.id||null;
+      const routeLessons=lessons.filter(l=>typeof l.id==='string'&&l.id.startsWith('A1-'));
+      const routeList=routeLessons.map(l=>{
+        const reviewed=!!progress.miJourney3?.lessonReviews?.[l.id]?.cycleCompletedAt;
+        return '<button type="button" data-r7-route-lesson="'+escape(l.id)+'" style="display:block;width:100%;text-align:left;background:#fff;border:1px solid #DCE7EF;color:#18314E;padding:10px;border-radius:12px;margin:6px 0">'+escape(l.title||l.id)+(reviewed?' · цикл пройден':' · открыть урок')+'</button>';
+      }).join('');
       const plan=core.dailyPlan({day,availableMinutes:a.availableMinutes,due,nextLessonId:nextLesson});
       const report=core.weekSummary(a.events,day);
       const pulse=core.dayProgress(a.events,day,a.availableMinutes);
@@ -40,6 +45,7 @@
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><b style="font-size:18px;color:#18314E">Mi Español · Академия</b><button type="button" data-r7-toggle aria-label="Закрыть">✕</button></div>'+
         '<p style="font-size:12px">Твой испанский — в собственном ритме. Прежние уроки и результаты сохраняются.</p>'+
         '<label>Доступное время, минут <input aria-label="Доступные минуты" data-r7-minutes type="number" min="0" max="180" step="1" value="'+a.availableMinutes+'" style="max-width:75px"></label> <button type="button" data-r7-save-minutes>Сохранить</button>'+
+        '<h3>Учебный маршрут A1–B2</h3><p style="font-size:12px">A1: '+routeLessons.length+' доступных уроков. A2, B1, B2 — этапы будущего наполнения; они не считаются пройденными.</p>'+routeList+
         '<h3>Повторения на '+day+'</h3>'+(rows?'<ul>'+rows+'</ul>':'<p>Срок повторения уроков не наступил или данных ещё нет.</p>')+
         '<p>Отложенные повторения: '+plan.deferredReviews+'. Ничего не списывается за пропуск. Заданий для адресного повтора: '+todayDue+'.</p>'+
         (plan.assignments.some(x=>x.kind==='lesson')?'<button type="button" data-r7-new-lesson="'+escape(nextLesson)+'">Продолжить новый урок</button>':'')+ 
@@ -70,6 +76,7 @@
     const b=e.target.closest('button');if(!b)return;
     if(b.hasAttribute('data-r7-toggle')){opened=!opened;notice='';render();return;}
     if(b.hasAttribute('data-r7-originals')){opened=false;render();if(typeof setLib==='function')setLib('originals');else notice='Оригиналы доступны в разделе Библиотека';return;}
+    if(b.dataset.r7RouteLesson&&typeof LessonUI!=='undefined'){opened=false;render();LessonUI.show(b.dataset.r7RouteLesson);return;}
     if(b.dataset.r7NewLesson&&typeof LessonUI!=='undefined'){opened=false;render();LessonUI.show(b.dataset.r7NewLesson);return;}
     if(b.dataset.r7Lesson&&typeof LessonUI!=='undefined') {opened=false;render();LessonUI.start(b.dataset.r7Lesson,true);return;}
     if(b.hasAttribute('data-r7-go-reviews')) {opened=false;render();if(typeof navTo==='function')navTo('progress');return;}
