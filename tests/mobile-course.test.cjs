@@ -95,3 +95,11 @@ test('unsupported audio cannot be awarded targeted written review score',()=>{
  const state=root(),t=COURSE.lessons[0].tasks.find(x=>x.type==='listening');
  assert.throws(()=>learning.recordReview(state,t.id,t.expected));
 });
+
+test('resume validation follows the real lesson length and preserves valid steps',()=>{
+ const state=root(),lesson=COURSE.lessons[0];
+ const valid={...state,miMobileCourse7:{...learning.fresh(),active:{lessonId:lesson.id,step:lesson.tasks.length-1,startedAt:1}}};
+ assert.equal(learning.read(valid).active.step,lesson.tasks.length-1);
+ const invalid={...state,miMobileCourse7:{...learning.fresh(),active:{lessonId:lesson.id,step:lesson.tasks.length,startedAt:1}}};
+ assert.throws(()=>learning.read(invalid),/Неподдерживаемое незавершённое занятие/);
+});
