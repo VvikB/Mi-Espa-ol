@@ -75,8 +75,17 @@
   mount.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
     if(b.hasAttribute('data-r7-toggle')){opened=!opened;notice='';render();return;}
-    if(b.hasAttribute('data-r7-originals')){opened=false;render();if(typeof setLib==='function')setLib('originals');else notice='Оригиналы доступны в разделе Библиотека';return;}
-    if(b.dataset.r7RouteLesson&&typeof LessonUI!=='undefined'){opened=false;render();LessonUI.show(b.dataset.r7RouteLesson);return;}
+    if(b.hasAttribute('data-r7-originals')){
+      if(typeof setLib==='function'){opened=false;render();setLib('originals');}
+      else {notice='Оригиналы доступны в разделе «Библиотека»';render();}
+      return;
+    }
+    if(b.dataset.r7RouteLesson){
+      if(typeof LessonUI!=='undefined'&&typeof LessonUI.show==='function'){
+        opened=false;render();LessonUI.show(b.dataset.r7RouteLesson);
+      } else {notice='Открой урок через раздел «Уроки»';render();}
+      return;
+    }
     if(b.dataset.r7NewLesson&&typeof LessonUI!=='undefined'){opened=false;render();LessonUI.show(b.dataset.r7NewLesson);return;}
     if(b.dataset.r7Lesson&&typeof LessonUI!=='undefined') {opened=false;render();LessonUI.start(b.dataset.r7Lesson,true);return;}
     if(b.hasAttribute('data-r7-go-reviews')) {opened=false;render();if(typeof navTo==='function')navTo('progress');return;}
