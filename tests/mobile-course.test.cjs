@@ -103,3 +103,28 @@ test('resume validation follows the real lesson length and preserves valid steps
  const invalid={...state,miMobileCourse7:{...learning.fresh(),active:{lessonId:lesson.id,step:lesson.tasks.length,startedAt:1}}};
  assert.throws(()=>learning.read(invalid),/Неподдерживаемое незавершённое занятие/);
 });
+
+test('switching lessons preserves completed steps and resumes first unanswered task',()=>{
+ const lesson=COURSE.lessons[0];
+ let state=learning.begin(root(),lesson.id);
+ for(let index=0;index<3;index++){
+  const task=lesson.tasks[index];
+  state=learning.advance(state,learning.assess(task,''));
+ }
+ assert.equal(learning.read(state).active.step,3);
+ const originalResults=JSON.stringify(learning.read(state).results);
+ state=learning.begin(state,COURSE.lessons[1].id);
+ assert.equal(learning.read(state).active.step,0);
+ state=learning.begin(state,lesson.id);
+ assert.equal(learning.read(state).active.step,3);
+ assert.equal(JSON.stringify(learning.read(state).results),originalResults);
+});
+test('a completed lesson can be retaken deliberately from the first step',()=>{
+ const lesson=COURSE.lessons[0];
+ let state=root();
+ state.miMobileCourse7={...learning.fresh(),completedLessons:{[lesson.id]:{at:1,completedTasks:lesson.tasks.length}},
+  results:Object.fromEntries(lesson.tasks.map(t=>[t.id,{kind:'study',objective:false}]))};
+ const next=learning.begin(state,lesson.id);
+ assert.equal(learning.read(next).active.step,0);
+ assert.equal(learning.lessonProgress(state,lesson.id).completed,true);
+});
