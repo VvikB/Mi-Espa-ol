@@ -55,3 +55,7 @@ test('Expo LEARN-02 feedback uses authored model and clears stale evaluation on 
  assert.match(expo,/taskFeedback\.showExpected/);
  assert.match(expo,/setAnswer\(x\);setFeedback\(null\)/);
 });
+
+test('Spanish accent keyboard clears stale feedback when editing a previously checked answer',()=>{
+ assert.match(expo,/chip\(c,\(\)=>\{setAnswer\(v=>v\+c\);setFeedback\(null\);\}\)/);
+});
