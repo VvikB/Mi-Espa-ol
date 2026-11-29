@@ -1,0 +1,37 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const base=path.resolve(__dirname,'..');
+const tokens=require('../src/design/premium-tokens.json');
+const expo=fs.readFileSync(path.join(base,'mobile/App.js'),'utf8');
+const web=fs.readFileSync(path.join(base,'src/adaptive/web.js'),'utf8');
+
+test('Premium Academy tokens have a stable, accessible contrast direction',()=>{
+ assert.equal(tokens.version,1);
+ assert.equal(tokens.colors.navy,'#18314E');
+ assert.equal(tokens.colors.background,'#F8F7F3');
+ assert.ok(tokens.radii.panel>=18);
+ assert.ok(tokens.spacing.screen>=16);
+});
+test('Expo consumes shared tokens, shows real results, preserves the five text tabs',()=>{
+ assert.match(expo,/require\('\.\.\/src\/design\/premium-tokens\.json'\)/);
+ assert.match(expo,/const colors=design\.colors/);
+ assert.match(expo,/dailyPulse\.actualMinutes/);
+ assert.match(expo,/MI ESPAÑOL · TU ACADEMIA/);
+ assert.match(expo,/\['today','Сегодня'\]/);
+ assert.match(expo,/\['grammar','Грамматика'\]/);
+ assert.match(expo,/\['progress','Прогресс'\]/);
+ assert.match(expo,/const KEY='mi-espanol-r7-native-preview-v1'/);
+ assert.match(expo,/OriginalViewer/);
+ assert.match(expo,/exportNativeProgress/);
+});
+test('Web design mirrors the shared tokens without changing R6 storage contract',()=>{
+ assert.ok(web.includes(tokens.colors.navy));
+ assert.ok(web.includes(tokens.colors.background));
+ assert.match(web,/MI ESPAÑOL · TU ACADEMIA/);
+ assert.match(web,/MiAdaptiveBridge/);
+ assert.match(web,/StateStore\.loadProgress/);
+ assert.match(web,/setLib\('originals'\)/);
+ assert.doesNotMatch(web,/localStorage\.clear\(|\.removeItem\(/);
+});
