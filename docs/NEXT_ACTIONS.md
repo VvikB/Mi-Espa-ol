@@ -2,6 +2,13 @@
 
 Источник актуальной точки: [PROJECT_CONTINUITY.md](../PROJECT_CONTINUITY.md), [CURRENT_STATUS.md](CURRENT_STATUS.md), [R7 STATUS](r7/STATUS.md). Не возвращаться к старому R6-плану как к текущему.
 
+## CROSS-PROJECT LEARNING SYSTEM v1.0 — утверждённый приоритет
+- Спецификация: docs/r7/CROSS_PROJECT_LEARNING_SYSTEM_V1.md. FORGE: UX; B.E.S.T.: методика; TEMPORIQ: таймер и данные; NUMERIA: адаптивные мини-игры; MAX Hub: QA.
+- Не копировать код/ассеты без проверки прав и регрессии. Не менять 5 текстовых вкладок, HTML/Expo, A1–B2 и существующий прогресс.
+- Закрыть сборки, CI и реальную приёмку VISUAL-01, затем LEARN-02 — учебный маршрут, реальные уроки, понимание и обратная связь.
+- Codex: сначала PROJECT_CONTINUITY.md, AGENTS.md, CROSS_PROJECT_LEARNING_SYSTEM_V1.md, сверка HEAD, scope, rollback; затем отдельная ветка и проверяемый PR.
+- Документальная фиксация, не готовая реализация; остаток 15 продуктовых проходов требует сверки.
+
 ## Приоритет A — Dual-platform QA без потери данных
 1. Проверить GitHub Actions на `r7-adaptive-learning`: Node-regression, создание отдельного Web R7 preview, Expo iOS JS bundle. Фиксировать URL run, SHA и фактический outcome; отсутствие данных не считать PASS.
 2. На Mac выполнить `git status --short`, `git branch --show-current`, `git rev-parse HEAD`; не делать `git pull --ff-only` поверх локальных изменений. Сначала сохранить локальные изменения в отдельный commit или stash и проверить их состав.
