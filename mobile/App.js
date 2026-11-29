@@ -10,6 +10,7 @@ import OriginalViewer from './OriginalViewer';
 import originals from './originals';
 import Storage from 'expo-sqlite/kv-store';
 import learning from './learning';
+import journeyModel from './journey';
 const adaptive=require('../src/adaptive/core.js');
 const bridge=require('../src/adaptive/bridge.js');
 const KEY='mi-espanol-r7-native-preview-v1';
@@ -177,6 +178,7 @@ export default function App(){
  if(loadError)return <View style={s.loading}><Text style={s.h2}>Не удалось открыть сохранённые данные</Text><Note>{loadError}</Note><Note>Мы не обнуляем и не заменяем неизвестный прогресс. Проверь предыдущую версию или обратись к отчёту разработчика.</Note></View>;
  if(!store)return <View style={s.loading}><ActivityIndicator/><Text>Загрузка Mi Español…</Text></View>;
  const profile=bridge.read(store),course=learning.read(store),report=adaptive.weekSummary(profile.events,today());
+ const lessonJourney=journeyModel.journey(store);
  const dailyPulse=adaptive.dayProgress(profile.events,today(),profile.availableMinutes);
  const calendar=adaptive.activityCalendar(profile.events,today(),28);
  const skillEvidence=adaptive.skillEvidence(profile.events,today());
@@ -279,14 +281,22 @@ export default function App(){
       <Action onPress={()=>submitTask(currentTask)}>Проверить ответ</Action>}
    </Panel>}
  </>:<>
-   <Text style={s.eyebrow}>ACADEMIA · A1</Text><Text style={s.title}>Мои уроки</Text><Note>Учись в своём темпе: сначала познакомься с темой, затем закрепи её упражнениями.</Note>
-   {learning.COURSE.lessons.map((l,i)=>{const p=learning.lessonProgress(store,l.id);return <Panel key={l.id}>
-     <View style={s.inline}><Text style={s.eyebrow}>{l.id} · {l.estimatedMinutes} мин (ориентир)</Text><Text style={s.eyebrow}>{p.completed?'✓ ПРОЙДЕН':'A1'}</Text></View>
+   <Text style={s.eyebrow}>ACADEMIA · A1–B2</Text><Text style={s.title}>Мой учебный маршрут</Text>
+   <Note>Объяснение → диалог → практика → проверка → повторение. Курс A1–B2 развивается постепенно; здесь показаны только опубликованные уроки.</Note>
+   <View style={s.levels}>{lessonJourney.levels.map(l=><View key={l.id} style={[s.levelTile,l.status==='not-published'&&s.levelPending]}>
+     <Text style={s.levelName}>{l.id}</Text>
+     <Note>{l.status==='not-published'?'Материалы готовятся':l.completedLessons+' из '+l.availableLessons+' уроков пройдено'}</Note>
+   </View>)}</View>
+   {!!lessonJourney.nextLessonId&&<Panel><Heading>Точка продолжения</Heading><Note>Следующий урок выбран по твоим сохранённым результатам.</Note><Action onPress={()=>openLesson(lessonJourney.nextLessonId)}>Продолжить · {lessonJourney.nextLessonId}</Action></Panel>}
+   {learning.COURSE.lessons.map((l,i)=>{const p=learning.lessonProgress(store,l.id),route=lessonJourney.lessons.find(x=>x.id===l.id);return <Panel key={l.id}>
+     <View style={s.inline}><Text style={s.eyebrow}>{l.id} · {l.estimatedMinutes} мин (ориентир)</Text><Text style={s.eyebrow}>{route?.status==='active'?'В ПРОЦЕССЕ':p.completed?'✓ ПРОЙДЕН':route?.status==='started'?'НАЧАТ':'ДОСТУПЕН'}</Text></View>
      <Heading>{l.title}</Heading><Text style={s.body}>{l.objective}</Text>
-     <Note>Заданий: {l.tasks.length} · пройдено: {p.done} · проверка целей: {p.correct}/{p.checked}</Note>
+     <Note>Шагов: {p.done}/{p.total} · объективно проверенных контрольных: {p.correct}/{p.checked}</Note>
+     {!!route?.nextStep&&<Note>Продолжение с шага {route.nextStep}</Note>}
      <Action onPress={()=>openLesson(l.id)}>Открыть урок</Action>
      <Action secondary onPress={()=>startLesson(l.id)}>{course.active?.lessonId===l.id?'Продолжить':'Начать упражнения'}</Action>
    </Panel>;})}
+   <Note>{lessonJourney.note}</Note>
  </>;
  if(tab==='words')return <>
   <Text style={s.eyebrow}>DICCIONARIO</Text><Text style={s.title}>Словарь</Text>
@@ -390,6 +400,7 @@ const s=StyleSheet.create({
  note:{color:colors.muted,fontSize:12,lineHeight:19},
  big:{fontSize:30,fontWeight:'800',color:colors.navy},
  panel:{backgroundColor:colors.white,borderRadius:design.radii.panel,padding:design.spacing.panel,gap:11,borderWidth:1,borderColor:colors.line},
+ levels:{flexDirection:'row',flexWrap:'wrap',gap:8},levelTile:{width:'48%',minHeight:86,backgroundColor:colors.white,borderRadius:16,padding:14,borderWidth:1,borderColor:colors.line,gap:6},levelPending:{opacity:.66},levelName:{fontSize:23,fontWeight:'800',color:colors.navy},
  stats:{flexDirection:'row',gap:8},stat:{flex:1,backgroundColor:colors.white,padding:12,borderRadius:design.radii.stat,minWidth:0},
  statNumber:{fontSize:22,fontWeight:'800',color:colors.navy},inline:{flexDirection:'row',gap:9,alignItems:'center',justifyContent:'space-between',flexWrap:'wrap'},
  section:{borderTopWidth:1,borderTopColor:colors.line,paddingTop:12,gap:7},
