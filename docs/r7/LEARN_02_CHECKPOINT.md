@@ -74,3 +74,24 @@ This checkpoint proves source changes only, not green CI or live functional qual
 **Not verified:** full native Node test suite, official GitHub Actions runs, Expo iOS export, real HTML/browser rendering, iPhone speaker TTS or owner visuals. Container git clone fails DNS. This incremental code checkpoint does NOT close either VISUAL-01 or LEARN-02 and is not an additional accepted major product pass.
 
 **Rollback:** revert only these code commits if regression; never erase SQLite/Expo Go or R6 browser data. Next mandatory QA: run Node + Web + iOS bundles and inspect real device sound (silent-mode behavior, replay/background, originals). Continue source-linked teaching improvements after stability gates.
+
+## Expanded execution QA checkpoint — 2026-11-30
+
+**GitHub source files were re-fetched and their actual test function bodies executed in an isolated V8 JavaScript harness that emulates the few Node APIs required by the tests.** This is stronger than source inspection, but is NOT a native `node --test` result, real filesystem run, GitHub Actions outcome, browser render or iOS bundle.
+
+| Retrieved test suite | Passed / executed |
+| --- | ---: |
+| `tests/adaptive-core.test.cjs` | 11/11 |
+| `tests/adaptive-bridge.test.cjs` | 4/4 |
+| `tests/mobile-course.test.cjs` | 15/15 |
+| `tests/native-journey.test.cjs` | 5/5 |
+| `tests/native-feedback.test.cjs` | 5/5 |
+| `tests/premium-visual.test.cjs` | 7/7 |
+| `tests/web-study-save.test.cjs` | 3/3 |
+| **TOTAL** | **50/50** |
+
+Technique: fetch exact JavaScript/JSON sources from `r7-adaptive-learning` via GitHub connector; evaluate module functions with V8; load unchanged test bodies using a minimal CommonJS/test/assert/path/fs/vm shim, supporting their actual signatures. Test runner initially failed to resolve pseudo-file paths for two UI suites; harness path handling was corrected and both suites then passed. Those were harness errors, not confirmed app failures. No production code was changed in this checkpoint.
+
+**Strict limits:** This run cannot validate binary WebP assets or their real SHA-256, real native backup cryptography and filesystem, Metro/Expo installation/export, responsive device visual output, TTS, iPhone audio, background/lock behaviour, browser engine rendering, or any GitHub Actions workflow result. `tests/native-backup.test.cjs`, `tests/native-restore-preview.test.cjs` and `tests/native-originals.test.cjs` were not executed. No signed green CI is claimed. GitHub clone from this container remains unavailable due to DNS resolution.
+
+**Next acceptance gate:** On an actual checkout run the current `.github/workflows/r7-preview.yml` full Node suite; separately perform Web HTML build + real browser QA and Expo bundle + device QA (voice, 16 originals/zoom, lesson resumption, durable progress, private verified backups). Preserve R6 and R7 records and do not clear Expo Go/SQLite. VISUAL-01 and LEARN-02 remain **OPEN**, no official historical pass deducted.
