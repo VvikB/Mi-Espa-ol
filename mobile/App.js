@@ -292,10 +292,11 @@ export default function App(){
    </View>)}</View>
    {!!lessonJourney.nextLessonId&&<Panel><Heading>Точка продолжения</Heading><Note>Следующий урок выбран по твоим сохранённым результатам.</Note><Action onPress={()=>openLesson(lessonJourney.nextLessonId)}>Продолжить · {lessonJourney.nextLessonId}</Action></Panel>}
    {learning.COURSE.lessons.map((l,i)=>{const p=learning.lessonProgress(store,l.id),route=lessonJourney.lessons.find(x=>x.id===l.id);return <Panel key={l.id}>
-     <View style={s.inline}><Text style={s.eyebrow}>{l.id} · {l.estimatedMinutes} мин (ориентир)</Text><Text style={s.eyebrow}>{route?.status==='active'?'В ПРОЦЕССЕ':p.completed?'✓ ПРОЙДЕН':route?.status==='started'?'НАЧАТ':'ДОСТУПЕН'}</Text></View>
+     <View style={s.inline}><Text style={s.eyebrow}>{l.id} · {l.estimatedMinutes} мин (ориентир)</Text><Text style={s.eyebrow}>{route?.status==='active'?'В ПРОЦЕССЕ':p.completed?(route?.needsReview?'✓ ЗАВЕРШЁН · ЕСТЬ ОШИБКИ':'✓ ПРОЙДЕН'):route?.status==='started'?'НАЧАТ':'ДОСТУПЕН'}</Text></View>
      <Heading>{l.title}</Heading><Text style={s.body}>{l.objective}</Text>
      <Note>Шагов: {p.done}/{p.total} · объективно проверенных контрольных: {p.correct}/{p.checked}</Note>
      {!!route?.nextStep&&<Note>Продолжение с шага {route.nextStep}</Note>}
+     {route?.needsReview&&<Note>Есть ошибки в проверенных ответах. Они требуют повторения; завершение урока само по себе не означает освоение темы.</Note>}
      <Action onPress={()=>openLesson(l.id)}>Открыть урок</Action>
      <Action secondary onPress={()=>startLesson(l.id)}>{course.active?.lessonId===l.id?'Продолжить':'Начать упражнения'}</Action>
    </Panel>;})}
