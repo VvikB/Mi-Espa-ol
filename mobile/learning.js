@@ -13,9 +13,12 @@ function validate(p){
   if(!p || typeof p!=='object' || p.schema!==1 || !p.results || typeof p.results!=='object' ||
      !p.cardReviews || typeof p.cardReviews!=='object' || !p.completedLessons || typeof p.completedLessons!=='object')
     throw Error('Некорректная версия учебного прогресса');
-  if(p.active!==null && (typeof p.active!=='object' || !COURSE.lessons.some(l=>l.id===p.active.lessonId) ||
-      !Number.isInteger(p.active.step) || p.active.step<0 || p.active.step>19))
-    throw Error('Неподдерживаемое незавершённое занятие');
+  if(p.active!==null){
+    const activeLesson=COURSE.lessons.find(l=>l.id===p.active?.lessonId);
+    if(!activeLesson || !Number.isInteger(p.active.step) || p.active.step<0 ||
+       p.active.step>=activeLesson.tasks.length)
+      throw Error('Неподдерживаемое незавершённое занятие');
+  }
   return p;
 }
 function read(state){return validate(state?.miMobileCourse7===undefined?fresh():state.miMobileCourse7);}
