@@ -11,6 +11,7 @@ import originals from './originals';
 import Storage from 'expo-sqlite/kv-store';
 import learning from './learning';
 import journeyModel from './journey';
+import feedbackModel from './feedback';
 const adaptive=require('../src/adaptive/core.js');
 const bridge=require('../src/adaptive/bridge.js');
 const KEY='mi-espanol-r7-native-preview-v1';
@@ -271,11 +272,12 @@ export default function App(){
      <TextInput multiline value={answer} onChangeText={setAnswer} accessibilityLabel="Собственный текст или заметка" style={[s.input,{minHeight:110,textAlignVertical:'top'}]} placeholder="Напиши свои фразы…"/>
      <Note>Свободный текст и произношение не оцениваются автоматически. Это самопроверка.</Note>
     </>}
-    {feedback&&<View style={[s.section,{backgroundColor:colors.sky}]}>
-      <Text style={s.h3}>{feedback.kind==='self'?'Самостоятельная работа записана':feedback.kind==='study'?'Материал просмотрен':!feedback.objective?'Ответ сохранён без объективной оценки':feedback.ok?'Верно':'Повтори правило'}</Text>
-      {!['self','study'].includes(feedback.kind)&&<Text style={s.spanish}>Эталон: {currentTask.expected}</Text>}
-      {!!currentTask.explanation&&<Note>{currentTask.explanation}</Note>}
-      {feedback.kind==='listening'&&!feedback.objective&&<Note>Оценка аудирования не выставлена.</Note>}
+    {feedback&&<View style={s.feedbackPanel}>
+      <Text style={s.h3}>{feedbackModel.feedbackFor(currentTask,feedback).title}</Text>
+      <Text style={s.body}>{feedbackModel.feedbackFor(currentTask,feedback).description}</Text>
+      {feedbackModel.feedbackFor(currentTask,feedback).showExpected&&<Text style={s.spanish}>Правильный вариант: {feedbackModel.feedbackFor(currentTask,feedback).expected}</Text>}
+      {!!feedbackModel.feedbackFor(currentTask,feedback).explanation&&<Note>{feedbackModel.feedbackFor(currentTask,feedback).explanation}</Note>}
+      <Note>{feedbackModel.feedbackFor(currentTask,feedback).nextAction}</Note>
     </View>}
     {feedback||currentTask.stage||currentTask.type==='gap'?<Action onPress={()=>nextTask(currentTask)}>{active.step===opened.tasks.length-1?'Завершить урок':'Следующий шаг →'}</Action>:
       <Action onPress={()=>submitTask(currentTask)}>Проверить ответ</Action>}
@@ -400,6 +402,7 @@ const s=StyleSheet.create({
  note:{color:colors.muted,fontSize:12,lineHeight:19},
  big:{fontSize:30,fontWeight:'800',color:colors.navy},
  panel:{backgroundColor:colors.white,borderRadius:design.radii.panel,padding:design.spacing.panel,gap:11,borderWidth:1,borderColor:colors.line},
+ feedbackPanel:{backgroundColor:colors.sky,borderRadius:16,borderWidth:1,borderColor:colors.line,padding:16,gap:8},
  levels:{flexDirection:'row',flexWrap:'wrap',gap:8},levelTile:{width:'48%',minHeight:86,backgroundColor:colors.white,borderRadius:16,padding:14,borderWidth:1,borderColor:colors.line,gap:6},levelPending:{opacity:.66},levelName:{fontSize:23,fontWeight:'800',color:colors.navy},
  stats:{flexDirection:'row',gap:8},stat:{flex:1,backgroundColor:colors.white,padding:12,borderRadius:design.radii.stat,minWidth:0},
  statNumber:{fontSize:22,fontWeight:'800',color:colors.navy},inline:{flexDirection:'row',gap:9,alignItems:'center',justifyContent:'space-between',flexWrap:'wrap'},
