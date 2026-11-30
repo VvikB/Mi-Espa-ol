@@ -34,7 +34,7 @@ const A2Web=(()=>{
     '<label for="a2-answer">Ваш ответ</label>'+(t.type==='writing'||t.type==='speaking'?'<textarea id="a2-answer" class="field" rows="4"></textarea>':'<input id="a2-answer" class="field" autocomplete="off" lang="es">'));
   const fb=feedback&&feedback.id===t.id?'<div class="answer" role="status"><b>'+esc(feedback.message)+'</b>'+(feedback.showExpected?'<p>Эталон: <span lang="es">'+esc(t.expected)+'</span></p>':'')+'<p>'+esc(t.explanation||'')+'</p></div>':'';
   return intro+'<section class="panel"><p class="muted">Шаг '+(p.step+1)+' из '+lesson.tasks.length+(t.control?' · контроль':' · практика')+'</p>'+heading(t.prompt)+extra+input+fb+
-    '<div class="row">'+(t.stage||feedback?.id===t.id?'<button class="primary" type="button" data-a2-next>Следующий шаг →</button>':'<button class="primary" type="button" data-a2-check>Проверить</button>')+
+    '<div class="row">'+(t.stage||(feedback?.id===t.id&&feedback.valid===true)?'<button class="primary" type="button" data-a2-next>Следующий шаг →</button>':'<button class="primary" type="button" data-a2-check>Проверить</button>')+
     (feedback?.id===t.id?'<button type="button" data-a2-retry>Попробовать ещё раз</button>':'')+'</div>'+
     '<p class="muted">Продвижение сохраняется локально в HTML отдельно от Expo. Изучение и самопроверка не доказывают владение уровнем A2.</p></section>';
  }
@@ -43,16 +43,16 @@ const A2Web=(()=>{
   const text=document.getElementById('a2-answer');
   const selected=document.querySelector('input[name="a2-answer"]:checked');
   const answer=String(selected?.value??text?.value??'').trim();
-  if(!answer){feedback={id:t.id,message:'Сначала выбери или введи ответ.',showExpected:false,answer};renderPage();return;}
+  if(!answer){feedback={id:t.id,valid:false,message:'Сначала выбери или введи ответ.',showExpected:false,answer};renderPage();return;}
   const self=['speaking','writing'].includes(t.type);
   const heard=t.type==='listening';
   const ok=!self&&[t.expected,...(t.alternatives||[])].some(x=>norm(x)===norm(answer));
-  feedback={id:t.id,answer,ok,self,objective:!heard&&!self,message:self?'Текст сохранится как самостоятельная практика. Объективной оценки нет.':heard?'Сверьте ответ с записью. Прослушивание не подтверждено технически.':ok?'Верно!':'Сравните ответ с эталоном.',showExpected:!self};
+  feedback={id:t.id,valid:true,answer,ok,self,objective:!heard&&!self,message:self?'Текст сохранится как самостоятельная практика. Объективной оценки нет.':heard?'Сверьте ответ с записью. Прослушивание не подтверждено технически.':ok?'Верно!':'Сравните ответ с эталоном.',showExpected:!self};
   renderPage();
  }
  function next(){
   const p=read(),t=lesson.tasks[p.step];if(!t)return;
-  if(!t.stage&&feedback?.id!==t.id)return;
+  if(!t.stage&&(feedback?.id!==t.id||feedback.valid!==true))return;
   const result=t.stage?{kind:'study',objective:false}:{
    kind:t.type==='writing'||t.type==='speaking'?'self':t.type,
    objective:feedback.objective===true,ok:feedback.objective?feedback.ok:null,
@@ -62,7 +62,7 @@ const A2Web=(()=>{
   state.miA2Web=updated;
   if(save()){feedback=null;openedTranscript=false;renderPage();}
  }
- function renderPage(){render();const area=$('app');if(area)area.innerHTML=libraryHTML();}
+ function renderPage(){if(libMode==='a2'&&view==='library')render();}
  function restart(){state.miA2Web=base();if(save()){feedback=null;openedTranscript=false;renderPage();}}
  document.addEventListener('click',e=>{
   const target=e.target.closest('[data-a2-check],[data-a2-next],[data-a2-retry],[data-a2-restart],[data-a2-audio],[data-a2-transcript]');
