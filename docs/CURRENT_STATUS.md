@@ -1,3 +1,5 @@
+> **LIVE-STATE WARNING / 2026-11-30:** This report was written for R7 on 2026-11-23 and is **historical**. The canonical, continuously maintained current state is **[docs/CURRENT_POINTER.json](CURRENT_POINTER.json)**, with project [START_HERE](../START_HERE.md), [CHRONOLOGY](CHRONOLOGY.md), [FEATURE_MATRIX](FEATURE_MATRIX.md). Latest code candidate before document-only governance updates: `ba5312e` (untested on Mac/iPhone); last owner-tested code `293c65f6` (4 iPhone PASS/2 FAIL); the 25 source images are now included in native library, eight scheme digital views and partial settings in later untested candidate. Do not treat 2026-11-23 counts as the latest feature state. Historical pass 11 OPEN and five nominal remaining by 2026-11-03 handover, but verified remaining UNKNOWN.
+
 # Подтверждённый статус Mi Español — R7
 
 Проверено по GitHub 2026-11-23. Этот файл — индекс; подробности и доказательства: [PROJECT_CONTINUITY.md](../PROJECT_CONTINUITY.md), [R7 STATUS](r7/STATUS.md), [Dual-platform checkpoint](r7/DUAL_PLATFORM_CHECKPOINT.md), [Audio/Navigation](r7/AUDIO_AND_NAVIGATION.md). Исторические R6-аудиты сохранены без изменения.
