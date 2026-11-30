@@ -75,6 +75,7 @@ export default function App(){
  const [recallEnabled,setRecallEnabled]=useState(false);
  const [recallIndex,setRecallIndex]=useState(0);
  const [recallRevealed,setRecallRevealed]=useState(false);
+ useEffect(()=>{setRecallIndex(0);setRecallRevealed(false);},[section,tableIndex]);
  const [returnToLesson,setReturnToLesson]=useState(false);
  const [originalId,setOriginalId]=useState(null);
  const [libraryMode,setLibraryMode]=useState('tables');
