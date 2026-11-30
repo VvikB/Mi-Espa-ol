@@ -14,6 +14,7 @@ import schemePractice from './scheme-practice';
 import schemeSources from './scheme-sources';
 import libraryIndex from './library-index';
 import grammarLinks from './grammar-links';
+import tableRecall from './table-recall';
 import Storage from 'expo-sqlite/kv-store';
 import learning from './learning';
 import journeyModel from './journey';
@@ -71,6 +72,9 @@ export default function App(){
  const [section,setSection]=useState(0);
  const [tableIndex,setTableIndex]=useState(0);
  const [grammarSearch,setGrammarSearch]=useState('');
+ const [recallEnabled,setRecallEnabled]=useState(false);
+ const [recallIndex,setRecallIndex]=useState(0);
+ const [recallRevealed,setRecallRevealed]=useState(false);
  const [returnToLesson,setReturnToLesson]=useState(false);
  const [originalId,setOriginalId]=useState(null);
  const [libraryMode,setLibraryMode]=useState('tables');
@@ -280,6 +284,8 @@ export default function App(){
  const grammar=learning.COURSE.atlas[section],table=grammar.tables[tableIndex]||grammar.tables[0];
  const grammarMatches=libraryIndex.search(grammarSearch);
  const relatedExercises=grammarLinks.forTable(section,tableIndex);
+ const recallItems=tableRecall.items(section,tableIndex);
+ const recallItem=recallItems.length?recallItems[Math.min(recallIndex,recallItems.length-1)]:null;
  const chip=(label,handler,selected=false)=><Pressable key={label} accessibilityRole="button" onPress={handler} style={[s.chip,selected&&s.chipSelected]}><Text style={[s.chipText,selected&&s.chipSelectedText]}>{label}</Text></Pressable>;
  const body=()=>{
  if(tab==='today')return <>
@@ -424,10 +430,17 @@ export default function App(){
    <Panel><Heading>{grammar.title}</Heading><View style={s.chips}>{grammar.tables.map((t,i)=>chip(t.title,()=>setTableIndex(i),i===tableIndex))}</View>
     <Text style={s.h3}>{table.title}</Text><Note>Полная таблица прокручивается горизонтально, если не помещается на экран.</Note>
     <View style={s.inline}><Action secondary disabled={!libraryIndex.adjacent(section,tableIndex,-1)} onPress={()=>{const prev=libraryIndex.adjacent(section,tableIndex,-1);if(prev){setSection(prev.sectionIndex);setTableIndex(prev.tableIndex);}}}>← Предыдущая</Action><Action secondary disabled={!libraryIndex.adjacent(section,tableIndex,1)} onPress={()=>{const next=libraryIndex.adjacent(section,tableIndex,1);if(next){setSection(next.sectionIndex);setTableIndex(next.tableIndex);}}}>Следующая →</Action></View>
-    <ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={true} indicatorStyle="black"><View style={s.table}>
+    <Action secondary onPress={()=>{setRecallEnabled(v=>!v);setRecallIndex(0);setRecallRevealed(false);}}>{recallEnabled?'Вернуться к полной таблице':'Тренировать формы · скрыть ответы'}</Action>
+    {recallEnabled&&recallItem&&<View style={s.section}>
+     <Text style={s.h3}>Самопроверка · {Math.min(recallIndex+1,recallItems.length)} из {recallItems.length}</Text>
+     <Note>Вспомни скрытые ячейки по первому столбцу. Ответы взяты из этой же электронной таблицы. Самопроверка не влияет на оценки и прогресс уроков.</Note>
+     <Text style={s.eyebrow}>{recallItem.promptHeader}</Text><Text style={s.spanish}>{recallItem.prompt}</Text>
+     {!recallRevealed?<Action secondary onPress={()=>setRecallRevealed(true)}>Показать ответы</Action>:<>{recallItem.answers.map((a,i)=><View key={i} style={s.section}><Note>{a.header}</Note><Text style={s.body}>{a.text}</Text></View>)}<Action secondary onPress={()=>{setRecallIndex(i=>(i+1)%recallItems.length);setRecallRevealed(false);}}>Следующая форма →</Action></>}
+    </View>}
+    {!recallEnabled&&<ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={true} indicatorStyle="black"><View style={s.table}>
      <View style={s.tableRow}>{table.headers.map((h,i)=><Text key={i} style={[s.cell,s.headerCell]}>{String(h)}</Text>)}</View>
      {table.rows.map((r,i)=><View key={i} style={s.tableRow}>{r.map((v,j)=><Text key={j} style={s.cell}>{String(v)}</Text>)}</View>)}
-    </View></ScrollView>
+    </View></ScrollView>}
     <Note>Связанные задания A1: {relatedExercises.length}. Это тематические ссылки на уже опубликованные упражнения, а не доказанное построчное соответствие скану.</Note>
     {relatedExercises.length>0&&<View style={s.section}>{Array.from(new Set(relatedExercises.map(x=>x.lessonId))).map(id=><Action key={id} secondary onPress={()=>{const exists=learning.read(store).active?.lessonId===id;if(exists){setReturnToLesson(false);setTab('lessons');}else{setReturnToLesson(false);openLesson(id);}}}>Открыть урок {id} · {learning.COURSE.lessons.find(l=>l.id===id)?.title}</Action>)}</View>}
     {returnToLesson&&lessonId&&<Action onPress={()=>{setTab('lessons');setReturnToLesson(false);}}>← Вернуться к текущему заданию</Action>}
