@@ -4,6 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
 const lesson=require('../mobile/content/a2-01.js');
+const lesson02=require('../mobile/content/a2-02.js');
 const source=fs.readFileSync(path.resolve(__dirname,'../src/a2-web.js'),'utf8');
 const builder=fs.readFileSync(path.resolve(__dirname,'../tools/build_r7_preview.py'),'utf8');
 const core=fs.readFileSync(path.resolve(__dirname,'../src/core.js'),'utf8');
@@ -18,7 +19,7 @@ function mount(saveBehavior='success'){
   querySelector:()=>null
  };
  const ctx={
-  MI_A2_WEB_DATA:lesson,state,document,view:'library',libMode:'a2',
+  MI_A2_WEB_DATA:lesson,MI_A2_WEB_DATA_02:lesson02,state,document,view:'library',libMode:'a2',
   libraryHTML:()=>ctx.A2Web.render(),
   esc: s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])),
   speak:()=>{},
@@ -28,12 +29,13 @@ function mount(saveBehavior='success'){
  vm.createContext(ctx);
  vm.runInContext(source+'\nthis.A2Web=A2Web;',ctx);
  const tap=name=>handler({target:{closest:()=>({
-  dataset:{},hasAttribute:key=>key==='data-a2-'+name
+  dataset:{a2Select:name.startsWith('select-')?name.slice(7):undefined},hasAttribute:key=>key===(name.startsWith('select-')?'data-a2-select':'data-a2-'+name)
  })}});
  return {ctx,state,app,tap,setAnswer:v=>{answer=v;},getSaved:()=>saveCalls};
 }
 test('standalone HTML injects the exact canonical authored A2 record, no second hand-copied lesson',()=>{
  assert.match(builder,/mobile\/content\/a2-01\.js/);
+ assert.match(builder,/mobile\/content\/a2-02\.js/);
  assert.match(builder,/JSON\.stringify\(require\(process\.argv\[1\]\)\)/);
  assert.match(builder,/src\/a2-web\.js/);
  assert.match(core,/\['a2','Урок A2 · новый'\]/);
@@ -103,4 +105,25 @@ test('failed restart restores previously completed A2 progress',()=>{
  ui.tap('restart');
  assert.equal(ui.ctx.A2Web.read().step,20);
  assert.equal(ui.ctx.A2Web.read().completed,true);
+});
+
+test('A2-02 HTML opens and completes separately, preserving A2-01 progress and legacy A1 answers',()=>{
+ const ui=mount();
+ ui.tap('next');
+ assert.equal(ui.ctx.A2Web.read().step,1);
+ ui.tap('select-A2-02');
+ assert.match(ui.ctx.A2Web.render(),/Как прошёл мой день/);
+ assert.equal(ui.ctx.A2Web.read().step,0);
+ for(const item of lesson02.tasks){
+  if(!item.stage){ui.setAnswer(item.expected||'Mi propio relato');ui.tap('check');}
+  ui.tap('next');
+ }
+ assert.equal(ui.ctx.A2Web.read().step,20);
+ assert.equal(ui.ctx.A2Web.read().completed,true);
+ assert.equal(Object.keys(ui.ctx.A2Web.read().results).length,20);
+ ui.tap('select-A2-01');
+ assert.equal(ui.ctx.A2Web.read().step,1);
+ assert.equal(ui.state.miA2Web02.step,20);
+ assert.deepEqual(ui.state.answers,{'existing-A1-legacy':{ok:true}});
+ assert.equal(ui.ctx.A2Web.read().results['A2-01:task:09'],undefined);
 });
