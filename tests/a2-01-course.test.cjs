@@ -8,11 +8,11 @@ const initial=()=>({miMobileCourse7:learning.fresh()});
 
 test('new A2-01 is additive: all R6 A1 content and immutable IDs remain byte-equivalent in memory',()=>{
  assert.equal(base.lessons.length,6);
- assert.equal(learning.COURSE.lessons.length,7);
+ assert.equal(learning.COURSE.lessons.length,8);
  assert.deepEqual(learning.COURSE.lessons.slice(0,6),base.lessons);
  assert.equal(base.lessons.flatMap(l=>l.tasks).length,120);
- assert.equal(learning.COURSE.lessons.flatMap(l=>l.tasks).length,140);
- assert.equal(new Set(learning.COURSE.lessons.flatMap(l=>l.tasks.map(t=>t.id))).size,140);
+ assert.equal(learning.COURSE.lessons.flatMap(l=>l.tasks).length,160);
+ assert.equal(new Set(learning.COURSE.lessons.flatMap(l=>l.tasks.map(t=>t.id))).size,160);
  assert.equal(extra.id,'A2-01');
  assert.equal(extra.level,'A2');
  assert.deepEqual(extra.originalMaterials,[]);
@@ -57,7 +57,7 @@ test('A2 is published in journey; other future levels stay unpublished, and old 
  const before=JSON.stringify(st);
  const route=journey(st);
  assert.equal(route.levels.find(x=>x.id==='A1').availableLessons,6);
- assert.equal(route.levels.find(x=>x.id==='A2').availableLessons,1);
+ assert.equal(route.levels.find(x=>x.id==='A2').availableLessons,2);
  assert.equal(route.levels.find(x=>x.id==='B1').status,'not-published');
  assert.equal(route.levels.find(x=>x.id==='B2').status,'not-published');
  assert.equal(JSON.stringify(st),before);
