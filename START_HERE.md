@@ -1,3 +1,5 @@
+> **LATEST SESSION 2026-11-30 — INPUT-QUALITY-01:** source/test code `a9cebd48fe60325db883002a4472fa2e96c8e8a6` builds on earlier `ba5312e`; last owner-tested code remains `293c65f6`. New code Mac/Expo/iPhone UNTESTED. Read [CURRENT_POINTER](docs/CURRENT_POINTER.json) + [INPUT-QUALITY checkpoint](docs/r7/INPUT_QUALITY_01_CHECKPOINT.md). 12/12 limited source-JS cases matched; complete Node suite not run. Preserve all user state/stashes. Hub record: `VvikB/MAX-Project-Hub/history/2026-11-30-MI-ESPANOL-INPUT-QUALITY-01.md`.
+
 # MI ESPAÑOL MAX — ЕДИНСТВЕННАЯ ТОЧКА ВХОДА
 Status: mandatory stable entrypoint. Updated 2026-11-30. This filename **never changes when the working branch changes**.
 
