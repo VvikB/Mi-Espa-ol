@@ -29,6 +29,7 @@ test('short input quality does not mutate tasks, saved IDs or grading model',()=
  checkShortAnswer(cafe,'asdf');
  assert.equal(JSON.stringify(cafe),snapshot);
  assert.match(native,/answerQuality\.checkShortAnswer\(task,answer\)/);
+ assert.match(native,/answerQuality\.checkShortAnswer\(item\.task,reviewAnswer\)/);
  assert.match(native,/if\(!quality\.valid\)\{setFeedback\(null\);setAnswerIssue\(quality\.reason\);return;\}/);
  assert.match(native,/Это не считается ошибкой знания и не записывается в статистику/);
  assert.match(native,/const KEY='mi-espanol-r7-native-preview-v1'/);
