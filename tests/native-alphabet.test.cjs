@@ -43,3 +43,20 @@ test('native alphabet view is reachable within existing Grammar tab',()=>{
  assert.match(app,/const KEY='mi-espanol-r7-native-preview-v1'/);
  assert.match(app,/\['grammar','Грамматика'\]/);
 });
+
+test('alphabet result is explicit and resets on editing instead of exposing stale grading',()=>{
+ assert.match(app,/const \[alphabetResult,setAlphabetResult\]=useState\(null\)/);
+ assert.match(app,/setAlphabetAnswer\(v\);setAlphabetResult\(null\)/);
+ assert.match(app,/setAlphabetResult\(\{letter:alphabetLetter,entered,ok:alphabet\.checkName\(alphabetLetter,entered\)\}\)/);
+ assert.match(app,/alphabetResult\.ok\?'✓ Правильно':'✕ Пока неверно'/);
+ assert.match(app,/Твой ответ: \{alphabetResult\.entered\}/);
+ assert.doesNotMatch(app,/alphabetReveal/);
+});
+test('native Spanish voice diagnostics compare default and installed voice paths',()=>{
+ assert.match(app,/async function testVoice\(useSpecific=false\)/);
+ assert.match(app,/const chosen=useSpecific\?preferred\?\.identifier:null/);
+ assert.match(app,/voice:voiceId\|\|undefined/);
+ assert.match(app,/testVoice\(true\)/);
+ assert.match(app,/testVoice\(false\)/);
+ assert.match(app,/Сообщение «завершено» не доказывает/);
+});
