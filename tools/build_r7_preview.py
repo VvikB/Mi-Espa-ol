@@ -17,6 +17,11 @@ def main():
         ['node','-e','process.stdout.write(JSON.stringify(require(process.argv[1])))',str(a2_path)],
         text=True,encoding='utf-8')
     browser_js='const MI_A2_WEB_DATA='+a2_json.replace('<','\\u003c')+';\n'+(ROOT/'src/a2-web.js').read_text(encoding='utf-8')
+    a2_02_path=ROOT/'mobile/content/a2-02.js'
+    a2_02_json=subprocess.check_output(
+        ['node','-e','process.stdout.write(JSON.stringify(require(process.argv[1])))',str(a2_02_path)],
+        text=True,encoding='utf-8')
+    browser_js='const MI_A2_WEB_DATA_02='+a2_02_json.replace('<','\\u003c')+';\n'+browser_js
     js+='\n'+browser_js
     with tempfile.TemporaryDirectory() as tmp:
         p=Path(tmp)/'r7.js'
