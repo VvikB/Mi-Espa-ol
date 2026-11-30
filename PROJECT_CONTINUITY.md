@@ -1,3 +1,5 @@
+> **ACTIVE RECOVERY POINTER / 2026-11-30.** This file contains **historical entries that may describe older SHA and older source counts**. For every new chat **FIRST OPEN [START_HERE.md](START_HERE.md) → [CURRENT_POINTER.json](docs/CURRENT_POINTER.json) → [CHRONOLOGY.md](docs/CHRONOLOGY.md) → [FEATURE_MATRIX.md](docs/FEATURE_MATRIX.md)**. The current code candidate is `ba5312e` (pre-documentation HEAD), last Mac+iPhone tested code is `293c65f6`. Check live HEAD and later changes; do not use older R4/R6 descriptions below as current state. Full course/editorial QA OPEN.
+
 # MI ESPAÑOL MAX — обязательная преемственность и контрольная точка
 Дата исходной проверки: 2026-11-22. Следующая кодовая контрольная точка: 2026-11-23. Документ преемственности; не доказательство готового релиза.
 
