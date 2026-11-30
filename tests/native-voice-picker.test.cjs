@@ -10,9 +10,10 @@ test('each of 27 canonical alphabet letters has its own name audio and separate 
  for(const entry of alpha.LETTERS){
   assert.ok(entry.name&&entry.example,entry.letter);
  }
- assert.match(app,/say\(alphabet\.getLetter\(alphabetLetter\)\.name\)\}>🔊 Название буквы/);
+ assert.match(app,/onPress=\{\(\)=>\{setAlphabetLetter\(l\.letter\);setAlphabetAnswer\(''\);setAlphabetResult\(null\);say\(l\.name\);\}\}/);
  assert.match(app,/say\(alphabet\.getLetter\(alphabetLetter\)\.example\)\}>🔊 Произнести слово-пример/);
- assert.match(app,/alphabet\.getLetter\(alphabetLetter\)\.name/);
+ assert.doesNotMatch(app,/🔊 Название буквы \{alphabetLetter\}/);
+ assert.match(app,/Нажми букву, чтобы услышать её испанское название/);
 });
 test('voice selection uses device Spanish voices with readable name and locale and allows automatic mode',()=>{
  assert.match(app,/Speech\.getAvailableVoicesAsync\(\)/);
