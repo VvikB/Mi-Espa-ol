@@ -46,6 +46,10 @@ export default function App(){
  const [tab,setTab]=useState('today');
  const [settingsOpen,setSettingsOpen]=useState(false);
  const [voiceRate,setVoiceRate]=useState(0.82);
+ const [spanishVoices,setSpanishVoices]=useState([]);
+ const [selectedVoiceId,setSelectedVoiceId]=useState(null);
+ const [voiceSelectionNotice,setVoiceSelectionNotice]=useState('Открой список, чтобы выбрать установленный испанский голос.');
+ const [voicePickerOpen,setVoicePickerOpen]=useState(false);
  const [minutes,setMinutes]=useState('15');
  const [lessonId,setLessonId]=useState(null);
  const [answer,setAnswer]=useState('');
@@ -84,7 +88,7 @@ export default function App(){
    const raw=await Storage.getItem(KEY);
    const next=raw?JSON.parse(raw):initial();
    bridge.read(next);learning.read(next);
-   try{const prefs=await Storage.getItem(PREF_KEY);if(prefs){const parsed=JSON.parse(prefs);if([0.7,0.82,1].includes(parsed?.voiceRate)&&alive)setVoiceRate(parsed.voiceRate);}}catch(_){/* Preference damage must never hide saved course data. */}
+   try{const prefs=await Storage.getItem(PREF_KEY);if(prefs){const parsed=JSON.parse(prefs);if([0.7,0.82,1].includes(parsed?.voiceRate)&&alive)setVoiceRate(parsed.voiceRate);if(typeof parsed?.voiceId==='string'&&parsed.voiceId.length<256&&alive)setSelectedVoiceId(parsed.voiceId);}}catch(_){/* Preference damage must never hide saved course data. */}
    if(alive){
     setStore(next);setMinutes(String(bridge.read(next).availableMinutes));
     // Restore the visible lesson route, not only the saved course payload.
@@ -107,9 +111,9 @@ export default function App(){
  }
  async function saveVoiceRate(rate){
   if(![0.7,0.82,1].includes(rate))return;
-  try{await Storage.setItem(PREF_KEY,JSON.stringify({voiceRate:rate}));const check=JSON.parse(await Storage.getItem(PREF_KEY));if(check.voiceRate!==rate)throw Error('Сохранение настройки не подтвердилось');setVoiceRate(rate);}catch(e){Alert.alert('Настройка звука',String(e.message||e));}
+  try{await Storage.setItem(PREF_KEY,JSON.stringify({voiceRate:rate,voiceId:selectedVoiceId}));const check=JSON.parse(await Storage.getItem(PREF_KEY));if(check.voiceRate!==rate)throw Error('Сохранение настройки не подтвердилось');setVoiceRate(rate);}catch(e){Alert.alert('Настройка звука',String(e.message||e));}
  }
- async function say(text,callback,voiceId=null,appAudioSession=false){
+ async function say(text,callback,voiceId=undefined,appAudioSession=false){
   if(!text)return;
   const token=++speechSerial.current;
   setSpeechStatus('Подготовка испанского голоса…');
@@ -117,7 +121,7 @@ export default function App(){
    // Stop is asynchronous; await it to prevent stopping the next utterance.
    await Speech.stop();
    if(token!==speechSerial.current)return;
-   Speech.speak(text,{language:'es-ES',rate:voiceRate,voice:voiceId||undefined,volume:1,useApplicationAudioSession:appAudioSession,
+   Speech.speak(text,{language:'es-ES',rate:voiceRate,voice:(voiceId===undefined?selectedVoiceId:voiceId)||undefined,volume:1,useApplicationAudioSession:appAudioSession,
      onStart:()=>{if(token===speechSerial.current)setSpeechStatus('Воспроизведение запущено. Если тишина — проверь бесшумный режим iPhone.');},
      onDone:()=>{if(token===speechSerial.current){setSpeechStatus('Синтезатор завершил речь. Подтверди, что действительно слышал(а) её.');callback?.();}},
      onStopped:()=>{if(token===speechSerial.current)setSpeechStatus('Воспроизведение остановлено.');},
@@ -125,12 +129,37 @@ export default function App(){
    });
   }catch(e){if(token===speechSerial.current){setSpeechStatus('Не удалось запустить речь: '+e.message);Alert.alert('Озвучка',e.message);}}
  }
+ async function listVoices(){
+  try{
+   const available=await Speech.getAvailableVoicesAsync();
+   const spanish=available.filter(v=>String(v.language||'').toLocaleLowerCase().startsWith('es'))
+    .sort((a,b)=>String(a.language).localeCompare(String(b.language))||String(a.name).localeCompare(String(b.name)));
+   setSpanishVoices(spanish);setVoicePickerOpen(true);
+   setVoiceSelectionNotice(spanish.length
+    ?'Выбери голос. Он будет использоваться во всех учебных разделах.'
+    :'Испанские голоса не обнаружены. Остаётся автоматический голос устройства.');
+   if(selectedVoiceId&&!spanish.some(v=>v.identifier===selectedVoiceId))
+    setVoiceSelectionNotice('Ранее выбранный голос недоступен. Выбери другой или автоматический.');
+  }catch(e){setVoiceSelectionNotice('Не удалось получить список голосов: '+String(e.message||e));}
+ }
+ async function chooseVoice(identifier){
+  if(identifier!==null&&!spanishVoices.some(v=>v.identifier===identifier)){
+   setVoiceSelectionNotice('Голоса нет среди установленных на устройстве. Обнови список.');return;
+  }
+  try{
+   await Storage.setItem(PREF_KEY,JSON.stringify({voiceRate,voiceId:identifier}));
+   const saved=JSON.parse(await Storage.getItem(PREF_KEY));
+   if(saved.voiceId!==identifier)throw Error('Не удалось подтвердить сохранение');
+   setSelectedVoiceId(identifier);
+   setVoiceSelectionNotice(identifier?'Голос выбран и сохранён. Проверь его произношение.':'Автоматический голос сохранён.');
+  }catch(e){Alert.alert('Испанский голос',String(e.message||e));}
+ }
  async function testVoice(useSpecific=false,appAudioSession=false){
   try{
    const voices=await Speech.getAvailableVoicesAsync();
    const spanish=voices.filter(v=>String(v.language||'').toLowerCase().startsWith('es'));
    const preferred=spanish.find(v=>String(v.language).toLowerCase()==='es-es')||spanish[0]||null;
-   const chosen=useSpecific?preferred?.identifier:null;
+   const chosen=useSpecific?(spanish.find(v=>v.identifier===selectedVoiceId)?.identifier||preferred?.identifier):null;
    setVoiceInventory('Испанских голосов на устройстве: '+spanish.length+
     '. Предпочтительный: '+(preferred?preferred.name+' ('+preferred.language+')':'не обнаружен')+
     '. Тест: '+(useSpecific?'конкретный системный голос':'автоматический выбор')+'. Режим аудио: '+(appAudioSession?'сессия приложения':'системная сессия речи')+'.');
@@ -284,7 +313,7 @@ export default function App(){
    {active?<><Text style={s.body}>Урок {active.lessonId} · шаг {active.step+1}</Text><Action onPress={()=>openLesson(active.lessonId)}>Продолжить урок</Action></>:
     <><Text style={s.body}>{due===0?'Все шесть уроков пройдены. Можно повторять.':'Выбери урок и начни обучение.'}</Text><Action onPress={()=>{setTab('lessons');setLessonId(null);}}>Открыть уроки</Action></>}
   </Panel>
-  <Panel><Heading>Неделя в цифрах</Heading>
+  <Panel><Heading>Неделя в цифрах</Heading><Note>Последние 7 дней. Календарь и показатели навыков в «Прогрессе» охватывают 28 дней, поэтому итоги могут различаться.</Note>
    <Text style={s.big}>{format(report.minutes)} мин</Text><Note>{report.wordsPracticed} слов в практике; {report.correct} из {report.attempted} объективно проверенных ответов.</Note>
    <Note>История занятий из веб-версии пока не синхронизируется с телефоном.</Note>
   </Panel>
@@ -423,6 +452,8 @@ export default function App(){
    <Panel><Heading>Алфавит · 27 букв</Heading><Note>Выбери букву и вспомни её название по-испански. Ответ проверяется только после нажатия кнопки.</Note>
     <View style={s.chips}>{alphabet.LETTERS.map(l=><Pressable key={l.letter} accessibilityRole="button" accessibilityLabel={'Буква '+l.letter} onPress={()=>{setAlphabetLetter(l.letter);setAlphabetAnswer('');setAlphabetResult(null);}} style={[s.chip,alphabetLetter===l.letter&&s.chipSelected]}><Text style={[s.chipText,alphabetLetter===l.letter&&s.chipSelectedText]}>{l.letter}</Text></Pressable>)}</View>
     <Text style={s.title}>{alphabetLetter}</Text>
+    <Text style={s.spanish}>{alphabet.getLetter(alphabetLetter).name}</Text>
+    <Action secondary onPress={()=>say(alphabet.getLetter(alphabetLetter).name)}>🔊 Название буквы {alphabetLetter}</Action>
     <TextInput style={s.input} accessibilityLabel={'Название буквы '+alphabetLetter+' на испанском'} value={alphabetAnswer} onChangeText={v=>{setAlphabetAnswer(v);setAlphabetResult(null);}} placeholder="Название буквы по-испански" placeholderTextColor={colors.muted} autoCapitalize="none" autoCorrect={false}/>
     <Action secondary disabled={!alphabetAnswer.trim()} onPress={()=>{const entered=alphabetAnswer.trim();setAlphabetResult({letter:alphabetLetter,entered,ok:alphabet.checkName(alphabetLetter,entered)});}}>Проверить название</Action>
     {alphabetResult?.letter===alphabetLetter&&<View accessibilityLiveRegion="polite" style={s.section}>
@@ -431,7 +462,7 @@ export default function App(){
       {!alphabetResult.ok&&<Note>Ñ — eñe, а N — ene. Измени ответ и проверь ещё раз.</Note>}
     </View>}
     <Text style={s.spanish}>{alphabet.getLetter(alphabetLetter).example}</Text><Note>{alphabet.getLetter(alphabetLetter).ru}</Note>
-    <Action secondary onPress={()=>say(alphabet.getLetter(alphabetLetter).example)}>🔊 Произнести пример</Action>
+    <Action secondary onPress={()=>say(alphabet.getLetter(alphabetLetter).example)}>🔊 Произнести слово-пример</Action>
    </Panel>
    <Panel><Heading>Правила чтения</Heading>{alphabet.NOTES.map(n=><View key={n.id} style={s.section}><Text style={s.h3}>{n.title}</Text><Note>{n.text}</Note></View>)}</Panel>
   </>}
@@ -448,7 +479,19 @@ export default function App(){
  if(tab==='progress'&&settingsOpen)return <>
   <Pressable accessibilityRole="button" onPress={()=>setSettingsOpen(false)}><Text style={s.back}>‹ Назад к прогрессу</Text></Pressable>
   <Text style={s.eyebrow}>PERSONALIZACIÓN</Text><Text style={s.title}>Настройки</Text>
-  <Panel><Heading>Испанское произношение</Heading><Note>Выбранная скорость применяется к речи в уроках, словаре и речевых схемах и сохраняется отдельно от учебного прогресса.</Note><View style={s.chips}>{[[0.7,'Медленно'],[0.82,'Обычно'],[1,'Быстро']].map(([rate,label])=>chip(label,()=>saveVoiceRate(rate),voiceRate===rate))}</View><Note>Текущая скорость: {voiceRate}</Note><Action secondary onPress={()=>testVoice(false)}>🔊 Проверить автоматический голос</Action><Action secondary onPress={()=>testVoice(true)}>🔊 Проверить установленный Español</Action><Action secondary onPress={()=>testVoice(true,true)}>🔊 Сравнить аудиосессию приложения</Action><Note>{voiceInventory}</Note><Note>{speechStatus}</Note></Panel>
+  <Panel><Heading>Испанское произношение</Heading><Note>Выбранная скорость применяется к речи в уроках, словаре и речевых схемах и сохраняется отдельно от учебного прогресса.</Note><View style={s.chips}>{[[0.7,'Медленно'],[0.82,'Обычно'],[1,'Быстро']].map(([rate,label])=>chip(label,()=>saveVoiceRate(rate),voiceRate===rate))}</View><Note>Текущая скорость: {voiceRate}</Note><Action secondary onPress={()=>testVoice(false)}>🔊 Проверить автоматический голос</Action><Action secondary onPress={()=>testVoice(true)}>🔊 Проверить установленный Español</Action><Action secondary onPress={()=>testVoice(true,true)}>🔊 Сравнить аудиосессию приложения</Action>
+   <Action secondary onPress={listVoices}>Выбрать испанский голос · {selectedVoiceId?'выбран':'автоматически'}</Action>
+   {voicePickerOpen&&<View style={s.section}>
+    <Note>Установлено испанских голосов: {spanishVoices.length}. Голоса и акценты зависят от iOS.</Note>
+    <Pressable accessibilityRole="radio" accessibilityState={{selected:!selectedVoiceId}} onPress={()=>chooseVoice(null)} style={s.voiceChoice}><Text style={s.body}>{!selectedVoiceId?'✓ ':''}Автоматический · Español</Text></Pressable>
+    <ScrollView nestedScrollEnabled style={s.voiceList}>
+     {spanishVoices.map(v=><Pressable key={v.identifier} accessibilityRole="radio" accessibilityState={{selected:selectedVoiceId===v.identifier}} onPress={()=>chooseVoice(v.identifier)} style={s.voiceChoice}><Text style={s.body}>{selectedVoiceId===v.identifier?'✓ ':''}{v.name} · {v.language}</Text></Pressable>)}
+    </ScrollView>
+    <Note>{voiceSelectionNotice}</Note>
+    <Action secondary onPress={()=>say('Hola. Me llamo Mi Español.')}>🔊 Прослушать выбранный голос</Action>
+    <Action secondary onPress={()=>setVoicePickerOpen(false)}>Свернуть список голосов</Action>
+   </View>}
+   <Note>{voiceInventory}</Note><Note>{speechStatus}</Note></Panel>
   <Panel><Heading>Учебное время</Heading><Note>Ежедневный ориентир задаётся в разделе «Сегодня». Он не является обязательной нормой и не списывает пропущенные занятия.</Note><Action secondary onPress={()=>{setSettingsOpen(false);setTab('today');}}>Настроить учебное время</Action></Panel>
   <Panel><Heading>Библиотека и источники</Heading><Note>16 грамматических оригиналов, 7 личных конспектов, 2 словарных листа. Электронные материалы открываются отдельно от сканов.</Note><Action secondary onPress={()=>{setSettingsOpen(false);setLibraryMode('tables');setTab('grammar');}}>Открыть библиотеку</Action></Panel>
   <Panel><Heading>Версия и данные</Heading><Note>Mi Español R7 · учебная сборка. Учебный прогресс хранится локально; автоматической синхронизации между HTML и Expo сейчас нет.</Note><Action onPress={exportNativeProgress}>Сохранить резервную копию JSON</Action><Note>Открытие системного меню не гарантирует, что файл действительно сохранён в «Файлы».</Note></Panel>
@@ -494,7 +537,7 @@ export default function App(){
     }}>Сохранить фактическое занятие</Action>
     <Note>Ручная запись не повышает показатель проверенных знаний.</Note>
   </Panel>
-  <Panel><Heading>Звук и произношение</Heading><Action secondary onPress={()=>testVoice(false)}>🔊 Автоматический голос</Action><Action secondary onPress={()=>testVoice(true)}>🔊 Выбрать голос Español</Action><Note>{voiceInventory}</Note><Note>{speechStatus}</Note><Note>Проверь оба варианта при выключенном бесшумном режиме. Сообщение «завершено» не доказывает, что речь была слышна.</Note><Note>На физическом iPhone Expo Speech может не звучать, если включён бесшумный режим. Выключи его и проверь громкость мультимедиа. Проигрывание через голос устройства не заменяет запись диктора.</Note></Panel>
+  <Panel><Heading>Звук и произношение</Heading><Note>Для выбора другого голоса открой «Настройки и справка» выше, затем «Испанское произношение». Выбранный голос действует во всех учебных разделах.</Note><Action secondary onPress={()=>testVoice(false)}>🔊 Автоматический голос</Action><Action secondary onPress={()=>testVoice(true)}>🔊 Выбрать голос Español</Action><Note>{voiceInventory}</Note><Note>{speechStatus}</Note><Note>Проверь оба варианта при выключенном бесшумном режиме. Сообщение «завершено» не доказывает, что речь была слышна.</Note><Note>На физическом iPhone Expo Speech может не звучать, если включён бесшумный режим. Выключи его и проверь громкость мультимедиа. Проигрывание через голос устройства не заменяет запись диктора.</Note></Panel>
   <Panel><Heading>Защита данных</Heading><Note>Нативный прогресс хранится локально и пока не синхронизируется с Web R6.</Note><Action onPress={exportNativeProgress}>Сохранить резервную копию JSON</Action><Note>После нажатия выбери «Сохранить в Файлы» в системном меню. Файл содержит учебную историю, поэтому храни его приватно. Импорт появится после отдельной проверки совместимости.</Note></Panel>
  </>;
  };
@@ -507,6 +550,8 @@ export default function App(){
 }
 const s=StyleSheet.create({
  screen:{flex:1,backgroundColor:colors.background},
+ voiceList:{maxHeight:240},
+ voiceChoice:{minHeight:46,paddingVertical:12,paddingHorizontal:10,borderBottomWidth:1,borderColor:colors.line},
  brandRow:{flexDirection:'row',alignItems:'center',gap:11,paddingBottom:8},
  brandSeal:{width:39,height:39,borderRadius:12,backgroundColor:colors.navy,justifyContent:'center',alignItems:'center'},
  brandLetter:{fontSize:25,fontWeight:'800',color:'#FFF8EA'},
