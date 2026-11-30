@@ -12,7 +12,7 @@ if [ "$BRANCH" != "r7-adaptive-learning" ]; then echo "Wrong branch: $BRANCH"; e
 git status --short > "$OUT/git-before.txt"
 FAILED=0
 echo "Running R7 Node tests"
-node --test tests/adaptive-core.test.cjs tests/adaptive-bridge.test.cjs tests/mobile-course.test.cjs tests/native-backup.test.cjs tests/native-restore-preview.test.cjs tests/native-originals.test.cjs tests/native-alphabet.test.cjs tests/native-answer-quality.test.cjs tests/premium-visual.test.cjs tests/native-journey.test.cjs tests/native-feedback.test.cjs tests/web-study-save.test.cjs >"$OUT/node.log" 2>&1
+node --test tests/adaptive-core.test.cjs tests/adaptive-bridge.test.cjs tests/mobile-course.test.cjs tests/native-backup.test.cjs tests/native-restore-preview.test.cjs tests/native-originals.test.cjs tests/native-alphabet.test.cjs tests/native-answer-quality.test.cjs tests/native-scheme-practice.test.cjs tests/premium-visual.test.cjs tests/native-journey.test.cjs tests/native-feedback.test.cjs tests/web-study-save.test.cjs >"$OUT/node.log" 2>&1
 NODE_RC=$?
 if [ "$NODE_RC" -ne 0 ]; then FAILED=1; fi
 echo "Building separate R7 HTML"
