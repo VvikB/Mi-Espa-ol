@@ -1,5 +1,5 @@
-/* Exact archived grammar scans: static Metro requires enable offline bundling.
- * Canonical sources remain in /assets/pages; no generated replacements.
+/* Exact canonical source scans. Static Metro requires keep them bundled offline.
+ * Original WebP bytes remain unchanged in /assets/pages; no generated substitutes.
  */
 const PAGES={
   'GRAMMAR-01':require('../assets/pages/GRAMMAR-01.webp'),
@@ -17,12 +17,33 @@ const PAGES={
   'GRAMMAR-13':require('../assets/pages/GRAMMAR-13.webp'),
   'GRAMMAR-14':require('../assets/pages/GRAMMAR-14.webp'),
   'GRAMMAR-15':require('../assets/pages/GRAMMAR-15.webp'),
-  'GRAMMAR-16':require('../assets/pages/GRAMMAR-16.webp')
+  'GRAMMAR-16':require('../assets/pages/GRAMMAR-16.webp'),
+  'NOTES-01':require('../assets/pages/NOTES-01.webp'),
+  'NOTES-02':require('../assets/pages/NOTES-02.webp'),
+  'NOTES-03':require('../assets/pages/NOTES-03.webp'),
+  'NOTES-04':require('../assets/pages/NOTES-04.webp'),
+  'NOTES-05':require('../assets/pages/NOTES-05.webp'),
+  'NOTES-06':require('../assets/pages/NOTES-06.webp'),
+  'NOTES-07':require('../assets/pages/NOTES-07.webp'),
+  '7529':require('../assets/pages/7529.webp'),
+  '7530':require('../assets/pages/7530.webp')
 };
 const IDS=Object.freeze(Object.keys(PAGES));
-function getOriginal(id){return Object.prototype.hasOwnProperty.call(PAGES,id)?PAGES[id]:null;}
+const GROUPS=Object.freeze([
+ {id:'grammar',title:'Грамматические оригиналы',ids:Object.freeze(IDS.filter(id=>id.startsWith('GRAMMAR-')))},
+ {id:'notes',title:'Личные конспекты',ids:Object.freeze(IDS.filter(id=>id.startsWith('NOTES-')))},
+ {id:'words',title:'Словарные листы',ids:Object.freeze(IDS.filter(id=>id==='7529'||id==='7530'))}
+]);
+function getOriginal(id){return Object.prototype.hasOwnProperty.call(PAGES,String(id))?PAGES[String(id)]:null;}
 function referencesForLesson(lesson){
  return (Array.isArray(lesson?.originalMaterials)?lesson.originalMaterials:[])
-   .filter(ref=>typeof ref==='string' && Object.prototype.hasOwnProperty.call(PAGES,ref));
+   .map(ref=>String(ref))
+   .filter(ref=>Object.prototype.hasOwnProperty.call(PAGES,ref));
 }
-module.exports={PAGES,IDS,getOriginal,referencesForLesson};
+function displayName(id) {
+ const k=String(id);
+ return k.startsWith('GRAMMAR-')?'Грамматика · лист '+k.slice(8):
+   k.startsWith('NOTES-')?'Конспект · лист '+k.slice(6):
+   k==='7529'?'Словарь · лист 7529':k==='7530'?'Словарь · лист 7530':k;
+}
+module.exports={PAGES,IDS,GROUPS,getOriginal,referencesForLesson,displayName};
