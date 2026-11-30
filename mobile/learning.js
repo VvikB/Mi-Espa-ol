@@ -3,8 +3,9 @@
 */
 const BASE_COURSE=require('./content/course.json');
 const A2_01=require('./content/a2-01.js');
+const A2_02=require('./content/a2-02.js');
 // Append new authored course material: existing A1 records and IDs remain untouched.
-const COURSE={...BASE_COURSE,lessons:[...BASE_COURSE.lessons,A2_01]};
+const COURSE={...BASE_COURSE,lessons:[...BASE_COURSE.lessons,A2_01,A2_02]};
 const validTypes=['input','reading','listening','writing','speaking','gap'];
 const fresh=()=>({schema:1,results:{},active:null,cardReviews:{},completedLessons:{}});
 const clone=x=>JSON.parse(JSON.stringify(x));
