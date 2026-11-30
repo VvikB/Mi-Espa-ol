@@ -28,3 +28,5 @@ Risk & rollback: preserved data and last verified code
 After: new live head and next action; update CURRENT_POINTER and Hub
 ```
 No auto-claims from HEAD, CI, test counts, or historical summaries. Historical 15 major product passes: confirmed remaining UNKNOWN. No scheduled background work.
+
+| 2026-11-30 | **INPUT-QUALITY-01** `docs/r7/INPUT_QUALITY_01_CHECKPOINT.md`, base code `ba5312e`, latest code+test `70453ff` | Added isolated short-answer input guard `mobile/answer-quality.js`, inline A1 answer invalid warning (no fake grade), repeat answer route guard, test + local/CI registration. Original A1 `café` corrected via reasoned spelling not nonsense penalty. JS pure smoke static PASS only. | Mac Node/Web/Expo NOT RUN on this SHA; iPhone/owner NOT ACCEPTED; audio still FAIL last tested, full content and settings open. |
