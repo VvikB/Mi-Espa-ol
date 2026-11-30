@@ -38,3 +38,5 @@ Legend: HISTORICAL = previous code/report; CODE = observed in current R7 but lat
 4. Historical R2 word speech PASS does not establish R7 speech success. Current iPhone audio FAIL remains.
 5. Neither a proposal to borrow FORGE product parts nor FORGE-FIRST-001 authorizes rewriting FORGE; Mi Español may apply verified patterns after its own approval and device QA.
 6. Normalized test/owner success requires end-to-end use, not merely regex string checks in tests.
+
+- **A2-WEB-SAVE-ROLLBACK-01 (2026-11-30):** standalone HTML A2 step and restart now revert in-memory progress if persistence returns false/throws; dedicated regression cases added. **CODE/TEST SAVED, EXECUTABLE QA NOT RUN**. No source corpus or CEFR completeness change.
