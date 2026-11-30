@@ -16,8 +16,8 @@ def main():
     a2_json=subprocess.check_output(
         ['node','-e','process.stdout.write(JSON.stringify(require(process.argv[1])))',str(a2_path)],
         text=True,encoding='utf-8')
-    browser_js='const MI_A2_WEB_DATA='+a2_json.replace('<','\\u003c')+';\\n'+(ROOT/'src/a2-web.js').read_text(encoding='utf-8')
-    js+='\\n'+browser_js
+    browser_js='const MI_A2_WEB_DATA='+a2_json.replace('<','\\u003c')+';\n'+(ROOT/'src/a2-web.js').read_text(encoding='utf-8')
+    js+='\n'+browser_js
     with tempfile.TemporaryDirectory() as tmp:
         p=Path(tmp)/'r7.js'
         p.write_text(js,encoding='utf-8')
