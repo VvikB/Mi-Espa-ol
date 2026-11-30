@@ -6,10 +6,10 @@
   "repository": "VvikB/Mi-Espa-ol",
   "working_branch": "r7-adaptive-learning",
   "current_candidate": {
-    "sha": "cca27841c9fbdb1e9e8c4297d76183d6c8ea578a",
-    "source": "GRAMMAR-NAV-01 latest source+tests code before docs-only commits",
-    "qa": "PURE_JS_GRAMMAR_INDEX_AND_63_SOURCE_CONTRACTS_ONLY",
-    "note": "16-section 73-table offline search by example/title incl cafe/café; next/previous across sections. Owner-confirmed alphabet tap and 3/3 voice diagnostic preserved but new candidate is not iPhone accepted."
+    "sha": "8707e3445626a88ec11b634bbb02242d2d538bb2",
+    "source": "Last HTML product+test code before GRAMMAR-WEB-PARITY-01 docs-only checkpoint",
+    "qa": "WEB_PURE_JS_SOURCE_SMOKE_ON_73_TABLES_ONLY",
+    "note": "Browser grammar now searches same 73 items as native, accent-tolerant and crosses chapters, original archive not falsely mapped. Full Mac Node/Web build/Safari/Expo/iPhone NOT RUN on new SHA."
   },
   "last_owner_tested_mac": {
     "sha": "293c65f67180f8644dfd0b11ad7c6ba7a88f83a0",
@@ -62,7 +62,7 @@
     "node_on_current_candidate": "NOT_RUN",
     "web_on_current_candidate": "NOT_RUN",
     "expo_bundle_on_current_candidate": "NOT_RUN",
-    "device_on_current_candidate": "NOT_RUN_CURRENT_CODE",
+    "device_on_current_candidate": "NOT_RUN",
     "owner_acceptance": "OPEN",
     "audible_speech": "PASS_DEVICE_THREE_DIAGNOSTIC_MODES_2026_11_30",
     "source_line_by_line": "OPEN",
@@ -72,9 +72,10 @@
     "voice_picker": "CODE_ONLY_REQUIRES_DEVICE",
     "brand_approved_logo_asset": "NOT_RECOVERED",
     "alphabet_letter_tap": "OWNER_CONFIRMED_WORKS_AND_UX_BETTER_2026_11_30",
-    "grammar_navigation": "SOURCE_QA_ONLY_73_TABLES"
+    "grammar_navigation": "SOURCE_QA_ONLY_73_TABLES",
+    "grammar_web_parity": "SOURCE_SMOKE_ONLY"
   },
-  "next": "Owner Mac full verifier then iPhone Grammar search cafe/café/артикли and cross-section previous/next, preserve audio and progress. Find approved logo, full digitization A1-B2 and HTML parity.",
+  "next": "Mac full QA then Safari HTML+Expo grammar search/cross-chapter navigation and original archive; preserve previously owner-accepted alphabet and audible diagnostic; substantive source-to-digital work and logo recovery.",
   "sources": [
     "Mi_Espanol_MASTER_SPECIFICATION_v3_0_2026-11-03(3).docx",
     "docs/CHRONOLOGY.md",
