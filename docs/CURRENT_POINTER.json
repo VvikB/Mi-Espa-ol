@@ -6,10 +6,10 @@
   "repository": "VvikB/Mi-Espa-ol",
   "working_branch": "r7-adaptive-learning",
   "current_candidate": {
-    "sha": "3ae2bd003c40dbf39f50db6893dc3e1ee8be7a38",
-    "source": "Latest GRAMMAR-PRACTICE-BRIDGE-01 product and tests before documentation-only checkpoint commits",
-    "qa": "38_OF_38_MAPPING_RESOLVES_PLUS_73_SOURCE_REGEX_CONTRACTS_AND_WEB_JS_PARSE",
-    "note": "38 existing A1 exercises linked to real digital grammar rules; lesson error/review-to-rule and return; HTML self-practice shortcut. Full Node/Web build/Expo iPhone/Safari not run on this SHA."
+    "sha": "9c254919abff00f1f445f38873952ee1bcba0306",
+    "source": "Most recent product+test commit before TABLE-RECALL-01 documentation-only checkpoint",
+    "qa": "PURE_JS_364_OF_364_SOURCE_ROWS_AND_65_OF_65_SOURCE_UI_CONTRACTS_ONLY",
+    "note": "Expo table reveal self-recall derived from all 73 existing tables (364 rows), no grading or learner progress mutation; native/HTML full suite and physical iPhone NOT RUN."
   },
   "last_owner_tested_mac": {
     "sha": "293c65f67180f8644dfd0b11ad7c6ba7a88f83a0",
@@ -74,9 +74,10 @@
     "alphabet_letter_tap": "OWNER_CONFIRMED_WORKS_AND_UX_BETTER_2026_11_30",
     "grammar_navigation": "SOURCE_QA_ONLY_73_TABLES",
     "grammar_web_parity": "SOURCE_SMOKE_ONLY",
-    "grammar_learning_bridge": "SOURCE_QA_38_OF_38_ONLY"
+    "grammar_learning_bridge": "SOURCE_QA_38_OF_38_ONLY",
+    "native_table_recall": "SOURCE_DATA_SMOKE_364_OF_364"
   },
-  "next": "Mac full QA then physical iPhone A1 café error→Ударение→return to same lesson and no extra grading; Safari table hidden cells and exercise route. Preserve audio and alphabet, continue full A1–B2 and source originals/approved logo.",
+  "next": "Mac full verifier + owner iPhone Grammar→Ударение→Тренировать формы→Показать ответы→Следующая форма, cross-topic reset and no added progress; continue full authored A1–B2, 25 source scan fidelity and approved logo.",
   "sources": [
     "Mi_Espanol_MASTER_SPECIFICATION_v3_0_2026-11-03(3).docx",
     "docs/CHRONOLOGY.md",
