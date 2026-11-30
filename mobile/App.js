@@ -299,14 +299,16 @@ export default function App(){
      <TextInput multiline value={answer} onChangeText={v=>{setAnswer(v);setFeedback(null);}} accessibilityLabel="Собственный текст или заметка" style={[s.input,{minHeight:110,textAlignVertical:'top'}]} placeholder="Напиши свои фразы…"/>
      <Note>Свободный текст и произношение не оцениваются автоматически. Это самопроверка.</Note>
     </>}
-    {taskFeedback&&<View style={s.feedbackPanel}>
+    {taskFeedback&&<View style={[s.feedbackPanel,taskFeedback.needsReview&&s.feedbackWrong]}>
       <Text style={s.h3}>{taskFeedback.title}</Text>
+      {!!taskFeedback.submitted&&<Text style={s.body}>Твой ответ: {taskFeedback.submitted}</Text>}
       <Text style={s.body}>{taskFeedback.description}</Text>
       {taskFeedback.showExpected&&<Text style={s.spanish}>Правильный вариант: {taskFeedback.expected}</Text>}
       {!!taskFeedback.explanation&&<Note>{taskFeedback.explanation}</Note>}
       <Note>{taskFeedback.nextAction}</Note>
     </View>}
-    {feedback||currentTask.stage||currentTask.type==='gap'?<Action onPress={()=>nextTask(currentTask)}>{active.step===opened.tasks.length-1?'Завершить урок':'Следующий шаг →'}</Action>:
+    {taskFeedback?.needsReview&&<Action secondary onPress={()=>{setFeedback(null);}}>Исправить ответ и проверить ещё раз</Action>}
+    {feedback||currentTask.stage||currentTask.type==='gap'?<Action onPress={()=>nextTask(currentTask)}>{taskFeedback?.needsReview?'Пропустить и записать ошибку для повторения':active.step===opened.tasks.length-1?'Завершить урок':'Следующий шаг →'}</Action>:
       <Action onPress={()=>submitTask(currentTask)}>Проверить ответ</Action>}
    </Panel>}
  </>:<>
@@ -483,6 +485,7 @@ const s=StyleSheet.create({
  big:{fontSize:30,fontWeight:'800',color:colors.navy},
  panel:{backgroundColor:colors.white,borderRadius:design.radii.panel,padding:design.spacing.panel,gap:11,borderWidth:1,borderColor:colors.line},
  feedbackPanel:{backgroundColor:colors.sky,borderRadius:16,borderWidth:1,borderColor:colors.line,padding:16,gap:8},
+ feedbackWrong:{borderColor:'#A55942',borderWidth:2},
  levels:{flexDirection:'row',flexWrap:'wrap',gap:8},levelTile:{width:'48%',minHeight:86,backgroundColor:colors.white,borderRadius:16,padding:14,borderWidth:1,borderColor:colors.line,gap:6},levelPending:{opacity:.66},levelName:{fontSize:23,fontWeight:'800',color:colors.navy},
  stats:{flexDirection:'row',gap:8},stat:{flex:1,backgroundColor:colors.white,padding:12,borderRadius:design.radii.stat,minWidth:0},
  statNumber:{fontSize:22,fontWeight:'800',color:colors.navy},inline:{flexDirection:'row',gap:9,alignItems:'center',justifyContent:'space-between',flexWrap:'wrap'},
