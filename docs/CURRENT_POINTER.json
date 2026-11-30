@@ -6,10 +6,10 @@
   "repository": "VvikB/Mi-Espa-ol",
   "working_branch": "r7-adaptive-learning",
   "current_candidate": {
-    "sha": "4e541a34fbae82f9ee67cde428967e2e90f5e364",
-    "source": "Letter-tap speech code and contract tests immediately before ALPHABET-TAP-02 docs",
-    "qa": "SOURCE_CONTRACT_94_OF_94_MATCH_ONLY",
-    "note": "Alphabet letters now pronounce on press, separate name button removed, word example retained. Native build/iPhone untested. Prior selected Spanish voice code and owner 3/3 speech diagnostics remain."
+    "sha": "cca27841c9fbdb1e9e8c4297d76183d6c8ea578a",
+    "source": "GRAMMAR-NAV-01 latest source+tests code before docs-only commits",
+    "qa": "PURE_JS_GRAMMAR_INDEX_AND_63_SOURCE_CONTRACTS_ONLY",
+    "note": "16-section 73-table offline search by example/title incl cafe/café; next/previous across sections. Owner-confirmed alphabet tap and 3/3 voice diagnostic preserved but new candidate is not iPhone accepted."
   },
   "last_owner_tested_mac": {
     "sha": "293c65f67180f8644dfd0b11ad7c6ba7a88f83a0",
@@ -62,7 +62,7 @@
     "node_on_current_candidate": "NOT_RUN",
     "web_on_current_candidate": "NOT_RUN",
     "expo_bundle_on_current_candidate": "NOT_RUN",
-    "device_on_current_candidate": "PARTIAL_OWNER_ALPHABET_TAP_PASS_OTHER_GATES_OPEN",
+    "device_on_current_candidate": "NOT_RUN_CURRENT_CODE",
     "owner_acceptance": "OPEN",
     "audible_speech": "PASS_DEVICE_THREE_DIAGNOSTIC_MODES_2026_11_30",
     "source_line_by_line": "OPEN",
@@ -71,9 +71,10 @@
     "alphabet_letter_audio": "CODE_ONLY_27_LETTERS",
     "voice_picker": "CODE_ONLY_REQUIRES_DEVICE",
     "brand_approved_logo_asset": "NOT_RECOVERED",
-    "alphabet_letter_tap": "OWNER_CONFIRMED_WORKS_AND_UX_BETTER_2026_11_30"
+    "alphabet_letter_tap": "OWNER_CONFIRMED_WORKS_AND_UX_BETTER_2026_11_30",
+    "grammar_navigation": "SOURCE_QA_ONLY_73_TABLES"
   },
-  "next": "Preserve accepted alphabet tap behavior; locate exact previously approved logo, then proceed to full content A1–B2 and HTML native parity while maintaining QA.",
+  "next": "Owner Mac full verifier then iPhone Grammar search cafe/café/артикли and cross-section previous/next, preserve audio and progress. Find approved logo, full digitization A1-B2 and HTML parity.",
   "sources": [
     "Mi_Espanol_MASTER_SPECIFICATION_v3_0_2026-11-03(3).docx",
     "docs/CHRONOLOGY.md",
