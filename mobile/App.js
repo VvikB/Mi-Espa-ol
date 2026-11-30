@@ -13,6 +13,7 @@ import sourceAcademy from '../data/core.json';
 import schemePractice from './scheme-practice';
 import schemeSources from './scheme-sources';
 import libraryIndex from './library-index';
+import grammarLinks from './grammar-links';
 import Storage from 'expo-sqlite/kv-store';
 import learning from './learning';
 import journeyModel from './journey';
@@ -70,6 +71,7 @@ export default function App(){
  const [section,setSection]=useState(0);
  const [tableIndex,setTableIndex]=useState(0);
  const [grammarSearch,setGrammarSearch]=useState('');
+ const [returnToLesson,setReturnToLesson]=useState(false);
  const [originalId,setOriginalId]=useState(null);
  const [libraryMode,setLibraryMode]=useState('tables');
  const [schemeIndex,setSchemeIndex]=useState(0);
@@ -277,6 +279,7 @@ export default function App(){
  const found=learning.COURSE.words.filter(w=>(w.es+' '+w.ru+' '+w.cat).toLocaleLowerCase().includes(wordSearch.toLocaleLowerCase())).slice(0,80);
  const grammar=learning.COURSE.atlas[section],table=grammar.tables[tableIndex]||grammar.tables[0];
  const grammarMatches=libraryIndex.search(grammarSearch);
+ const relatedExercises=grammarLinks.forTable(section,tableIndex);
  const chip=(label,handler,selected=false)=><Pressable key={label} accessibilityRole="button" onPress={handler} style={[s.chip,selected&&s.chipSelected]}><Text style={[s.chipText,selected&&s.chipSelectedText]}>{label}</Text></Pressable>;
  const body=()=>{
  if(tab==='today')return <>
@@ -361,6 +364,7 @@ export default function App(){
       {!!taskFeedback.explanation&&<Note>{taskFeedback.explanation}</Note>}
       <Note>{taskFeedback.nextAction}</Note>
     </View>}
+    {!!currentTask&&!!grammarLinks.forTask(currentTask.id)&&<Action secondary onPress={()=>{const link=grammarLinks.forTask(currentTask.id);setSection(link.sectionIndex);setTableIndex(link.tableIndex);setLibraryMode('tables');setReturnToLesson(true);setTab('grammar');}}>Почему? Открыть подходящее правило</Action>}
     {taskFeedback?.needsReview&&<Action secondary onPress={()=>{setFeedback(null);}}>Исправить ответ и проверить ещё раз</Action>}
     {feedback||currentTask.stage||currentTask.type==='gap'?<Action onPress={()=>nextTask(currentTask)}>{taskFeedback?.needsReview?'Пропустить и записать ошибку для повторения':active.step===opened.tasks.length-1?'Завершить урок':'Следующий шаг →'}</Action>:
       <Action onPress={()=>submitTask(currentTask)}>Проверить ответ</Action>}
@@ -424,6 +428,9 @@ export default function App(){
      <View style={s.tableRow}>{table.headers.map((h,i)=><Text key={i} style={[s.cell,s.headerCell]}>{String(h)}</Text>)}</View>
      {table.rows.map((r,i)=><View key={i} style={s.tableRow}>{r.map((v,j)=><Text key={j} style={s.cell}>{String(v)}</Text>)}</View>)}
     </View></ScrollView>
+    <Note>Связанные задания A1: {relatedExercises.length}. Это тематические ссылки на уже опубликованные упражнения, а не доказанное построчное соответствие скану.</Note>
+    {relatedExercises.length>0&&<View style={s.section}>{Array.from(new Set(relatedExercises.map(x=>x.lessonId))).map(id=><Action key={id} secondary onPress={()=>{const exists=learning.read(store).active?.lessonId===id;if(exists){setReturnToLesson(false);setTab('lessons');}else{setReturnToLesson(false);openLesson(id);}}}>Открыть урок {id} · {learning.COURSE.lessons.find(l=>l.id===id)?.title}</Action>)}</View>}
+    {returnToLesson&&lessonId&&<Action onPress={()=>{setTab('lessons');setReturnToLesson(false);}}>← Вернуться к текущему заданию</Action>}
     <Action secondary onPress={()=>{setSourceGroup('grammar');setLibraryMode('originals');}}>Посмотреть оригинальные листы грамматики</Action>
    </Panel>
   </>}
