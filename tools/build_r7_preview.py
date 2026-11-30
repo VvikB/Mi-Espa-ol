@@ -10,6 +10,14 @@ def main():
     out,_=build(output=out,revision='R6',audit_dir=ROOT/'audit/r7-preview')
     js='\n'.join((ROOT/'src/adaptive'/p).read_text(encoding='utf-8')
                  for p in ('core.js','bridge.js','web.js'))
+    # Reuse the EXACT A2 lesson object from the native module. Do not hand-copy
+    # lesson text into HTML and risk diverging answers or source claims.
+    a2_path=ROOT/'mobile/content/a2-01.js'
+    a2_json=subprocess.check_output(
+        ['node','-e','process.stdout.write(JSON.stringify(require(process.argv[1])))',str(a2_path)],
+        text=True,encoding='utf-8')
+    browser_js='const MI_A2_WEB_DATA='+a2_json.replace('<','\\u003c')+';\\n'+(ROOT/'src/a2-web.js').read_text(encoding='utf-8')
+    js+='\\n'+browser_js
     with tempfile.TemporaryDirectory() as tmp:
         p=Path(tmp)/'r7.js'
         p.write_text(js,encoding='utf-8')
