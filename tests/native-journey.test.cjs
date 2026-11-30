@@ -7,12 +7,14 @@ test('journey shows only authored A1 lessons and marks future CEFR levels unpubl
  const result=journey(initial());
  assert.deepEqual(LEVELS,['A1','A2','B1','B2']);
  assert.equal(result.levels[0].availableLessons,6);
+ assert.equal(result.levels[1].availableLessons,1);
+ assert.equal(result.levels[1].status,'available');
  assert.equal(result.levels[0].status,'available');
- for(const level of result.levels.slice(1)){
+ for(const level of result.levels.slice(2)){
   assert.equal(level.availableLessons,0);
   assert.equal(level.status,'not-published');
  }
- assert.equal(result.lessons.length,6);
+ assert.equal(result.lessons.length,7);
  assert.equal(result.nextLessonId,'A1-01');
 });
 test('resume is derived from existing active step without changing saved state',()=>{
