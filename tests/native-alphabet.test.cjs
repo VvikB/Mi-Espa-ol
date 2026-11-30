@@ -53,7 +53,7 @@ test('alphabet result is explicit and resets on editing instead of exposing stal
  assert.doesNotMatch(app,/alphabetReveal/);
 });
 test('native Spanish voice diagnostics compare default and installed voice paths',()=>{
- assert.match(app,/async function testVoice\(useSpecific=false\)/);
+ assert.match(app,/async function testVoice\(useSpecific=false,appAudioSession=false\)/);
  assert.match(app,/const chosen=useSpecific\?preferred\?\.identifier:null/);
  assert.match(app,/voice:voiceId\|\|undefined/);
  assert.match(app,/testVoice\(true\)/);
