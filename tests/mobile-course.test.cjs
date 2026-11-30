@@ -6,11 +6,11 @@ const bridge=require('../src/adaptive/bridge.js');
 const {COURSE}=learning;
 const root=()=>({miAdaptive7:{schema:1,events:[],availableMinutes:15,createdAt:1}});
 test('real R6 material complete in native bundle',()=>{
- assert.equal(COURSE.lessons.length,6);
+ assert.equal(COURSE.lessons.length,7);
  assert.equal(COURSE.words.length,483);
  assert.equal(COURSE.atlas.length,16);
  assert.equal(COURSE.atlas.reduce((n,a)=>n+a.tables.length,0),73);
- assert.equal(COURSE.lessons.reduce((n,l)=>n+l.tasks.length,0),120);
+ assert.equal(COURSE.lessons.reduce((n,l)=>n+l.tasks.length,0),140);
  for(const l of COURSE.lessons){
   assert.ok(l.explanations.length>=3);
   assert.ok(l.dialogue.length>0);
