@@ -1,3 +1,8 @@
+## GRAMMAR-NAV-01 — NEXT INTEGRATED USER QA
+- Latest product code `cca27841c9fbdb1e9e8c4297d76183d6c8ea578a`, one package: fully offline searchable 16 sections/73 tables + next/previous across sections. GitHub-source pure checks 73 and 63/63 UI contracts, full Mac/Expo/iPhone NOT RUN. Report `docs/r7/GRAMMAR_NAV_01_CHECKPOINT.md`.
+- Mac safe status + fast-forward + `bash tools/verify_r7_local.sh --expo`; iPhone Grammar→Правила: search `cafe`/`café` and `артикли`, open result, next/previous boundary, verify accepted alphabet tap and saved lesson state unchanged.
+- Product priority after: exact earlier approved logo file still missing, 16 grammar/7 notes/2 vocabulary source-to-digital editorial proof, A1–B2 full lessons, HTML parity. Single integrated packages rather than button-by-button counts; 15 historical major-pass ledger unaltered.
+
 ## ALPHABET-TAP-02 — OWNER CONFIRMED WORKS (2026-11-30)
 - Owner: “работает. Алфавит стал лучше”. Alphabet letter-tap interaction now **PASS_OWNER**, report `docs/r7/ALPHABET_TAP_02_OWNER_QA_2026-11-30.md`. Precise locally tested SHA not printed; cannot infer 27 individual sound/phonetic checks or installed-voice persistence from general result.
 - Preserve working behavior; priority remains exact previously approved **logo not recovered** (temporary M rejected), source-fidelity 16 grammar / 7 note / 2 vocab and A1–B2 completion. No regression to old letter-audio button.
