@@ -449,11 +449,10 @@ export default function App(){
     </Panel>
   </>}
   {libraryMode==='alphabet'&&<>
-   <Panel><Heading>Алфавит · 27 букв</Heading><Note>Выбери букву и вспомни её название по-испански. Ответ проверяется только после нажатия кнопки.</Note>
-    <View style={s.chips}>{alphabet.LETTERS.map(l=><Pressable key={l.letter} accessibilityRole="button" accessibilityLabel={'Буква '+l.letter} onPress={()=>{setAlphabetLetter(l.letter);setAlphabetAnswer('');setAlphabetResult(null);}} style={[s.chip,alphabetLetter===l.letter&&s.chipSelected]}><Text style={[s.chipText,alphabetLetter===l.letter&&s.chipSelectedText]}>{l.letter}</Text></Pressable>)}</View>
+   <Panel><Heading>Алфавит · 27 букв</Heading><Note>Нажми букву, чтобы услышать её испанское название. Затем проверь написание названия или прослушай отдельное слово-пример.</Note>
+    <View style={s.chips}>{alphabet.LETTERS.map(l=><Pressable key={l.letter} accessibilityRole="button" accessibilityLabel={'Буква '+l.letter} onPress={()=>{setAlphabetLetter(l.letter);setAlphabetAnswer('');setAlphabetResult(null);say(l.name);}} style={[s.chip,alphabetLetter===l.letter&&s.chipSelected]}><Text style={[s.chipText,alphabetLetter===l.letter&&s.chipSelectedText]}>{l.letter}</Text></Pressable>)}</View>
     <Text style={s.title}>{alphabetLetter}</Text>
     <Text style={s.spanish}>{alphabet.getLetter(alphabetLetter).name}</Text>
-    <Action secondary onPress={()=>say(alphabet.getLetter(alphabetLetter).name)}>🔊 Название буквы {alphabetLetter}</Action>
     <TextInput style={s.input} accessibilityLabel={'Название буквы '+alphabetLetter+' на испанском'} value={alphabetAnswer} onChangeText={v=>{setAlphabetAnswer(v);setAlphabetResult(null);}} placeholder="Название буквы по-испански" placeholderTextColor={colors.muted} autoCapitalize="none" autoCorrect={false}/>
     <Action secondary disabled={!alphabetAnswer.trim()} onPress={()=>{const entered=alphabetAnswer.trim();setAlphabetResult({letter:alphabetLetter,entered,ok:alphabet.checkName(alphabetLetter,entered)});}}>Проверить название</Action>
     {alphabetResult?.letter===alphabetLetter&&<View accessibilityLiveRegion="polite" style={s.section}>
