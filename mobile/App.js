@@ -14,6 +14,7 @@ import Storage from 'expo-sqlite/kv-store';
 import learning from './learning';
 import journeyModel from './journey';
 import feedbackModel from './feedback';
+import answerQuality from './answer-quality';
 const adaptive=require('../src/adaptive/core.js');
 const bridge=require('../src/adaptive/bridge.js');
 const KEY='mi-espanol-r7-native-preview-v1';
@@ -47,6 +48,7 @@ export default function App(){
  const [lessonId,setLessonId]=useState(null);
  const [answer,setAnswer]=useState('');
  const [feedback,setFeedback]=useState(null);
+ const [answerIssue,setAnswerIssue]=useState('');
  const [heard,setHeard]=useState(false);
  const [speechCompleted,setSpeechCompleted]=useState(false);
  const [speechStatus,setSpeechStatus]=useState('Нажми «Проверить звук» для диагностики.');
@@ -134,20 +136,23 @@ export default function App(){
  function openLesson(id){
   // Invalidate callbacks from a different lesson's TTS before navigation.
   speechSerial.current++;Speech.stop().catch(()=>{});
-  setLessonId(id);setTab('lessons');setFeedback(null);setAnswer('');setHeard(false);setSpeechCompleted(false);setTranscript(false);
+  setLessonId(id);setTab('lessons');setFeedback(null);setAnswerIssue('');setAnswer('');setHeard(false);setSpeechCompleted(false);setTranscript(false);
   setShowTranslation(false);setShowReference(false);
  }
  async function startLesson(id){
   try{const ok=await save(learning.begin(store,id));if(ok)openLesson(id);}
   catch(e){Alert.alert('Урок',e.message);}
  }
- function resetTask(){speechSerial.current++;Speech.stop().catch(()=>{});setAnswer('');setFeedback(null);setHeard(false);setSpeechCompleted(false);setTranscript(false);setShowReference(false);}
+ function resetTask(){speechSerial.current++;Speech.stop().catch(()=>{});setAnswer('');setFeedback(null);setAnswerIssue('');setHeard(false);setSpeechCompleted(false);setTranscript(false);setShowReference(false);}
  async function submitTask(task){
   if(!task)return;
   if(!task.stage&&task.type!=='gap'&&!['writing','speaking'].includes(task.type)&&!answer.trim())
    return Alert.alert('Введите ответ','Сначала выберите или напишите ответ.');
   if(['writing','speaking'].includes(task.type)&&!answer.trim())
    return Alert.alert('Практика','Напишите свою фразу или заметку о произнесённом ответе.');
+  const quality=answerQuality.checkShortAnswer(task,answer);
+  if(!quality.valid){setFeedback(null);setAnswerIssue(quality.reason);return;}
+  setAnswerIssue('');
   try {
    const result=learning.assess(task,answer,{heard:heard&&speechCompleted,transcript,selfAssessed:['writing','speaking'].includes(task.type)});
    setFeedback(result);
@@ -301,13 +306,14 @@ export default function App(){
       {transcript&&<><Text style={s.spanish}>{currentTask.text}</Text><Note>Результат учитывается как чтение, а не аудирование.</Note></>}
     </>}
     {!currentTask.stage&&['input','reading','listening'].includes(currentTask.type)&&<>
-      {!!currentTask.options.length?learning.optionsFor(currentTask).map((x,i)=><Pressable key={i} onPress={()=>{setAnswer(x);setFeedback(null);}} style={[s.option,answer===x&&s.optionSelected]}><Text style={s.body}>{x}</Text></Pressable>):
-        <><TextInput value={answer} onChangeText={v=>{setAnswer(v);setFeedback(null);}} accessibilityLabel="Ответ на испанском" autoCapitalize="none" autoCorrect={false} style={s.input} placeholder="Respuesta en español"/><View style={s.chips}>{'áéíóúüñ¿¡'.split('').map(c=>chip(c,()=>{setAnswer(v=>v+c);setFeedback(null);}))}</View></>}
+      {!!currentTask.options.length?learning.optionsFor(currentTask).map((x,i)=><Pressable key={i} onPress={()=>{setAnswer(x);setFeedback(null);setAnswerIssue('');}} style={[s.option,answer===x&&s.optionSelected]}><Text style={s.body}>{x}</Text></Pressable>):
+        <><TextInput value={answer} onChangeText={v=>{setAnswer(v);setFeedback(null);setAnswerIssue('');}} accessibilityLabel="Ответ на испанском" autoCapitalize="none" autoCorrect={false} style={s.input} placeholder="Respuesta en español"/><View style={s.chips}>{'áéíóúüñ¿¡'.split('').map(c=>chip(c,()=>{setAnswer(v=>v+c);setFeedback(null);setAnswerIssue('');}))}</View></>}
     </>}
     {!currentTask.stage&&['writing','speaking'].includes(currentTask.type)&&<>
      <TextInput multiline value={answer} onChangeText={v=>{setAnswer(v);setFeedback(null);}} accessibilityLabel="Собственный текст или заметка" style={[s.input,{minHeight:110,textAlignVertical:'top'}]} placeholder="Напиши свои фразы…"/>
      <Note>Свободный текст и произношение не оцениваются автоматически. Это самопроверка.</Note>
     </>}
+    {!!answerIssue&&<View accessibilityLiveRegion="polite" style={s.feedbackPanel}><Text style={s.h3}>Проверь ввод</Text><Text style={s.body}>{answerIssue}</Text><Note>Это не считается ошибкой знания и не записывается в статистику. Исправь текст и проверь ещё раз.</Note></View>}
     {taskFeedback&&<View style={[s.feedbackPanel,taskFeedback.needsReview&&s.feedbackWrong]}>
       <Text style={s.h3}>{taskFeedback.title}</Text>
       {!!taskFeedback.submitted&&<Text style={s.body}>Твой ответ: {taskFeedback.submitted}</Text>}
