@@ -1,3 +1,8 @@
+## LOCAL QA ACTUAL PASS — 2026-11-30 (owner's Mac)
+- At local commit `293c65f6`, owner ran full `bash tools/verify_r7_local.sh --expo`: Node exit 0; separate HTML build exit 0; iOS Expo bundle `PASS_BUNDLE_ONLY`. Files written under user's `.audit/qa/local-r7-20261130T043429Z`. All three old stashes are preserved. Precise transcript and limitations in `docs/r7/LOCAL_QA_2026-11-30_293c65f6.md`.
+- Next **DEVICE acceptance only**: `cd ~/Projects/Mi-Espanol-R7/mobile && npx expo start --clear`; verify physical iPhone read/zoom/rotate NOTES-01/07, vocab sheets 7529/7530 and lesson source links, alphabet H/Ñ/Z and answer feedback, voice diagnostic/audibility, A1 step persistence after full Expo Go restart. Do not reset Expo Go/SQLite or reapply stash.
+- When reporting results separate Mac technical PASS from device PASS/FAIL and actual HTML browser QA. Need source-content reconciliation after device acceptance.
+
 ## ALPHABET-01 и ручная приёмка ORIGINALS-25 (2026-11-30)
 - Новый Expo A1 alphabet: `mobile/alphabet.js`, панель «Алфавит · 27 букв» внутри «Грамматики»; `tests/native-alphabet.test.cjs` внесён в CI и локальный QA. Читай `docs/r7/ALPHABET_01_CHECKPOINT.md` для коммитов и честных ограничений. Полный Web parity alphabet и интервальное повторение ещё OPEN.
 - Следующая реальная проверка на Mac: `git status --short`, безопасно обновить `r7-adaptive-learning` с учётом локальных зависимостей Expo и stash; `bash tools/verify_r7_local.sh --expo`; записать исходы Node/Web/Expo отдельно. На устройстве проверить имена букв Ñ/H/Z, ручной ввод, звук, все 25 оригиналов, хранение прогресса после restart. Не обнулять данные.
