@@ -62,7 +62,7 @@ const A2Web=(()=>{
   state.miA2Web=updated;
   if(save()){feedback=null;openedTranscript=false;renderPage();}
  }
- function renderPage(){if(libMode==='a2'&&view==='library')render();}
+ function renderPage(){const area=document.getElementById('app');if(area&&libMode==='a2'&&view==='library')area.innerHTML=libraryHTML();}
  function restart(){state.miA2Web=base();if(save()){feedback=null;openedTranscript=false;renderPage();}}
  document.addEventListener('click',e=>{
   const target=e.target.closest('[data-a2-check],[data-a2-next],[data-a2-retry],[data-a2-restart],[data-a2-audio],[data-a2-transcript]');
