@@ -6,8 +6,8 @@
   "repository": "VvikB/Mi-Espa-ol",
   "working_branch": "r7-adaptive-learning",
   "current_candidate": {
-    "sha": "bedd04a3c57f9056b855a830acf5132f262041ae",
-    "source": "A2-02-DUAL-PLATFORM-01 new substantive lesson and related code/tests/checkpoint; documentation commits follow",
+    "sha": "4edc890aa4771960b513ad7c05cf3ea9b4c2e9b9",
+    "source": "A2-02-DUAL-PLATFORM-01 final source+tests+local/CI wiring before documentation commits",
     "qa": "ISOLATED_V8_A2_02_20_UNIQUE_AND_BOTH_HTML_20_STEP_SMOKE_PASS",
     "note": "2 published A2 lessons, 8 total and 160 task IDs. A2-01 & six A1 lessons untouched. No full Mac Node/HTML build/Expo/Safari/iPhone since prior QA; no owner acceptance."
   },
