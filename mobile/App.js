@@ -10,6 +10,7 @@ import OriginalViewer from './OriginalViewer';
 import originals from './originals';
 import alphabet from './alphabet';
 import sourceAcademy from '../data/core.json';
+import schemePractice from './scheme-practice';
 import Storage from 'expo-sqlite/kv-store';
 import learning from './learning';
 import journeyModel from './journey';
@@ -65,6 +66,9 @@ export default function App(){
  const [originalId,setOriginalId]=useState(null);
  const [libraryMode,setLibraryMode]=useState('tables');
  const [schemeIndex,setSchemeIndex]=useState(0);
+ const [schemeQuestion,setSchemeQuestion]=useState(0);
+ const [schemeDraft,setSchemeDraft]=useState('');
+ const [schemeFeedback,setSchemeFeedback]=useState(null);
  const [sourceGroup,setSourceGroup]=useState('grammar');
  const [alphabetLetter,setAlphabetLetter]=useState('Ñ');
  const [alphabetAnswer,setAlphabetAnswer]=useState('');
@@ -387,7 +391,7 @@ export default function App(){
   </>}
   {libraryMode==='schemes'&&<>
     <Panel><Heading>Восемь цифровых речевых схем</Heading><Note>Ранее восстановленные схемы из HTML-базы. Каждую можно изучать, слушать и сопоставлять с рукописным конспектом. Построчная сверка с оригиналами ещё предстоит.</Note>
-      <View style={s.chips}>{sourceAcademy.schemes.map((sc,i)=>chip(sc.name,()=>setSchemeIndex(i),i===schemeIndex))}</View>
+      <View style={s.chips}>{sourceAcademy.schemes.map((sc,i)=>chip(sc.name,()=>{setSchemeIndex(i);setSchemeQuestion(0);setSchemeDraft('');setSchemeFeedback(null);},i===schemeIndex))}</View>
     </Panel>
     <Panel><Heading>{sourceAcademy.schemes[schemeIndex].name}</Heading>
       <Text style={s.body}>{sourceAcademy.schemes[schemeIndex].rule}</Text>
@@ -396,6 +400,20 @@ export default function App(){
       </View>
       <Text style={s.h3}>Примеры</Text>
       {(sourceAcademy.schemes[schemeIndex].examples||[]).map((ex,i)=>{const phrase=Array.isArray(ex)?ex[0]:ex;return <View style={s.section} key={i}><Text style={s.spanish}>{String(phrase)}</Text>{Array.isArray(ex)&&!!ex[1]&&<Note>{ex[1]}</Note>}<Action secondary onPress={()=>say(String(phrase))}>🔊 Слушать пример</Action></View>;})}
+      <View style={s.section}>
+        <Text style={s.h3}>Практика речи · {schemeQuestion+1} / {schemePractice.questionCount(schemeIndex)}</Text>
+        <Note>Переведи на испанский. Это проверка по авторскому образцу схемы, а не оценка уровня владения языком.</Note>
+        <Text style={s.body}>{schemePractice.getPrompt(schemeIndex,schemeQuestion).question}</Text>
+        <TextInput style={s.input} accessibilityLabel="Ответ на испанском по речевой схеме" value={schemeDraft} onChangeText={v=>{setSchemeDraft(v);setSchemeFeedback(null);}} autoCapitalize="none" autoCorrect={false} placeholder="Escribe en español" placeholderTextColor={colors.muted}/>
+        <View style={s.chips}>{'áéíóúüñ¿¡'.split('').map(character=>chip(character,()=>{setSchemeDraft(v=>v+character);setSchemeFeedback(null);}))}</View>
+        <Action secondary onPress={()=>setSchemeFeedback(schemePractice.checkAnswer(schemeIndex,schemeQuestion,schemeDraft))}>Проверить фразу</Action>
+        {schemeFeedback&&<View accessibilityLiveRegion="polite" style={s.feedbackPanel}>
+          <Text style={s.h3}>{!schemeFeedback.checked?'Сначала введи фразу':schemeFeedback.correct?'✓ Совпадает с образцом':'Проверь формулировку'}</Text>
+          {!!schemeFeedback.reason&&<Note>{schemeFeedback.reason}</Note>}
+          {schemeFeedback.checked&&<><Note>Твой ответ: {schemeFeedback.entered}</Note><Text style={s.spanish}>Авторский образец: {schemeFeedback.expected}</Text><Note>Другое грамматически правильное выражение тоже возможно. Здесь используется точное сравнение с образцом; оно не подтверждает отсутствие других допустимых ответов.</Note></>}
+        </View>}
+        <Action secondary onPress={()=>{setSchemeQuestion(v=>(v+1)%schemePractice.questionCount(schemeIndex));setSchemeDraft('');setSchemeFeedback(null);}}>Следующее упражнение →</Action>
+      </View>
       <Action secondary onPress={()=>{setSourceGroup('notes');setLibraryMode('originals');}}>Открыть рукописные конспекты</Action>
     </Panel>
   </>}
