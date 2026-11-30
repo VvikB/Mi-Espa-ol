@@ -40,3 +40,5 @@ Legend: HISTORICAL = previous code/report; CODE = observed in current R7 but lat
 6. Normalized test/owner success requires end-to-end use, not merely regex string checks in tests.
 
 - **A2-WEB-SAVE-ROLLBACK-01 (2026-11-30):** standalone HTML A2 step and restart now revert in-memory progress if persistence returns false/throws; dedicated regression cases added. **CODE/TEST SAVED, EXECUTABLE QA NOT RUN**. No source corpus or CEFR completeness change.
+
+- **A2-02-DUAL-PLATFORM-01 (2026-11-30):** 2 authored A2 lessons (40 steps) now published in both clients from canonical source, 8 total lessons / 160 IDs; source/limited HTML V8 smoke PASS, FULL Mac/Node/Expo/Safari/iPhone/OWNER NOT RUN; source proof and B1/B2 remain OPEN. Separate HTML A2-02 browser key `miA2Web02`, old A2-01 key unchanged.
