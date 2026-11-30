@@ -1,3 +1,8 @@
+## SCHEME-SOURCES-01 CURRENT NEXT ACTION — 2026-11-30
+- Latest product candidate code `003eff2548ef02e5ee2697c708aed902170a63f4` adds explicit source status for 8 schemes and 7 notes; no fabricated exact pairing. Source-smoke verified only; Mac full Node/Web/Expo and iPhone NOT TESTED. `docs/r7/SCHEME_SOURCES_01_CHECKPOINT.md`.
+- Read older R5 `docs/r5/RESTORATION_R5.md` and `docs/r5/UNVERIFIED.md`: 7 thematic links, 8th dársele bien/mal lacks confirmed manuscript; numeric source refs 7573–7580 not a NOTEs ID mapping.
+- Next: Mac status → safe fast-forward → `bash tools/verify_r7_local.sh --expo`; iPhone SER and UМЕНИЯ provenance and 14 exercises, then exact per-note source verification, clear audio FAIL, HTML/Expo learning parity. User data/stashes untouchable.
+
 ## SCHEME-PRACTICE-01 CURRENT NEXT ACTION — 2026-11-30
 - New latest product candidate code `5c607dcfbbd4983353645cb0be3a9b527cd2a1b7` (8 native speech schemes / 14 authored practice prompts) has source-smoke **14/14** only. Details in `docs/r7/SCHEME_PRACTICE_01_CHECKPOINT.md`. Owner's prior “works/looks great” does not prove new code device PASS.
 - After safe Mac status + fast-forward, `bash tools/verify_r7_local.sh --expo`; on iPhone My Schemes→ SER `Somos amigos.`, source mismatch, next exercise, switch scheme clears draft; notes original access; source links need reconciliation. Test audio separately.
