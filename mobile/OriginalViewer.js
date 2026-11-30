@@ -7,7 +7,8 @@ export default function OriginalViewer({visible,initialId,onClose}){
  const {width}=useWindowDimensions();
  const [id,setId]=useState(initialId||originals.IDS[0]);
  const [scale,setScale]=useState(1);
- useEffect(()=>{if(visible&&originals.getOriginal(initialId)){setId(initialId);setScale(1);}},[visible,initialId]);
+ const [rotation,setRotation]=useState(0);
+ useEffect(()=>{if(visible&&originals.getOriginal(initialId)){setId(String(initialId));setScale(1);setRotation(0);}},[visible,initialId]);
  const index=originals.IDS.indexOf(id);
  const asset=originals.getOriginal(id);
  const meta=asset?RNImage.resolveAssetSource(asset):null;
@@ -16,25 +17,26 @@ export default function OriginalViewer({visible,initialId,onClose}){
  const pictureHeight=pictureWidth*ratio;
  function go(delta){
   const target=originals.IDS[index+delta];
-  if(target){setId(target);setScale(1);}
+  if(target){setId(target);setScale(1);setRotation(0);}
  }
  return <Modal visible={!!visible} animationType="slide" presentationStyle="fullScreen" onRequestClose={onClose}>
   <View style={s.screen}>
    <View style={s.header}>
     <Pressable accessibilityRole="button" onPress={onClose} style={s.button}><Text style={s.buttonText}>Готово</Text></Pressable>
-    <View style={s.heading}><Text style={s.label}>Оригинальный лист · {index+1} / {originals.IDS.length}</Text><Text style={s.id}>{id}</Text></View>
+    <View style={s.heading}><Text style={s.label}>Оригинальный лист · {index+1} / {originals.IDS.length}</Text><Text style={s.id}>{originals.displayName(id)}</Text></View>
    </View>
-   <Text style={s.hint}>{Platform.OS==='ios'?'Увеличивай двумя пальцами или кнопками ±.':'Используй кнопки ± и прокручивай страницу.'} Исходное изображение не изменено.</Text>
-   <ScrollView key={id+'-'+scale} horizontal={true} style={s.scroller} contentContainerStyle={{alignItems:'flex-start'}}>
-    <ScrollView minimumZoomScale={1} maximumZoomScale={3} bouncesZoom={true} contentContainerStyle={{minHeight:pictureHeight,paddingBottom:18}}>
-     {asset&&<Image source={asset} contentFit="contain" transition={150} style={{width:pictureWidth,height:pictureHeight,backgroundColor:'#ffffff'}} accessible accessibilityLabel={'Оригинальная грамматическая страница '+id}/>}
+   <Text style={s.hint}>{Platform.OS==='ios'?'Увеличивай двумя пальцами или кнопками ±.':'Используй кнопки ± и прокручивай страницу.'} Масштаб до 600%; поворот и масштаб не изменяют исходный файл.</Text>
+   <ScrollView key={id+'-'+scale+'-'+rotation} horizontal={true} style={s.scroller} contentContainerStyle={{alignItems:'flex-start'}}>
+    <ScrollView minimumZoomScale={1} maximumZoomScale={6} bouncesZoom={true} contentContainerStyle={{minHeight:pictureHeight,paddingBottom:18}}>
+     {asset&&<Image source={asset} contentFit="contain" transition={150} style={{width:pictureWidth,height:pictureHeight,backgroundColor:'#ffffff',transform:[{rotate:rotation+'deg'}]}} accessible accessibilityLabel={'Оригинальная страница '+originals.displayName(id)}/>}
     </ScrollView>
    </ScrollView>
    <View style={s.controls}>
     <Pressable accessibilityRole="button" disabled={index<=0} onPress={()=>go(-1)} style={[s.button,index<=0&&s.disabled]}><Text style={s.buttonText}>‹ Назад</Text></Pressable>
     <Pressable accessibilityRole="button" onPress={()=>setScale(x=>Math.max(1,Math.round((x-.25)*100)/100))} style={s.button}><Text style={s.buttonText}>−</Text></Pressable>
     <Text style={s.zoom}>{Math.round(scale*100)}%</Text>
-    <Pressable accessibilityRole="button" onPress={()=>setScale(x=>Math.min(3,Math.round((x+.25)*100)/100))} style={s.button}><Text style={s.buttonText}>＋</Text></Pressable>
+    <Pressable accessibilityRole="button" onPress={()=>setScale(x=>Math.min(6,Math.round((x+.25)*100)/100))} style={s.button}><Text style={s.buttonText}>＋</Text></Pressable>
+    <Pressable accessibilityRole="button" onPress={()=>{setScale(1);setRotation(x=>(x+90)%360);}} style={s.button}><Text style={s.buttonText}>↻</Text></Pressable>
     <Pressable accessibilityRole="button" disabled={index>=originals.IDS.length-1} onPress={()=>go(1)} style={[s.button,index>=originals.IDS.length-1&&s.disabled]}><Text style={s.buttonText}>Далее ›</Text></Pressable>
    </View>
   </View>
