@@ -1,3 +1,8 @@
+## SCHEME-PRACTICE-01 CURRENT NEXT ACTION — 2026-11-30
+- New latest product candidate code `5c607dcfbbd4983353645cb0be3a9b527cd2a1b7` (8 native speech schemes / 14 authored practice prompts) has source-smoke **14/14** only. Details in `docs/r7/SCHEME_PRACTICE_01_CHECKPOINT.md`. Owner's prior “works/looks great” does not prove new code device PASS.
+- After safe Mac status + fast-forward, `bash tools/verify_r7_local.sh --expo`; on iPhone My Schemes→ SER `Somos amigos.`, source mismatch, next exercise, switch scheme clears draft; notes original access; source links need reconciliation. Test audio separately.
+- Most important content work after UX acceptance: per-original notes mapping (7 notes vs 8 schemes), full 16 grammar scans and 2 vocabulary photos digital provenance; HTML and Expo parity; native Settings/brand icon; full A1–B2. Do not claim audio PASS or historical 15 pass deduction.
+
 ## INPUT-QUALITY-01: newest code candidate / ACTION BEFORE FEATURE EXPANSION
 - At last verified product-code/test SHA `70453ffd6b03237edafd106a067e9f2fab881267` (after prior UI candidate `ba5312e`), short nonsense in A1 and short review is rejected without a knowledge-score event. Real word `cafe` still receives an educational accent error. See `docs/r7/INPUT_QUALITY_01_CHECKPOINT.md`.
 - **No new real Mac or iPhone checks** on this candidate. Safe local Git status and pull, then `bash tools/verify_r7_local.sh --expo`. On iPhone, A1-01 step 05 test `café`, `cafe`, nonsensical accented characters, edit to correct; Grammar 4 subviews and source links; Settings; Spanish TTS. Previous tested SHA `293c65f6` remains distinct.
