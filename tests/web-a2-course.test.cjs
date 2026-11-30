@@ -8,7 +8,7 @@ const source=fs.readFileSync(path.resolve(__dirname,'../src/a2-web.js'),'utf8');
 const builder=fs.readFileSync(path.resolve(__dirname,'../tools/build_r7_preview.py'),'utf8');
 const core=fs.readFileSync(path.resolve(__dirname,'../src/core.js'),'utf8');
 
-function mount(){
+function mount(saveBehavior='success'){
  let handler,answer='',renders=0,saveCalls=0;
  const app={innerHTML:''};
  const state={answers:{'existing-A1-legacy':{ok:true}}};
@@ -22,7 +22,7 @@ function mount(){
   libraryHTML:()=>ctx.A2Web.render(),
   esc: s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])),
   speak:()=>{},
-  save:()=>{saveCalls++;return true;},
+  save:()=>{saveCalls++;if(saveBehavior==='throw')throw Error('storage failed');return saveBehavior==='success';},
   encodeURIComponent,decodeURIComponent
  };
  vm.createContext(ctx);
@@ -73,4 +73,34 @@ test('empty A2 answer cannot advance; reading transcript never yields verified l
  assert.equal(ui.ctx.A2Web.read().step,4);
  assert.match(source,/objective:!heard&&!self/);
  assert.match(source,/Прослушивание не подтверждено технически/);
+});
+
+test('failed browser persistence rolls back A2 progress and never discards legacy answers',()=>{
+ const ui=mount('failure');
+ ui.tap('next');
+ assert.equal(ui.ctx.A2Web.read().step,0);
+ assert.equal(ui.state.miA2Web,undefined);
+ assert.deepEqual(ui.state.answers,{'existing-A1-legacy':{ok:true}});
+ assert.equal(ui.getSaved(),1);
+});
+test('exception in browser save rolls back A2 memory before propagating the error',()=>{
+ const ui=mount('throw');
+ assert.throws(()=>ui.tap('next'),/storage failed/);
+ assert.equal(ui.ctx.A2Web.read().step,0);
+ assert.equal(ui.state.miA2Web,undefined);
+});
+test('failed restart restores previously completed A2 progress',()=>{
+ const ui=mount();
+ ui.tap('next');
+ assert.equal(ui.ctx.A2Web.read().step,1);
+ // Restart is only exposed when the lesson is complete; reach the end in the test.
+ for(const item of lesson.tasks.slice(1)){
+  if(!item.stage){ui.setAnswer(item.expected||'Mi propia frase');ui.tap('check');}
+  ui.tap('next');
+ }
+ assert.equal(ui.ctx.A2Web.read().step,20);
+ ui.ctx.save=()=>false;
+ ui.tap('restart');
+ assert.equal(ui.ctx.A2Web.read().step,20);
+ assert.equal(ui.ctx.A2Web.read().completed,true);
 });
