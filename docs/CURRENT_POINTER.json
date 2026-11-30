@@ -6,10 +6,10 @@
   "repository": "VvikB/Mi-Espa-ol",
   "working_branch": "r7-adaptive-learning",
   "current_candidate": {
-    "sha": "5c607dcfbbd4983353645cb0be3a9b527cd2a1b7",
-    "source": "product source and tests SHA immediately before SCHEME-PRACTICE-01 documentation checkpoint",
-    "qa": "SOURCE_14_QUIZZES_SMOKE_ONLY",
-    "note": "Scheme practice based on 14 existing authored questions. Full Node, Expo, browser and device tests NOT RUN on this candidate. Owner's general 'works, looks great' feedback does not specify SHA or certify audible Spanish."
+    "sha": "003eff2548ef02e5ee2697c708aed902170a63f4",
+    "qa": "SOURCE_PROVENANCE_SMOKE_ONLY",
+    "source": "Latest product code and test before checkpoint documents",
+    "note": "SCHEME-SOURCES-01 conservative mapping 7 notes 8 schemes, no invented per-note map; full Mac/Expo/iPhone not yet run. SCHEME-PRACTICE-01 14 questions preserved."
   },
   "last_owner_tested_mac": {
     "sha": "293c65f67180f8644dfd0b11ad7c6ba7a88f83a0",
@@ -68,7 +68,7 @@
     "source_line_by_line": "OPEN",
     "restore_import": "OPEN"
   },
-  "next": "Mac full QA and iPhone tested 8 scheme practice; exact handwritten-to-digital provenance and audible speech still open.",
+  "next": "Run full Mac QA on latest code, device examine source status and scheme practice, then source-by-source transcript review, audio QA and A1-B2.",
   "sources": [
     "Mi_Espanol_MASTER_SPECIFICATION_v3_0_2026-11-03(3).docx",
     "docs/CHRONOLOGY.md",
