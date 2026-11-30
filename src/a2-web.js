@@ -59,11 +59,28 @@ const A2Web=(()=>{
    answer:feedback.answer||'',transcriptOpened:openedTranscript
   };
   const updated={step:p.step+1,results:{...(p.results||{}),[t.id]:result},completed:p.step+1===lesson.tasks.length};
+  const previous=state.miA2Web;
   state.miA2Web=updated;
-  if(save()){feedback=null;openedTranscript=false;renderPage();}
+  try {
+   if(save()===true){feedback=null;openedTranscript=false;renderPage();}
+   else state.miA2Web=previous;
+  } catch(error) {
+   state.miA2Web=previous;
+   throw error;
+  }
  }
  function renderPage(){const area=document.getElementById('app');if(area&&libMode==='a2'&&view==='library')area.innerHTML=libraryHTML();}
- function restart(){state.miA2Web=base();if(save()){feedback=null;openedTranscript=false;renderPage();}}
+ function restart(){
+  const previous=state.miA2Web;
+  state.miA2Web=base();
+  try {
+   if(save()===true){feedback=null;openedTranscript=false;renderPage();}
+   else state.miA2Web=previous;
+  } catch(error) {
+   state.miA2Web=previous;
+   throw error;
+  }
+ }
  document.addEventListener('click',e=>{
   const target=e.target.closest('[data-a2-check],[data-a2-next],[data-a2-retry],[data-a2-restart],[data-a2-audio],[data-a2-transcript]');
   if(!target||libMode!=='a2'||view!=='library')return;
