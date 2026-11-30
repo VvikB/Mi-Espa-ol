@@ -143,6 +143,12 @@
 - ALPHABET-01 — **первый реализованный Expo UI**, НЕ весь завершённый тренажёр: самостоятельное интервальное повторение и версия HTML пока отсутствуют, аудио на iPhone FAIL ранее и требует живой ретест. 25 оригиналов подключены в коде (ORIGINALS-25), реальный Mac и iPhone QA ещё OPEN. Ни одного принятого крупного прохода из исторических 15 этим не засчитывать; подтверждённый остаток UNKNOWN.
 - Следующее: Mac `git status` → безопасная подтяжка с учётом локальных Expo-пакетов → `bash tools/verify_r7_local.sh --expo` → физическая проверка NOTES-01/07, словаря 7529/7530 и алфавита; затем Web-паритет и полноценная грамматика. Приоритет безопасности данных и звука выше полировки логотипа.
 
+## MAC QA VERIFIED FROM OWNER LOGS — 2026-11-30
+- Owner safely stashed Expo dependencies (`stash@{0}` at time of test), then fast-forwarded `r7-adaptive-learning` from `93cb6d98` to `293c65f6`; 3 stash entries preserved. Local `audit/r7-preview/`, `mobile/.expo/`, `mobile/node_modules/` were not deleted.
+- Owner ran `bash tools/verify_r7_local.sh --expo` at tested SHA `293c65f67180f8644dfd0b11ad7c6ba7a88f83a0`: **Node exit 0, Web build exit 0, Expo iOS JS bundle PASS_BUNDLE_ONLY**. Evidence path on owner's Mac: `.audit/qa/local-r7-20261130T043429Z`. Do not claim independent inspection of logs or GitHub Actions success.
+- Complete owner-reported QA record: `docs/r7/LOCAL_QA_2026-11-30_293c65f6.md` (created in commit `ca279a5`). That documentation changes Git HEAD after tested SHA, so only code from `293c65f6` was actually tested.
+- Physical iPhone **NOT_TESTED** for this build: 25 originals, alphabet, audible Spanish, persistence on restart. Prior device FAIL sound/progress remains OPEN; no major product pass accepted. Next step: launch Expo Go from local successfully built code; check NOTES-01/07 and 7529/7530, alphabet Ñ/eñe, sound diagnostic, A1 persisted step. No destructive local operations.
+
 ## НЕПРЕЛОЖНЫЙ ПРОТОКОЛ СОХРАНЕНИЯ (для каждого крупного прохода)
 1. Сначала читать этот файл, `AGENTS.md`, R7 STATUS, действующую спецификацию, `git status`, ветку/HEAD; затем только файлы задачи. Не проводить бессмысленный полный повторный аудит.
 2. Перед кодом сохранить задачу, её одобрение, scope, базовый SHA, критерии QA, способ rollback; не обнулять данные и не сокращать контент.
