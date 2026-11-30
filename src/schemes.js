@@ -2,7 +2,13 @@
 const SchemeUI = (() => {
   const titles=['Ser','Estar','Tener','Ir','Preguntas','El tiempo','El lugar','Habilidades'];
   const positions=Object.create(null),feedback=Object.create(null);
-  let sourceContext='';
+  let sourceContext='',sourceIndex=null;
+  function sourceStatus(i) {
+    if(!Number.isInteger(i)||i<0||i>=8)throw Error('Неизвестная схема');
+    return i===7
+      ?'У этой восьмой цифровой схемы нет подтверждённого рукописного оригинала среди семи конспектов. Она остаётся отдельным электронным материалом.'
+      :'Ранее подтверждена тематическая связь с личными конспектами, но конкретная страница NOTES и дословность примеров ещё не проверены.';
+  }
   function rowSpeech(i,row) {
     if(i<4)return String(row[0]).split(' / ')[0]+' '+row[1];
     return String(row[0]).replace(/\s*\/\s*/g,', ');
@@ -24,7 +30,7 @@ const SchemeUI = (() => {
     const s=DB.schemes[i],rows=s.rows||s.forms||[],t=task(i),q=t?DB.schemes[i].quiz[t.legacyIndex]:null,f=t?feedback[t.id]:null;
     return '<section class="panel scheme-panel"><label for="scheme-choice">Речевая схема</label><select id="scheme-choice" class="field">'+
     DB.schemes.map((s,j)=>'<option value="'+j+'" '+(j===i?'selected':'')+'>'+esc(s.name)+'</option>').join('')+
-    '</select><h3>'+esc(s.name)+'</h3><p>'+esc(s.rule)+'</p><div class="row">'+audio(allSpeech(i),'🔊 Слушать всю схему','primary')+
+    '</select><h3>'+esc(s.name)+'</h3><p>'+esc(s.rule)+'</p><p class="muted" role="note">'+esc(sourceStatus(i))+'</p><div class="row">'+audio(allSpeech(i),'🔊 Слушать всю схему','primary')+
     '<button type="button" data-audio-stop>■ Стоп</button><button type="button" data-scheme-source="'+i+'">Открыть конспекты</button></div>'+
     '<p class="muted">Испанский озвучивается отдельно от перевода. Можно слушать каждую форму и пример.</p>'+
     '<div class="tablewrap"><table class="scheme-forms"><thead><tr><th>'+(i<4?'Лицо':'Испанский')+'</th><th>'+(i<4?'Форма':'Русский')+'</th><th>Звук</th></tr></thead><tbody>'+
@@ -49,9 +55,9 @@ const SchemeUI = (() => {
   }
   function hint() {const t=task(schemeIndex);if(!t||feedback[t.id]?.checked)return;feedback[t.id]={hint:true,ok:false,message:'Эталон открыт. Попытка будет отмечена как выполненная с подсказкой.'};render();}
   function next() {positions[schemeIndex]=((positions[schemeIndex]||0)+1)%CATALOG.schemeExercises.filter(x=>x.legacyScheme===schemeIndex).length;const t=task(schemeIndex);if(t)delete feedback[t.id];render();}
-  function sources(i) {sourceContext=DB.schemes[i].name;srcGroup='notes';srcIndex=0;setLib('originals');}
+  function sources(i) {sourceContext=DB.schemes[i].name;sourceIndex=i;srcGroup='notes';srcIndex=0;setLib('originals');}
   function saveNote() {const value=$('schemeOwn').value.trim();if(!value){$('scheme-save-status').textContent='Сначала напишите свою фразу.';return;}state.session['scheme-'+schemeIndex]=value;$('scheme-save-status').textContent=save()?'Фраза сохранена.':'Фраза пока не сохранена в браузере.';}
-  function sourceNotice(){return sourceContext&&srcGroup==='notes'?'<p class="warning">Связь схемы «'+esc(sourceContext)+'» с конкретной страницей ещё не подтверждена. Выберите страницу вручную; автоматической подстановки неверного источника нет.</p>':'';}
+  function sourceNotice(){return sourceContext&&srcGroup==='notes'?'<p class="warning">Схема «'+esc(sourceContext)+'»: '+esc(sourceStatus(sourceIndex))+' Архив конспектов открыт для просмотра, но его страницы не подставляются как доказанный источник.</p>':'';}
   return {render:html,allSpeech,rowSpeech,check,hint,next,sources,saveNote,sourceNotice};
 })();
 schemesHTML=function(){return SchemeUI.render(schemeIndex);};
