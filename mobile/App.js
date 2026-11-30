@@ -44,6 +44,7 @@ export default function App(){
  const [heard,setHeard]=useState(false);
  const [speechCompleted,setSpeechCompleted]=useState(false);
  const [speechStatus,setSpeechStatus]=useState('Нажми «Проверить звук» для диагностики.');
+ const [voiceInventory,setVoiceInventory]=useState('Проверка голосов ещё не запускалась.');
  const speechSerial=useRef(0);
  const [transcript,setTranscript]=useState(false);
  const [showTranslation,setShowTranslation]=useState(false);
@@ -104,7 +105,7 @@ export default function App(){
   try{
    const voices=await Speech.getAvailableVoicesAsync();
    const spanish=voices.filter(v=>String(v.language||'').toLowerCase().startsWith('es'));
-   setSpeechStatus('Доступных испанских голосов: '+spanish.length+'. '+(Platform.OS==='ios'?'На iPhone отключи бесшумный режим и подними громкость мультимедиа.':'Проверь громкость мультимедиа.'));
+   setVoiceInventory('Голосов Español, обнаруженных устройством: '+spanish.length+'. '+(Platform.OS==='ios'?'На iPhone выключи бесшумный режим и прибавь громкость.':'Проверь громкость мультимедиа.'));
    await say('Hola. Buenos días. Estoy aprendiendo español.');
   }catch(e){setSpeechStatus('Не удалось проверить голоса: '+e.message);Alert.alert('Диагностика голоса',e.message);}
  }
@@ -231,7 +232,7 @@ export default function App(){
    <Text style={s.body}>Сегодня: записано {format(dailyPulse.actualMinutes)} мин из ориентировочных {dailyPulse.plannedMinutes} мин · {dailyPulse.wordsPracticed} слов в практике.</Text>
    <Note>Осталось по ориентиру: {format(dailyPulse.remainingSuggestedMinutes)} мин. Заниматься больше можно; записанное время не подтверждает правильность ответов.</Note>
    <Action secondary onPress={testVoice}>🔊 Проверить испанский звук</Action>
-   <Note>{speechStatus}</Note>
+   <Note>{voiceInventory}</Note><Note>{speechStatus}</Note>
   </Panel>
   <Panel><Heading>Предложение на сегодня</Heading>
    <Note>Это рекомендация по твоему свободному времени и срокам повторений, не обязательное задание.</Note>
@@ -385,7 +386,7 @@ export default function App(){
     }}>Сохранить фактическое занятие</Action>
     <Note>Ручная запись не повышает показатель проверенных знаний.</Note>
   </Panel>
-  <Panel><Heading>Звук и произношение</Heading><Action secondary onPress={testVoice}>🔊 Проверить испанский голос</Action><Note>{speechStatus}</Note><Note>На физическом iPhone Expo Speech может не звучать, если включён бесшумный режим. Выключи его и проверь громкость мультимедиа. Проигрывание через голос устройства не заменяет запись диктора.</Note></Panel>
+  <Panel><Heading>Звук и произношение</Heading><Action secondary onPress={testVoice}>🔊 Проверить испанский голос</Action><Note>{voiceInventory}</Note><Note>{speechStatus}</Note><Note>На физическом iPhone Expo Speech может не звучать, если включён бесшумный режим. Выключи его и проверь громкость мультимедиа. Проигрывание через голос устройства не заменяет запись диктора.</Note></Panel>
   <Panel><Heading>Защита данных</Heading><Note>Нативный прогресс хранится локально и пока не синхронизируется с Web R6.</Note><Action onPress={exportNativeProgress}>Сохранить резервную копию JSON</Action><Note>После нажатия выбери «Сохранить в Файлы» в системном меню. Файл содержит учебную историю, поэтому храни его приватно. Импорт появится после отдельной проверки совместимости.</Note></Panel>
  </>;
  };
