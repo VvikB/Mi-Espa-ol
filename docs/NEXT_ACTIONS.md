@@ -1,3 +1,8 @@
+## AUDIO-ROUTE-02 — P0 SOUND REGRESSION, current next action (2026-11-30)
+- User says pronunciation disappeared. Do not continue content authoring ahead of audible Spanish restoration. Latest product-code+test candidate `4e8a654e278447dbe47ef02d835d7c5e21de40d9`, checkpoint `docs/r7/AUDIO_ROUTE_02_CHECKPOINT.md`; only 88 regex-source assertions checked, not Mac Expo or physical audio PASS.
+- Next: `git status --short`, safe fast-forward in `r7-adaptive-learning`, `bash tools/verify_r7_local.sh --expo`. On iPhone mute OFF, media volume up, Bluetooth disconnected. Progress → Settings → Spanish pronunciation: compare auto voice / selected Español / app audio session. Capture number/name of installed voices, visible status and whether voice is heard, test Words and Schemes. Do NOT reset Expo Go / SQLite data / SDK stashes or auto-grade unheard listening.
+- Once iPhone audio is actually heard, mark device PASS at exact tested SHA and update pointer, chronology and MAX Hub. If FAIL, diagnose voice route/audio session; never accept callbacks as proof of hearing.
+
 ## WEB-SCHEME-PARITY-01 — NEXT STEP 2026-11-30
 - Latest product-code/test candidate `ef928bca956d005c20912a5014309309110f6237`: HTML scheme and original archive now explicitly distinguish 7 thematic-unmapped note links and missing eighth manuscript, same as Expo. Checkpoint `docs/r7/WEB_SCHEME_PARITY_01_CHECKPOINT.md`. Source regex smoke only; full Mac/phone/browsers OPEN.
 - Mac: `git status --short`, safe `git pull --ff-only origin r7-adaptive-learning` (do not reset local SDK package stashes or wipe SQLite); `bash tools/verify_r7_local.sh --expo`. Safari: schemes SER and УМЕНИЯ notice in scheme and originals archive. iPhone: check notes/progress and audible voice independently.
