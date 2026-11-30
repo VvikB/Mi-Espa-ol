@@ -37,6 +37,8 @@ test('recall requires exact letter names and does not write grade/progress',()=>
 test('native alphabet view is reachable within existing Grammar tab',()=>{
  assert.match(app,/import alphabet from '\.\/alphabet'/);
  assert.match(app,/alphabet\.LETTERS\.map/);
+ assert.match(app,/say\(l\.name\)/);
+ assert.match(app,/setAlphabetLetter\(l\.letter\)/);
  assert.match(app,/alphabet\.checkName\(alphabetLetter,entered\)/);
  assert.match(app,/alphabet\.NOTES\.map/);
  assert.match(app,/say\(alphabet\.getLetter\(alphabetLetter\)\.example\)/);
