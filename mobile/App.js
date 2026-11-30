@@ -89,7 +89,7 @@ export default function App(){
    setStore(next);return true;
   }catch(e){Alert.alert('Сохранение не выполнено',e.message);return false;}
  }
- async function say(text,callback){
+ async function say(text,callback,voiceId=null){
   if(!text)return;
   const token=++speechSerial.current;
   setSpeechStatus('Подготовка испанского голоса…');
@@ -97,7 +97,7 @@ export default function App(){
    // Stop is asynchronous; await it to prevent stopping the next utterance.
    await Speech.stop();
    if(token!==speechSerial.current)return;
-   Speech.speak(text,{language:'es-ES',rate:0.82,
+   Speech.speak(text,{language:'es-ES',rate:0.82,voice:voiceId||undefined,
      onStart:()=>{if(token===speechSerial.current)setSpeechStatus('Воспроизведение запущено. Если тишина — проверь бесшумный режим iPhone.');},
      onDone:()=>{if(token===speechSerial.current){setSpeechStatus('Синтезатор завершил речь. Подтверди, что действительно слышал(а) её.');callback?.();}},
      onStopped:()=>{if(token===speechSerial.current)setSpeechStatus('Воспроизведение остановлено.');},
@@ -105,12 +105,17 @@ export default function App(){
    });
   }catch(e){if(token===speechSerial.current){setSpeechStatus('Не удалось запустить речь: '+e.message);Alert.alert('Озвучка',e.message);}}
  }
- async function testVoice(){
+ async function testVoice(useSpecific=false){
   try{
    const voices=await Speech.getAvailableVoicesAsync();
    const spanish=voices.filter(v=>String(v.language||'').toLowerCase().startsWith('es'));
-   setVoiceInventory('Голосов Español, обнаруженных устройством: '+spanish.length+'. '+(Platform.OS==='ios'?'На iPhone выключи бесшумный режим и прибавь громкость.':'Проверь громкость мультимедиа.'));
-   await say('Hola. Buenos días. Estoy aprendiendo español.');
+   const preferred=spanish.find(v=>String(v.language).toLowerCase()==='es-es')||spanish[0]||null;
+   const chosen=useSpecific?preferred?.identifier:null;
+   setVoiceInventory('Испанских голосов на устройстве: '+spanish.length+
+    '. Предпочтительный: '+(preferred?preferred.name+' ('+preferred.language+')':'не обнаружен')+
+    '. Тест: '+(useSpecific?'конкретный системный голос':'автоматический выбор')+'.');
+   if(useSpecific&&!chosen){setSpeechStatus('Нет испанского голоса для отдельного теста. Попробуй установить Español в настройках речи iOS.');return;}
+   await say('Hola. Buenos días. Estoy aprendiendo español.',null,chosen||null);
   }catch(e){setSpeechStatus('Не удалось проверить голоса: '+e.message);Alert.alert('Диагностика голоса',e.message);}
  }
  function openLesson(id){
@@ -408,7 +413,7 @@ export default function App(){
     }}>Сохранить фактическое занятие</Action>
     <Note>Ручная запись не повышает показатель проверенных знаний.</Note>
   </Panel>
-  <Panel><Heading>Звук и произношение</Heading><Action secondary onPress={testVoice}>🔊 Проверить испанский голос</Action><Note>{voiceInventory}</Note><Note>{speechStatus}</Note><Note>На физическом iPhone Expo Speech может не звучать, если включён бесшумный режим. Выключи его и проверь громкость мультимедиа. Проигрывание через голос устройства не заменяет запись диктора.</Note></Panel>
+  <Panel><Heading>Звук и произношение</Heading><Action secondary onPress={()=>testVoice(false)}>🔊 Автоматический голос</Action><Action secondary onPress={()=>testVoice(true)}>🔊 Выбрать голос Español</Action><Note>{voiceInventory}</Note><Note>{speechStatus}</Note><Note>Проверь оба варианта при выключенном бесшумном режиме. Сообщение «завершено» не доказывает, что речь была слышна.</Note><Note>На физическом iPhone Expo Speech может не звучать, если включён бесшумный режим. Выключи его и проверь громкость мультимедиа. Проигрывание через голос устройства не заменяет запись диктора.</Note></Panel>
   <Panel><Heading>Защита данных</Heading><Note>Нативный прогресс хранится локально и пока не синхронизируется с Web R6.</Note><Action onPress={exportNativeProgress}>Сохранить резервную копию JSON</Action><Note>После нажатия выбери «Сохранить в Файлы» в системном меню. Файл содержит учебную историю, поэтому храни его приватно. Импорт появится после отдельной проверки совместимости.</Note></Panel>
  </>;
  };
