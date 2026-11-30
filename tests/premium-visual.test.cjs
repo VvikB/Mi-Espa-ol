@@ -67,3 +67,12 @@ test('Expo audio evidence is invalidated and rechecked before recording a result
  assert.match(expo,/onPress=\{\(\)=>\{setHeard\(true\);setFeedback\(null\);\}\}/);
  assert.match(expo,/speechSerial\.current\+\+;Speech\.stop\(\)\.catch\(\(\)=>\{\}\);/);
 });
+
+test('cold-start lessons and post-write readback are explicit without resetting saved data',()=>{
+ assert.match(expo,/const resumed=learning\.read\(next\)\.active/);
+ assert.match(expo,/if\(resumed\)\{setLessonId\(resumed\.lessonId\);setTab\('lessons'\);\}/);
+ assert.match(expo,/await Storage\.setItem\(KEY,serialized\)/);
+ assert.match(expo,/const stored=await Storage\.getItem\(KEY\)/);
+ assert.match(expo,/JSON\.stringify\(JSON\.parse\(stored\)\)!==serialized/);
+ assert.doesNotMatch(expo,/Storage\.removeItem\(KEY\)/);
+});
