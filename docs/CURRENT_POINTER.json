@@ -6,10 +6,10 @@
   "repository": "VvikB/Mi-Espa-ol",
   "working_branch": "r7-adaptive-learning",
   "current_candidate": {
-    "sha": "d213df9b530b2043363004a89442dfc343747fd4",
-    "source": "A2-01-CROSS-PLATFORM-01 last product code+tests before documentation-only commits",
-    "qa": "ISOLATED_SHARED_SOURCE_140_IDS_AND_HTML_20_STEP_SMOKE_ONLY",
-    "note": "One new authored A2-01 lesson from same source in Expo and standalone HTML, 20 new steps, 4 explanations, 10 lexicon, 8 dialogue, reading/listening/skills. Old A1 6 lessons 120 steps unchanged. Full Mac Node/Web build/Expo/iPhone/Safari NOT RUN."
+    "sha": "0b177c6034764289672e38d674f0cfa77925ff7a",
+    "source": "A2-WEB-SAVE-ROLLBACK-01 code+regression test; previous authored 7 lessons/140 tasks unchanged",
+    "qa": "GITHUB_SOURCE_READBACK_PENDING_NODE_TEST_NOT_RUN",
+    "note": "Restore in-memory previous A2 HTML state if save() returns false or throws, for step advancement and restart. No persisted schema changes. Full Node/Web/Expo/Safari/iPhone not executed."
   },
   "last_owner_tested_mac": {
     "sha": "293c65f67180f8644dfd0b11ad7c6ba7a88f83a0",
@@ -80,9 +80,10 @@
     "grammar_web_parity": "SOURCE_SMOKE_ONLY",
     "grammar_learning_bridge": "SOURCE_QA_38_OF_38_ONLY",
     "native_table_recall": "SOURCE_DATA_SMOKE_364_OF_364",
-    "a2_01_publication": "CODE_SOURCE_SMOKE_ONLY"
+    "a2_01_publication": "CODE_SOURCE_SMOKE_ONLY",
+    "web_a2_save_rollback": "CODE_AND_TEST_WRITTEN_NODE_NOT_RUN"
   },
-  "next": "Mac full verifier and iPhone A2-01 new lesson+saved A1 state; standalone HTML R7 preview A2 tab+20 step and locally saved browser progress. Continue substantive A2/B1/B2 and 25 source originals fidelity plus logo.",
+  "next": "Run full Mac verifier and A2 HTML storage-failure tests, then physical iPhone/Safari dual-platform QA; continue substantive authored A2/B1/B2.",
   "sources": [
     "Mi_Espanol_MASTER_SPECIFICATION_v3_0_2026-11-03(3).docx",
     "docs/CHRONOLOGY.md",
