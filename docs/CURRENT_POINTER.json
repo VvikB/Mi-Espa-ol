@@ -62,7 +62,7 @@
     "node_on_current_candidate": "NOT_RUN",
     "web_on_current_candidate": "NOT_RUN",
     "expo_bundle_on_current_candidate": "NOT_RUN",
-    "device_on_current_candidate": "NOT_TESTED_ON_NEW_LETTER_TAP",
+    "device_on_current_candidate": "PARTIAL_OWNER_ALPHABET_TAP_PASS_OTHER_GATES_OPEN",
     "owner_acceptance": "OPEN",
     "audible_speech": "PASS_DEVICE_THREE_DIAGNOSTIC_MODES_2026_11_30",
     "source_line_by_line": "OPEN",
@@ -70,9 +70,10 @@
     "audio_across_lessons_words_schemes": "NOT_TESTED_ON_DEVICE",
     "alphabet_letter_audio": "CODE_ONLY_27_LETTERS",
     "voice_picker": "CODE_ONLY_REQUIRES_DEVICE",
-    "brand_approved_logo_asset": "NOT_RECOVERED"
+    "brand_approved_logo_asset": "NOT_RECOVERED",
+    "alphabet_letter_tap": "OWNER_CONFIRMED_WORKS_AND_UX_BETTER_2026_11_30"
   },
-  "next": "QA Mac and iPhone letter taps A/H/Ñ/Z + sample word; recover exact previously approved Mi Español logo before implementing icons, header and splash on Expo+HTML. Do not use temporary M as final.",
+  "next": "Preserve accepted alphabet tap behavior; locate exact previously approved logo, then proceed to full content A1–B2 and HTML native parity while maintaining QA.",
   "sources": [
     "Mi_Espanol_MASTER_SPECIFICATION_v3_0_2026-11-03(3).docx",
     "docs/CHRONOLOGY.md",
@@ -96,5 +97,15 @@
     "preferred_voice_observed": "Mónica (es-ES)",
     "request": "Each letter name should be pronounced; choose between different installed Spanish voices",
     "progress_windows": "7d vs 28d clarified in candidate"
+  },
+  "last_alphabet_tap_owner_qa": {
+    "date": "2026-11-30",
+    "source": "docs/r7/ALPHABET_TAP_02_OWNER_QA_2026-11-30.md",
+    "owner_words": "работает. Алфавит стал лучше",
+    "code_candidate": "4e541a34fbae82f9ee67cde428967e2e90f5e364",
+    "exact_local_head_unverified": true,
+    "alphabet_tap": "PASS_OWNER",
+    "voice_picker": "NOT_EXPLICITLY_TESTED",
+    "approved_logo": "STILL_MISSING"
   }
 }
