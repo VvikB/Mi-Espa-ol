@@ -109,7 +109,7 @@ export default function App(){
   if(![0.7,0.82,1].includes(rate))return;
   try{await Storage.setItem(PREF_KEY,JSON.stringify({voiceRate:rate}));const check=JSON.parse(await Storage.getItem(PREF_KEY));if(check.voiceRate!==rate)throw Error('Сохранение настройки не подтвердилось');setVoiceRate(rate);}catch(e){Alert.alert('Настройка звука',String(e.message||e));}
  }
- async function say(text,callback,voiceId=null){
+ async function say(text,callback,voiceId=null,appAudioSession=false){
   if(!text)return;
   const token=++speechSerial.current;
   setSpeechStatus('Подготовка испанского голоса…');
@@ -117,7 +117,7 @@ export default function App(){
    // Stop is asynchronous; await it to prevent stopping the next utterance.
    await Speech.stop();
    if(token!==speechSerial.current)return;
-   Speech.speak(text,{language:'es-ES',rate:voiceRate,voice:voiceId||undefined,
+   Speech.speak(text,{language:'es-ES',rate:voiceRate,voice:voiceId||undefined,volume:1,useApplicationAudioSession:appAudioSession,
      onStart:()=>{if(token===speechSerial.current)setSpeechStatus('Воспроизведение запущено. Если тишина — проверь бесшумный режим iPhone.');},
      onDone:()=>{if(token===speechSerial.current){setSpeechStatus('Синтезатор завершил речь. Подтверди, что действительно слышал(а) её.');callback?.();}},
      onStopped:()=>{if(token===speechSerial.current)setSpeechStatus('Воспроизведение остановлено.');},
@@ -125,7 +125,7 @@ export default function App(){
    });
   }catch(e){if(token===speechSerial.current){setSpeechStatus('Не удалось запустить речь: '+e.message);Alert.alert('Озвучка',e.message);}}
  }
- async function testVoice(useSpecific=false){
+ async function testVoice(useSpecific=false,appAudioSession=false){
   try{
    const voices=await Speech.getAvailableVoicesAsync();
    const spanish=voices.filter(v=>String(v.language||'').toLowerCase().startsWith('es'));
@@ -133,9 +133,9 @@ export default function App(){
    const chosen=useSpecific?preferred?.identifier:null;
    setVoiceInventory('Испанских голосов на устройстве: '+spanish.length+
     '. Предпочтительный: '+(preferred?preferred.name+' ('+preferred.language+')':'не обнаружен')+
-    '. Тест: '+(useSpecific?'конкретный системный голос':'автоматический выбор')+'.');
+    '. Тест: '+(useSpecific?'конкретный системный голос':'автоматический выбор')+'. Режим аудио: '+(appAudioSession?'сессия приложения':'системная сессия речи')+'.');
    if(useSpecific&&!chosen){setSpeechStatus('Нет испанского голоса для отдельного теста. Попробуй установить Español в настройках речи iOS.');return;}
-   await say('Hola. Buenos días. Estoy aprendiendo español.',null,chosen||null);
+   await say('Hola. Buenos días. Estoy aprendiendo español.',null,chosen||null,appAudioSession);
   }catch(e){setSpeechStatus('Не удалось проверить голоса: '+e.message);Alert.alert('Диагностика голоса',e.message);}
  }
  function openLesson(id){
@@ -448,7 +448,7 @@ export default function App(){
  if(tab==='progress'&&settingsOpen)return <>
   <Pressable accessibilityRole="button" onPress={()=>setSettingsOpen(false)}><Text style={s.back}>‹ Назад к прогрессу</Text></Pressable>
   <Text style={s.eyebrow}>PERSONALIZACIÓN</Text><Text style={s.title}>Настройки</Text>
-  <Panel><Heading>Испанское произношение</Heading><Note>Выбранная скорость применяется к речи в уроках, словаре и речевых схемах и сохраняется отдельно от учебного прогресса.</Note><View style={s.chips}>{[[0.7,'Медленно'],[0.82,'Обычно'],[1,'Быстро']].map(([rate,label])=>chip(label,()=>saveVoiceRate(rate),voiceRate===rate))}</View><Note>Текущая скорость: {voiceRate}</Note><Action secondary onPress={()=>testVoice(false)}>🔊 Проверить автоматический голос</Action><Action secondary onPress={()=>testVoice(true)}>🔊 Проверить установленный Español</Action><Note>{voiceInventory}</Note><Note>{speechStatus}</Note></Panel>
+  <Panel><Heading>Испанское произношение</Heading><Note>Выбранная скорость применяется к речи в уроках, словаре и речевых схемах и сохраняется отдельно от учебного прогресса.</Note><View style={s.chips}>{[[0.7,'Медленно'],[0.82,'Обычно'],[1,'Быстро']].map(([rate,label])=>chip(label,()=>saveVoiceRate(rate),voiceRate===rate))}</View><Note>Текущая скорость: {voiceRate}</Note><Action secondary onPress={()=>testVoice(false)}>🔊 Проверить автоматический голос</Action><Action secondary onPress={()=>testVoice(true)}>🔊 Проверить установленный Español</Action><Action secondary onPress={()=>testVoice(true,true)}>🔊 Сравнить аудиосессию приложения</Action><Note>{voiceInventory}</Note><Note>{speechStatus}</Note></Panel>
   <Panel><Heading>Учебное время</Heading><Note>Ежедневный ориентир задаётся в разделе «Сегодня». Он не является обязательной нормой и не списывает пропущенные занятия.</Note><Action secondary onPress={()=>{setSettingsOpen(false);setTab('today');}}>Настроить учебное время</Action></Panel>
   <Panel><Heading>Библиотека и источники</Heading><Note>16 грамматических оригиналов, 7 личных конспектов, 2 словарных листа. Электронные материалы открываются отдельно от сканов.</Note><Action secondary onPress={()=>{setSettingsOpen(false);setLibraryMode('tables');setTab('grammar');}}>Открыть библиотеку</Action></Panel>
   <Panel><Heading>Версия и данные</Heading><Note>Mi Español R7 · учебная сборка. Учебный прогресс хранится локально; автоматической синхронизации между HTML и Expo сейчас нет.</Note><Action onPress={exportNativeProgress}>Сохранить резервную копию JSON</Action><Note>Открытие системного меню не гарантирует, что файл действительно сохранён в «Файлы».</Note></Panel>
