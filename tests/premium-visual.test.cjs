@@ -57,7 +57,7 @@ test('Expo LEARN-02 feedback uses authored model and clears stale evaluation on 
 });
 
 test('Spanish accent keyboard clears stale feedback when editing a previously checked answer',()=>{
- assert.match(expo,/chip\(c,\(\)=>\{setAnswer\(v=>v\+c\);setFeedback\(null\);\}\)/);
+ assert.match(expo,/chip\(c,\(\)=>\{setAnswer\(v=>v\+c\);setFeedback\(null\);setAnswerIssue\(''\);\}\)/);
 });
 
 test('Expo audio evidence is invalidated and rechecked before recording a result',()=>{
