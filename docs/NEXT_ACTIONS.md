@@ -1,3 +1,8 @@
+## WEB-SCHEME-PARITY-01 — NEXT STEP 2026-11-30
+- Latest product-code/test candidate `ef928bca956d005c20912a5014309309110f6237`: HTML scheme and original archive now explicitly distinguish 7 thematic-unmapped note links and missing eighth manuscript, same as Expo. Checkpoint `docs/r7/WEB_SCHEME_PARITY_01_CHECKPOINT.md`. Source regex smoke only; full Mac/phone/browsers OPEN.
+- Mac: `git status --short`, safe `git pull --ff-only origin r7-adaptive-learning` (do not reset local SDK package stashes or wipe SQLite); `bash tools/verify_r7_local.sh --expo`. Safari: schemes SER and УМЕНИЯ notice in scheme and originals archive. iPhone: check notes/progress and audible voice independently.
+- Follow up source-page digital reconciliation (7 notes / 16 grammar / 2 vocabulary), complete A1–B2 and full branding/settings; preserve 15 historical passes without unverified completion claims.
+
 ## SCHEME-SOURCES-01 CURRENT NEXT ACTION — 2026-11-30
 - Latest product candidate code `003eff2548ef02e5ee2697c708aed902170a63f4` adds explicit source status for 8 schemes and 7 notes; no fabricated exact pairing. Source-smoke verified only; Mac full Node/Web/Expo and iPhone NOT TESTED. `docs/r7/SCHEME_SOURCES_01_CHECKPOINT.md`.
 - Read older R5 `docs/r5/RESTORATION_R5.md` and `docs/r5/UNVERIFIED.md`: 7 thematic links, 8th dársele bien/mal lacks confirmed manuscript; numeric source refs 7573–7580 not a NOTEs ID mapping.
