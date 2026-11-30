@@ -6,10 +6,10 @@
   "repository": "VvikB/Mi-Espa-ol",
   "working_branch": "r7-adaptive-learning",
   "current_candidate": {
-    "sha": "ef928bca956d005c20912a5014309309110f6237",
-    "source": "Latest HTML+Expo source-provenance parity source/test commit before documentary checkpoints",
-    "qa": "SOURCE_REGEX_PARITY_SMOKE_ONLY",
-    "note": "HTML source status for 7 thematic note links and eighth absent manuscript, matching Expo; full Node/Web/Safari/Expo/iPhone on new SHA NOT RUN."
+    "sha": "4e8a654e278447dbe47ef02d835d7c5e21de40d9",
+    "source": "Last product code/test commit before AUDIO-ROUTE-02 documentation",
+    "qa": "SOURCE_CONTRACT_88_ASSERTIONS_MATCHED_ONLY",
+    "note": "Owner reported 'произношение пропало'; iOS shared Speech.speak defaults to system-managed session (useApplicationAudioSession:false) with volume:1; alternative audio session diagnosis available. Unverified sound on phone."
   },
   "last_owner_tested_mac": {
     "sha": "293c65f67180f8644dfd0b11ad7c6ba7a88f83a0",
@@ -64,11 +64,11 @@
     "expo_bundle_on_current_candidate": "NOT_RUN",
     "device_on_current_candidate": "NOT_RUN",
     "owner_acceptance": "OPEN",
-    "audible_speech": "FAIL_LAST_TESTED",
+    "audible_speech": "FAIL_OWNER_REPORT_2026_11_30",
     "source_line_by_line": "OPEN",
     "restore_import": "OPEN"
   },
-  "next": "Run full Mac QA for ef928bc or newer branch HEAD, browser HTML scheme 1/8 and physical iPhone evidence; audio unresolved; continue source completeness and A1-B2",
+  "next": "Mac verify new audio candidate, then physical iPhone 3-way voice test with mute off and voice inventory/status; do not count synth callbacks as heard audio.",
   "sources": [
     "Mi_Espanol_MASTER_SPECIFICATION_v3_0_2026-11-03(3).docx",
     "docs/CHRONOLOGY.md",
