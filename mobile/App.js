@@ -301,7 +301,7 @@ export default function App(){
    </View>
    <Action secondary onPress={()=>{if(active){openLesson(active.lessonId);}else if(firstPending){startLesson(firstPending.id);}else setTab('lessons');}}>{active?'Продолжить текущий урок':firstPending?'Начать следующий урок':'Открыть уроки'}</Action>
   </View>
-  <View style={s.stats}><SmallStat number={learning.COURSE.words.length} caption="слов в библиотеке"/><SmallStat number={learning.COURSE.lessons.length} caption="уроков A1"/><SmallStat number={report.activeDays} caption="дней практики за 7 дней"/></View>
+  <View style={s.stats}><SmallStat number={learning.COURSE.words.length} caption="слов в библиотеке"/><SmallStat number={learning.COURSE.lessons.length} caption="уроков A1–B2 опубликовано"/><SmallStat number={report.activeDays} caption="дней практики за 7 дней"/></View>
   <Panel><Heading>Сегодня · {today()}</Heading><Note>Время — ориентир, а не обязательный норматив. Пропущенные занятия не считаются поражением.</Note>
    <View style={s.inline}><TextInput value={minutes} onChangeText={setMinutes} keyboardType="number-pad" accessibilityLabel="Доступные минуты" style={[s.input,{width:90}]}/><Action onPress={()=>{const n=Number(minutes);if(!Number.isInteger(n)||n<0||n>180)return Alert.alert('Время','Введите от 0 до 180 минут');save(bridge.setMinutes(store,n));}}>Сохранить</Action></View>
    <Note>Выделено: {profile.availableMinutes} минут · карточек к повторению: {nextWordReview(course)}</Note>
@@ -333,8 +333,8 @@ export default function App(){
  </>;
  if(tab==='lessons')return opened?<>
    <Pressable onPress={()=>{setLessonId(null);Speech.stop();}}><Text style={s.back}>‹ К списку уроков</Text></Pressable>
-   <Text style={s.eyebrow}>{opened.id} · A1</Text><Text style={s.title}>{opened.title}</Text>
-   <Panel><Heading>Цель урока</Heading><Text style={s.body}>{opened.objective}</Text><Note>{opened.situation}</Note><Note>Исходные материалы: {opened.originalMaterials.join(', ')}</Note>
+   <Text style={s.eyebrow}>{opened.id} · {opened.level}</Text><Text style={s.title}>{opened.title}</Text>
+   <Panel><Heading>Цель урока</Heading><Text style={s.body}>{opened.objective}</Text><Note>{opened.situation}</Note><Note>{opened.originalMaterials.length?'Исходные материалы: '+opened.originalMaterials.join(', '):'Новый авторский учебный материал. Не является дословной оцифровкой личных конспектов или книг.'}</Note>
     <View style={s.chips}>{originals.referencesForLesson(opened).map(id=><Pressable key={id} onPress={()=>setOriginalId(id)} style={s.chip}><Text style={s.chipText}>Оригинал {id}</Text></Pressable>)}</View></Panel>
    {!currentTask?<Panel><Heading>Учебный материал</Heading><Text style={s.body}>Ты можешь изучить содержание и начать упражнения.</Text>
      {opened.explanations.map(x=><View key={x.id} style={s.section}><Text style={s.h3}>{x.title}</Text><Text style={s.body}>{x.text}</Text><Pressable onPress={()=>setShowReference(!showReference)}><Text style={s.link}>{showReference?'Скрыть справку':'Дополнительная справка'}</Text></Pressable>{showReference&&<Note>{x.referenceText}</Note>}</View>)}
@@ -378,7 +378,7 @@ export default function App(){
    </Panel>}
  </>:<>
    <Text style={s.eyebrow}>ACADEMIA · A1–B2</Text><Text style={s.title}>Мой учебный маршрут</Text>
-   <Note>Объяснение → диалог → практика → проверка → повторение. Курс A1–B2 развивается постепенно; здесь показаны только опубликованные уроки.</Note>
+   <Note>Объяснение → диалог → практика → проверка → повторение. Теперь доступен первый авторский урок A2, остальные темы A2–B2 пока готовятся. Пройденные A1 сохраняются.</Note>
    <View style={s.levels}>{lessonJourney.levels.map(l=><View key={l.id} style={[s.levelTile,l.status==='not-published'&&s.levelPending]}>
      <Text style={s.levelName}>{l.id}</Text>
      <Note>{l.status==='not-published'?'Материалы готовятся':l.completedLessons+' из '+l.availableLessons+' уроков пройдено'}</Note>
