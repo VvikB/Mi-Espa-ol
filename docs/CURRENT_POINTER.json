@@ -6,10 +6,10 @@
   "repository": "VvikB/Mi-Espa-ol",
   "working_branch": "r7-adaptive-learning",
   "current_candidate": {
-    "sha": "8e6a4b6cc044640a8ad4331f4c8206a76bec0a53",
-    "source": "Latest product code/test before ALPHABET-VOICE-PICKER-01 documentation commits",
-    "qa": "SOURCE_CONTRACT_107_OF_107_MATCH_ONLY",
-    "note": "New audio per alphabet letter name (27), real installed Spanish voice selection/persistence and explicit week-vs-month metric label; current code NOT Mac-built/iPhone accepted. Owner previously heard 3/3 AUDIO-ROUTE-02 diagnostics on earlier candidate."
+    "sha": "4e541a34fbae82f9ee67cde428967e2e90f5e364",
+    "source": "Letter-tap speech code and contract tests immediately before ALPHABET-TAP-02 docs",
+    "qa": "SOURCE_CONTRACT_94_OF_94_MATCH_ONLY",
+    "note": "Alphabet letters now pronounce on press, separate name button removed, word example retained. Native build/iPhone untested. Prior selected Spanish voice code and owner 3/3 speech diagnostics remain."
   },
   "last_owner_tested_mac": {
     "sha": "293c65f67180f8644dfd0b11ad7c6ba7a88f83a0",
@@ -62,16 +62,17 @@
     "node_on_current_candidate": "NOT_RUN",
     "web_on_current_candidate": "NOT_RUN",
     "expo_bundle_on_current_candidate": "NOT_RUN",
-    "device_on_current_candidate": "NOT_TESTED_ON_NEW_PICKER",
+    "device_on_current_candidate": "NOT_TESTED_ON_NEW_LETTER_TAP",
     "owner_acceptance": "OPEN",
     "audible_speech": "PASS_DEVICE_THREE_DIAGNOSTIC_MODES_2026_11_30",
     "source_line_by_line": "OPEN",
     "restore_import": "OPEN",
     "audio_across_lessons_words_schemes": "NOT_TESTED_ON_DEVICE",
     "alphabet_letter_audio": "CODE_ONLY_27_LETTERS",
-    "voice_picker": "CODE_ONLY_REQUIRES_DEVICE"
+    "voice_picker": "CODE_ONLY_REQUIRES_DEVICE",
+    "brand_approved_logo_asset": "NOT_RECOVERED"
   },
-  "next": "Mac full QA and device 27-letter separate name/examples, 18 voice list, selected voice persists and speaks in Words/Schemes after relaunch, two progress windows, then HTML parity and full content.",
+  "next": "QA Mac and iPhone letter taps A/H/Ñ/Z + sample word; recover exact previously approved Mi Español logo before implementing icons, header and splash on Expo+HTML. Do not use temporary M as final.",
   "sources": [
     "Mi_Espanol_MASTER_SPECIFICATION_v3_0_2026-11-03(3).docx",
     "docs/CHRONOLOGY.md",
