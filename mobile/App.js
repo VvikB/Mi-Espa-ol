@@ -64,13 +64,23 @@ export default function App(){
    const raw=await Storage.getItem(KEY);
    const next=raw?JSON.parse(raw):initial();
    bridge.read(next);learning.read(next);
-   if(alive){setStore(next);setMinutes(String(bridge.read(next).availableMinutes));}
+   if(alive){
+    setStore(next);setMinutes(String(bridge.read(next).availableMinutes));
+    // Restore the visible lesson route, not only the saved course payload.
+    const resumed=learning.read(next).active;
+    if(resumed){setLessonId(resumed.lessonId);setTab('lessons');}
+   }
  }catch(e){if(alive)setLoadError(e.message);}})();
  return()=>{alive=false;speechSerial.current++;Speech.stop().catch(()=>{});};},[]);
  async function save(next){
   try{
    bridge.read(next);learning.read(next);
-   await Storage.setItem(KEY,JSON.stringify(next));
+   const serialized=JSON.stringify(next);
+   await Storage.setItem(KEY,serialized);
+   // A successful write call alone does not prove the saved value can be read back.
+   const stored=await Storage.getItem(KEY);
+   if(stored===null||stored===undefined||JSON.stringify(JSON.parse(stored))!==serialized)
+    throw Error('Не удалось подтвердить сохранение: данные не совпали после чтения');
    setStore(next);return true;
   }catch(e){Alert.alert('Сохранение не выполнено',e.message);return false;}
  }
