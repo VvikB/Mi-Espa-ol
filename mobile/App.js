@@ -253,7 +253,7 @@ export default function App(){
    <Note>Выделено: {profile.availableMinutes} минут · карточек к повторению: {nextWordReview(course)}</Note>
    <Text style={s.body}>Сегодня: записано {format(dailyPulse.actualMinutes)} мин из ориентировочных {dailyPulse.plannedMinutes} мин · {dailyPulse.wordsPracticed} слов в практике.</Text>
    <Note>Осталось по ориентиру: {format(dailyPulse.remainingSuggestedMinutes)} мин. Заниматься больше можно; записанное время не подтверждает правильность ответов.</Note>
-   <Action secondary onPress={testVoice}>🔊 Проверить испанский звук</Action>
+   <Action secondary onPress={()=>testVoice(false)}>🔊 Проверить испанский звук</Action>
    <Note>{voiceInventory}</Note><Note>{speechStatus}</Note>
   </Panel>
   <Panel><Heading>Предложение на сегодня</Heading>
