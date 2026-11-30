@@ -6,10 +6,10 @@
   "repository": "VvikB/Mi-Espa-ol",
   "working_branch": "r7-adaptive-learning",
   "current_candidate": {
-    "sha": "9c254919abff00f1f445f38873952ee1bcba0306",
-    "source": "Most recent product+test commit before TABLE-RECALL-01 documentation-only checkpoint",
-    "qa": "PURE_JS_364_OF_364_SOURCE_ROWS_AND_65_OF_65_SOURCE_UI_CONTRACTS_ONLY",
-    "note": "Expo table reveal self-recall derived from all 73 existing tables (364 rows), no grading or learner progress mutation; native/HTML full suite and physical iPhone NOT RUN."
+    "sha": "d213df9b530b2043363004a89442dfc343747fd4",
+    "source": "A2-01-CROSS-PLATFORM-01 last product code+tests before documentation-only commits",
+    "qa": "ISOLATED_SHARED_SOURCE_140_IDS_AND_HTML_20_STEP_SMOKE_ONLY",
+    "note": "One new authored A2-01 lesson from same source in Expo and standalone HTML, 20 new steps, 4 explanations, 10 lexicon, 8 dialogue, reading/listening/skills. Old A1 6 lessons 120 steps unchanged. Full Mac Node/Web build/Expo/iPhone/Safari NOT RUN."
   },
   "last_owner_tested_mac": {
     "sha": "293c65f67180f8644dfd0b11ad7c6ba7a88f83a0",
@@ -47,7 +47,11 @@
     "source_pages": 25,
     "vocab_entries": 483,
     "grammar_tables": 73,
-    "schemes": 8
+    "schemes": 8,
+    "published_a2_lessons": 1,
+    "published_total_lessons": 7,
+    "published_native_tasks": 140,
+    "web_a2_lesson_added_in_r7_preview": true
   },
   "historical_15_passes": {
     "historical_claim_completed": 10,
@@ -75,9 +79,10 @@
     "grammar_navigation": "SOURCE_QA_ONLY_73_TABLES",
     "grammar_web_parity": "SOURCE_SMOKE_ONLY",
     "grammar_learning_bridge": "SOURCE_QA_38_OF_38_ONLY",
-    "native_table_recall": "SOURCE_DATA_SMOKE_364_OF_364"
+    "native_table_recall": "SOURCE_DATA_SMOKE_364_OF_364",
+    "a2_01_publication": "CODE_SOURCE_SMOKE_ONLY"
   },
-  "next": "Mac full verifier + owner iPhone Grammar→Ударение→Тренировать формы→Показать ответы→Следующая форма, cross-topic reset and no added progress; continue full authored A1–B2, 25 source scan fidelity and approved logo.",
+  "next": "Mac full verifier and iPhone A2-01 new lesson+saved A1 state; standalone HTML R7 preview A2 tab+20 step and locally saved browser progress. Continue substantive A2/B1/B2 and 25 source originals fidelity plus logo.",
   "sources": [
     "Mi_Espanol_MASTER_SPECIFICATION_v3_0_2026-11-03(3).docx",
     "docs/CHRONOLOGY.md",
