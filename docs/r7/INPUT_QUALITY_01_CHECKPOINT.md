@@ -28,3 +28,6 @@ Date 2026-11-30. Owner instruction: "Давай. Жду результат" cont
 
 ## Gate
 CODE_SAVED=YES; PURE_JS_SMOKE=YES; REGRESSION_TEST_REGISTERED=YES; MAC_NODE=NOT_TESTED; WEB_BUILD=NOT_TESTED; EXPO_BUNDLE=NOT_TESTED; IPHONE=NOT_TESTED; OWNER=NOT_ACCEPTED. Product pass count from original 15: historical 1–10 marked completed, #11 OPEN nominal 5 remaining; executable proof for historic versions unavailable, current accepted count UNRECONCILED. **Do not deduct a completed major pass** for this packet.
+
+## Follow-up correction during source QA
+- `a9cebd4`: original adversarial test intentionally included `cafè`, a plausible accent typo, but initial validator incorrectly rejected `è` as garbage. Updated allowed characters so `cafè` is a *meaningful wrong answer*, not valid Spanish and not discarded from learning. This was caught by actual function evaluation in the assistant's GitHub-source JS smoke check before handing over. Latest code SHA `a9cebd48fe60325db883002a4472fa2e96c8e8a6` after this fix; Mac/Expo/iPhone checks remain OPEN.
