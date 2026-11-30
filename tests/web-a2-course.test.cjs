@@ -26,7 +26,7 @@ function mount(){
   encodeURIComponent,decodeURIComponent
  };
  vm.createContext(ctx);
- vm.runInContext(source,ctx);
+ vm.runInContext(source+'\nthis.A2Web=A2Web;',ctx);
  const tap=name=>handler({target:{closest:()=>({
   dataset:{},hasAttribute:key=>key==='data-a2-'+name
  })}});
