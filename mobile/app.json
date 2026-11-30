@@ -1,11 +1,18 @@
 {
   "expo": {
-    "name": "Mi Español R7 Preview",
+    "name": "Mi Español",
     "slug": "mi-espanol-r7-preview",
     "version": "0.7.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
-    "ios": {"supportsTablet": true},
-    "android": {"edgeToEdgeEnabled": true}
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "edgeToEdgeEnabled": true
+    },
+    "description": "Mi Español · Tu academia personal",
+    "backgroundColor": "#F8F7F3",
+    "primaryColor": "#18314E"
   }
 }
