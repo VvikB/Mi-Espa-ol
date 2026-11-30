@@ -9,7 +9,7 @@
     "sha": "4e8a654e278447dbe47ef02d835d7c5e21de40d9",
     "source": "Last product code/test commit before AUDIO-ROUTE-02 documentation",
     "qa": "SOURCE_CONTRACT_88_ASSERTIONS_MATCHED_ONLY",
-    "note": "Owner reported 'произношение пропало'; iOS shared Speech.speak defaults to system-managed session (useApplicationAudioSession:false) with volume:1; alternative audio session diagnosis available. Unverified sound on phone."
+    "note": "Owner physically heard AUTO, installed Español and app-session diagnostic (3/3 PASS), but did not print local SHA or test word/scheme/lesson listening. Full Mac Node/Web/Expo bundle not yet evidenced."
   },
   "last_owner_tested_mac": {
     "sha": "293c65f67180f8644dfd0b11ad7c6ba7a88f83a0",
@@ -62,17 +62,28 @@
     "node_on_current_candidate": "NOT_RUN",
     "web_on_current_candidate": "NOT_RUN",
     "expo_bundle_on_current_candidate": "NOT_RUN",
-    "device_on_current_candidate": "NOT_RUN",
+    "device_on_current_candidate": "PARTIAL_AUDIO_ONLY_OWNER_3_OF_3_DIAGNOSTIC_PASS",
     "owner_acceptance": "OPEN",
-    "audible_speech": "FAIL_OWNER_REPORT_2026_11_30",
+    "audible_speech": "PASS_DEVICE_THREE_DIAGNOSTIC_MODES_2026_11_30",
     "source_line_by_line": "OPEN",
-    "restore_import": "OPEN"
+    "restore_import": "OPEN",
+    "audio_across_lessons_words_schemes": "NOT_TESTED_ON_DEVICE"
   },
-  "next": "Mac verify new audio candidate, then physical iPhone 3-way voice test with mute off and voice inventory/status; do not count synth callbacks as heard audio.",
+  "next": "Preserve owner-audible TTS diagnostic 3/3 PASS; focused iPhone word, dialogue, scheme, alphabet and listening accuracy tests; Mac exact SHA and Node/Web/Expo logs; continue A1–B2.",
   "sources": [
     "Mi_Espanol_MASTER_SPECIFICATION_v3_0_2026-11-03(3).docx",
     "docs/CHRONOLOGY.md",
     "docs/FEATURE_MATRIX.md",
     "docs/ROADMAP_EXECUTION.md"
-  ]
+  ],
+  "latest_device_audio_report": {
+    "date": "2026-11-30",
+    "report": "docs/r7/AUDIO_ROUTE_02_DEVICE_QA_2026-11-30.md",
+    "candidate_code_sha": "4e8a654e278447dbe47ef02d835d7c5e21de40d9",
+    "exact_device_sha_independently_confirmed": false,
+    "automatic_voice": "PASS_AUDIBLE",
+    "explicit_espanol_voice": "PASS_AUDIBLE",
+    "application_audio_session": "PASS_AUDIBLE",
+    "cross_screen_audio": "OPEN"
+  }
 }
