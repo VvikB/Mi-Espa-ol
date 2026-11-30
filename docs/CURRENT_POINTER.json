@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "project": "MI-ESPANOL",
+  "updated_on": "2026-11-30",
+  "canonical_entrypoint": "START_HERE.md",
+  "repository": "VvikB/Mi-Espa-ol",
+  "working_branch": "r7-adaptive-learning",
+  "current_candidate": {
+    "sha": "ba5312e0d81cc4d1fc35664c7ccd3cb575a342bb",
+    "source": "verified branch compare was identical on 2026-11-30",
+    "qa": "CODE_PRESENT_UNVERIFIED",
+    "note": "Do not treat this as owner accepted; update after current docs commit by checking live HEAD"
+  },
+  "last_owner_tested_mac": {
+    "sha": "293c65f67180f8644dfd0b11ad7c6ba7a88f83a0",
+    "node": "PASS_OWNER_TERMINAL",
+    "web_build": "PASS_OWNER_TERMINAL",
+    "expo_bundle": "PASS_BUNDLE_ONLY"
+  },
+  "last_owner_tested_iphone": {
+    "sha": "293c65f67180f8644dfd0b11ad7c6ba7a88f83a0",
+    "scenarios_passed": 4,
+    "scenarios_failed": 2,
+    "passed": [
+      "3 source groups",
+      "NOTES-01/07 and 7529/7530 accessible",
+      "zoom rotation page navigation",
+      "A1 lesson and step persist"
+    ],
+    "failed": [
+      "alphabet eñe/ene display check",
+      "audible Spanish speech"
+    ]
+  },
+  "scope": {
+    "level_release": [
+      "A1",
+      "A2",
+      "B1",
+      "B2"
+    ],
+    "future_extension": [
+      "C1",
+      "C2"
+    ],
+    "native_a1_lessons": 6,
+    "source_pages": 25,
+    "vocab_entries": 483,
+    "grammar_tables": 73,
+    "schemes": 8
+  },
+  "historical_15_passes": {
+    "completed_verified": null,
+    "remaining_verified": null,
+    "reason": "Historical approval ledger not directly reconciled; 15 proposed roadmap rows are not 15 remaining passes"
+  },
+  "gates": {
+    "node_on_current_candidate": "NOT_RUN",
+    "web_on_current_candidate": "NOT_RUN",
+    "expo_bundle_on_current_candidate": "NOT_RUN",
+    "device_on_current_candidate": "NOT_RUN",
+    "owner_acceptance": "OPEN",
+    "audible_speech": "FAIL_LAST_TESTED",
+    "source_line_by_line": "OPEN",
+    "restore_import": "OPEN"
+  },
+  "next": "Local Mac verify on current code SHA, real iPhone validation of reorganized grammar/feedback/alphabet/audio; content matrix and visual signoff; then full A1-B2 teaching.",
+  "sources": [
+    "Mi_Espanol_MASTER_SPECIFICATION_v3_0_2026-11-03(3).docx",
+    "docs/CHRONOLOGY.md",
+    "docs/FEATURE_MATRIX.md",
+    "docs/ROADMAP_EXECUTION.md"
+  ]
+}
