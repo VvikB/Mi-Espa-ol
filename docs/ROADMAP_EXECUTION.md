@@ -16,7 +16,7 @@ One professional, calm, personal **offline-first language academy** that restore
 ## Mandatory work gates ordered by risk and architectural dependencies
 | Gate | Work package | Relative size (S/M/L/XL) | Proof before acceptance |
 |---|---|---|---|
-| A | Safety baseline + source ledger: 25 originals, compare historical candidates 85 vs 73, stable IDs, snapshots; no destructive operations | M | Per-ID reconciliation table and backup verified |
+| A | Safety baseline + source ledger: 25 originals, locate older Stage10/11 originals and authored 12 conjugation tables, 84 day questions, 84 free-response prompts, 24 listening situations; stable IDs and snapshots, no destructive operations | L | Per-ID source/recovery ledger and backup verified, missing bytes marked UNKNOWN |
 | B | Current candidate QA: native four local grammar views and changed feedback/settings, last tested 293 vs untested ba5312 | M | Mac Node+HTML+Expo pass exact SHA, real iPhone / Safari screenshot+routes |
 | C | Teaching interaction: normalize nonsensical input separately from meaningful wrong spelling; guided retry; don't pass nonsense; preserve learner drafts | L | 10+ adversarial response scenarios and iPhone acceptance |
 | D | Audio engineering: native voice route/silent mode/media volume, installed es voices, trustworthy transcription fallback and selectable speed | L | Heard on actual iPhone, not callback-only; non-audible never credited |
@@ -32,7 +32,7 @@ One professional, calm, personal **offline-first language academy** that restore
 | N | Local-to-local resilience: end-to-end reversible backup/restore, R6 bridge, conflict and duplicate policies, offline & privacy audit | XL | Corruption/rollback tests and owner-run restore |
 | O | Release gate: actual end-to-end owner acceptance of both platforms, no blocking bugs, copy QA proof & release manifest | L | TECH / BROWSER / DEVICE / OWNER separately signed on same release code SHA |
 
-**Relative effort warning:** 15 labels are *workstreams*, not 15 new or remaining historical passes. Do not silently amend the approved maximum 15 major *product* passes. Several workstreams combine into one approved integration pass; check the original completion ledger first. XL educational authoring and source-by-source review dominate, not the icon. Do not give reliable delivery dates until code+source reconciliation, actual Mac and device capacity and accepted scope are grounded.
+**Historical progress note:** Original 2026-11-03 MASTER PROJECT HANDOVER reports passes #1–10 completed in historical correspondence, #11 open and **5 nominally remaining including #11**. Its exact Stage10/11 HTML binaries were unavailable, so this is not five independently accepted remaining modern packages. Current proof of completed/remaining major passes remains UNRECONCILED.\n\n**Relative effort warning:** 15 labels are *workstreams*, not 15 new or remaining historical passes. Do not silently amend the approved maximum 15 major *product* passes. Several workstreams combine into one approved integration pass; check the original completion ledger first. XL educational authoring and source-by-source review dominate, not the icon. Do not give reliable delivery dates until code+source reconciliation, actual Mac and device capacity and accepted scope are grounded.
 
 ## UI contract (borrow methods, not cloned product)
 - Keep five lower plain text tabs: Today/Lessons/Words/Grammar/Progress.
