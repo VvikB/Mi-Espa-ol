@@ -1,3 +1,7 @@
+## A2-WEB-SAVE-ROLLBACK-01 — pending executable QA (2026-11-30)
+- Product HTML state rollback `d53e017`, tests `0b177c6`: failed/throwing save no longer falsely commits in-memory A2 step or restart. No changes to lesson content, student data schema or Expo. Node/CI/Safari/iPhone **NOT RUN**; source readback pending.
+- Run `bash tools/verify_r7_local.sh --expo` on clean or safely reconciled local branch, then Safari A2 navigation with storage save failure and restart; verify 120 old A1 IDs, current A2, Expo content and sound. No major historic pass counted.
+
 ## A2-01-CROSS-PLATFORM-01 — REAL CONTENT MILESTONE, NEXT QA (2026-11-30)
 - Latest product/test SHA `d213df9b530b2043363004a89442dfc343747fd4`. FIRST real authored A2-01 «Что я уже сделал(а)» in Expo + R7 HTML using SAME source. 20 new steps with full explanation/dialogue/lexicon/reading/listening/writing/speaking, 7 controls; old 6 A1/120 steps unchanged, now 7 published/140 steps. Source isolated checks PASS, HTML 20/20 mocked steps, no false listening credit. Full Mac `node --test`/Web build/Expo/Safari/iPhone NOT RUN. `docs/r7/A2_01_CROSS_PLATFORM_01_CHECKPOINT.md`.
 - Mac: `git status --short`, safe `git pull --ff-only origin r7-adaptive-learning`, `bash tools/verify_r7_local.sh --expo`; preserve local Expo SDK stash, cached node modules, progress; record exact SHA and log. iPhone open A2-01, complete a task, restart and resume; A1 prior lesson progression unchanged. HTML separate R7 preview Library→A2, navigate/answer/reload, ensure historic R6 browser data untouched.
