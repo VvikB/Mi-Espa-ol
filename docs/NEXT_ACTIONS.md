@@ -1,3 +1,8 @@
+## GRAMMAR-WEB-PARITY-01 — HIGHEST NEXT QA (2026-11-30)
+- Latest product CODE+TEST `8707e3445626a88ec11b634bbb02242d2d538bb2`: HTML Digital Tables now searches 73 rows-based tables incl cafe/café, follows prev/next across chapters as Expo, links to ORIGINAL ARCHIVE instead of unverified assumed page. Pure JS source smoke PASS; full Mac Node/Web/Safari/Expo/iPhone NOT RUN. `docs/r7/GRAMMAR_WEB_PARITY_01_CHECKPOINT.md`.
+- Run safe Mac `git status --short; git pull --ff-only origin r7-adaptive-learning; bash tools/verify_r7_local.sh --expo` preserving SDK stashes, Web/Expo progress. Safari test HTML search and navigating returned grammar table, across-section next, manual original archive; same flow on iPhone Expo. Preserve owner-accepted alphabet and 3/3 voice diagnostic PASS.
+- After validation, invest in source-based 16 grammar/7 note/2 vocabulary complete digitization, full A1–B2 content and recovering exact previously approved logo (temporary M is not approved). Do not reduce historical 15-pass budget for source-only changes.
+
 ## GRAMMAR-NAV-01 — NEXT INTEGRATED USER QA
 - Latest product code `cca27841c9fbdb1e9e8c4297d76183d6c8ea578a`, one package: fully offline searchable 16 sections/73 tables + next/previous across sections. GitHub-source pure checks 73 and 63/63 UI contracts, full Mac/Expo/iPhone NOT RUN. Report `docs/r7/GRAMMAR_NAV_01_CHECKPOINT.md`.
 - Mac safe status + fast-forward + `bash tools/verify_r7_local.sh --expo`; iPhone Grammar→Правила: search `cafe`/`café` and `артикли`, open result, next/previous boundary, verify accepted alphabet tap and saved lesson state unchanged.
