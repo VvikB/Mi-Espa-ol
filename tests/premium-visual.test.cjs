@@ -79,6 +79,37 @@ test('cold-start lessons and post-write readback are explicit without resetting 
 
 test('voice inventory remains independently visible while TTS callbacks update playback status',()=>{
  assert.match(expo,/const \[voiceInventory,setVoiceInventory\]=useState/);
- assert.match(expo,/setVoiceInventory\('Голосов Español, обнаруженных устройством:/);
+ assert.match(expo,/setVoiceInventory\('Испанских голосов на устройстве:/);
  assert.match(expo,/<Note>\{voiceInventory\}<\/Note><Note>\{speechStatus\}<\/Note>/);
+});
+
+test('Expo reading material uses four concise local library screens, not a giant original-page feed',()=>{
+ assert.match(expo,/\['tables','Правила'\]/);
+ assert.match(expo,/\['schemes','Мои схемы'\]/);
+ assert.match(expo,/\['alphabet','Алфавит'\]/);
+ assert.match(expo,/\['originals','Оригиналы'\]/);
+ assert.match(expo,/libraryMode==='tables'/);
+ assert.match(expo,/libraryMode==='schemes'/);
+ assert.match(expo,/sourceAcademy\.schemes\.map/);
+ assert.match(expo,/libraryMode==='originals'/);
+ assert.match(expo,/originals\.GROUPS\.find/);
+ assert.match(expo,/setSourceGroup\('notes'\)/);
+});
+test('Expo explicitly asks learner to correct a wrong answer or record the error',()=>{
+ assert.match(expo,/Исправить ответ и проверить ещё раз/);
+ assert.match(expo,/Пропустить и записать ошибку для повторения/);
+ assert.match(expo,/Твой ответ: \{taskFeedback\.submitted\}/);
+ assert.match(expo,/setFeedback\(null\)/);
+});
+test('Settings have a real entry point, separate stored rate and an honest future-feature label',()=>{
+ assert.match(expo,/const PREF_KEY='mi-espanol-r7-interface-preferences-v1'/);
+ assert.match(expo,/async function saveVoiceRate\(rate\)/);
+ assert.match(expo,/rate:voiceRate/);
+ assert.match(expo,/setSettingsOpen\(true\)/);
+ assert.match(expo,/if\(tab==='progress'&&settingsOpen\)/);
+ assert.match(expo,/пока не представлены как работающие переключатели/);
+ assert.match(expo,/function BrandSignature\(\)/);
+ assert.match(expo,/<BrandSignature\/>/);
+ const config=require('../mobile/app.json');
+ assert.equal(config.expo.name,'Mi Español');
 });
