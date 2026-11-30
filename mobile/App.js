@@ -12,6 +12,7 @@ import alphabet from './alphabet';
 import sourceAcademy from '../data/core.json';
 import schemePractice from './scheme-practice';
 import schemeSources from './scheme-sources';
+import libraryIndex from './library-index';
 import Storage from 'expo-sqlite/kv-store';
 import learning from './learning';
 import journeyModel from './journey';
@@ -68,6 +69,7 @@ export default function App(){
  const [cardRevealed,setCardRevealed]=useState(false);
  const [section,setSection]=useState(0);
  const [tableIndex,setTableIndex]=useState(0);
+ const [grammarSearch,setGrammarSearch]=useState('');
  const [originalId,setOriginalId]=useState(null);
  const [libraryMode,setLibraryMode]=useState('tables');
  const [schemeIndex,setSchemeIndex]=useState(0);
@@ -274,6 +276,7 @@ export default function App(){
  const due=learning.COURSE.lessons.filter(l=>!learning.lessonProgress(store,l.id)?.completed).length;
  const found=learning.COURSE.words.filter(w=>(w.es+' '+w.ru+' '+w.cat).toLocaleLowerCase().includes(wordSearch.toLocaleLowerCase())).slice(0,80);
  const grammar=learning.COURSE.atlas[section],table=grammar.tables[tableIndex]||grammar.tables[0];
+ const grammarMatches=libraryIndex.search(grammarSearch);
  const chip=(label,handler,selected=false)=><Pressable key={label} accessibilityRole="button" onPress={handler} style={[s.chip,selected&&s.chipSelected]}><Text style={[s.chipText,selected&&s.chipSelectedText]}>{label}</Text></Pressable>;
  const body=()=>{
  if(tab==='today')return <>
@@ -407,11 +410,16 @@ export default function App(){
    ].map(([key,label])=><Pressable key={key} accessibilityRole="button" accessibilityState={{selected:libraryMode===key}} onPress={()=>setLibraryMode(key)} style={[s.libraryTab,libraryMode===key&&s.libraryTabSelected]}><Text style={[s.libraryTabText,libraryMode===key&&s.libraryTabTextSelected]}>{label}</Text></Pressable>)}
   </View>
   {libraryMode==='tables'&&<>
-   <Panel><Heading>Электронная грамматика</Heading><Note>{learning.COURSE.atlas.length} разделов · {learning.COURSE.atlas.reduce((n,a)=>n+a.tables.length,0)} таблиц. Оригинальные страницы не заменены краткими пересказами; полнота переноса ещё проходит сверку.</Note>
-     <View style={s.chips}>{learning.COURSE.atlas.map((a,i)=>chip((i+1)+'. '+a.title,()=>{setSection(i);setTableIndex(0);},i===section))}</View>
+   <Panel><Heading>Электронная грамматика</Heading><Note>{learning.COURSE.atlas.length} разделов · {learning.COURSE.atlas.reduce((n,a)=>n+a.tables.length,0)} таблиц. Ищи по русским или испанским словам, названию правила или примеру; содержание и оригиналы не изменяются.</Note>
+     <TextInput style={s.input} accessibilityLabel="Поиск по электронной грамматике" value={grammarSearch} onChangeText={setGrammarSearch} autoCorrect={false} placeholder="Например: café, артикли, ser..." placeholderTextColor={colors.muted}/>
+     {!!grammarSearch.trim()&&<><Note>Найдено таблиц: {grammarMatches.length}{grammarMatches.length===25?' (первые 25)':''}</Note>{grammarMatches.length===0&&<Note>Совпадений не найдено. Попробуй другое слово или название правила.</Note>}
+       {grammarMatches.map(hit=><Pressable key={hit.id} accessibilityRole="button" onPress={()=>{setSection(hit.sectionIndex);setTableIndex(hit.tableIndex);setGrammarSearch('');}} style={s.section}><Text style={s.h3}>{hit.title}</Text><Note>{hit.sectionTitle} · {hit.preview}</Note></Pressable>)}
+     </>}
+     {!grammarSearch.trim()&&<View style={s.chips}>{learning.COURSE.atlas.map((a,i)=>chip((i+1)+'. '+a.title,()=>{setSection(i);setTableIndex(0);},i===section))}</View>}
    </Panel>
    <Panel><Heading>{grammar.title}</Heading><View style={s.chips}>{grammar.tables.map((t,i)=>chip(t.title,()=>setTableIndex(i),i===tableIndex))}</View>
     <Text style={s.h3}>{table.title}</Text><Note>Полная таблица прокручивается горизонтально, если не помещается на экран.</Note>
+    <View style={s.inline}><Action secondary disabled={!libraryIndex.adjacent(section,tableIndex,-1)} onPress={()=>{const prev=libraryIndex.adjacent(section,tableIndex,-1);if(prev){setSection(prev.sectionIndex);setTableIndex(prev.tableIndex);}}}>← Предыдущая</Action><Action secondary disabled={!libraryIndex.adjacent(section,tableIndex,1)} onPress={()=>{const next=libraryIndex.adjacent(section,tableIndex,1);if(next){setSection(next.sectionIndex);setTableIndex(next.tableIndex);}}}>Следующая →</Action></View>
     <ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={true} indicatorStyle="black"><View style={s.table}>
      <View style={s.tableRow}>{table.headers.map((h,i)=><Text key={i} style={[s.cell,s.headerCell]}>{String(h)}</Text>)}</View>
      {table.rows.map((r,i)=><View key={i} style={s.tableRow}>{r.map((v,j)=><Text key={j} style={s.cell}>{String(v)}</Text>)}</View>)}
