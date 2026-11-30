@@ -1,3 +1,8 @@
+## AUDIO-ROUTE-02 — DEVICE VOICE 3/3 AUDIBLE PASS (2026-11-30)
+- Owner actually heard automatic, installed Español and app-session playback: all PASS. Report `docs/r7/AUDIO_ROUTE_02_DEVICE_QA_2026-11-30.md`. Do not repeat historic general FAIL as current diagnostic status. Last detailed original test at 293c65f6 remains historically valid; user's precise new local SHA not printed.
+- Next acceptance: real iPhone pronounce a Word card (`café`), A1 dialogue/lexicon, digital SER scheme and alphabet; listening task must ask confirmation `Да, я услышал(а) запись`, transcript only counts reading. Verify no false listening credit. Mac Node/Web/Expo and Safari runtime not evidenced for latest candidate.
+- No changes to working speech implementation until specific failed scenario emerges; protect all source assets and stored progress, Mac SDK stashes. Then return to full source reconciliation and A1–B2.
+
 ## AUDIO-ROUTE-02 — P0 SOUND REGRESSION, current next action (2026-11-30)
 - User says pronunciation disappeared. Do not continue content authoring ahead of audible Spanish restoration. Latest product-code+test candidate `4e8a654e278447dbe47ef02d835d7c5e21de40d9`, checkpoint `docs/r7/AUDIO_ROUTE_02_CHECKPOINT.md`; only 88 regex-source assertions checked, not Mac Expo or physical audio PASS.
 - Next: `git status --short`, safe fast-forward in `r7-adaptive-learning`, `bash tools/verify_r7_local.sh --expo`. On iPhone mute OFF, media volume up, Bluetooth disconnected. Progress → Settings → Spanish pronunciation: compare auto voice / selected Español / app audio session. Capture number/name of installed voices, visible status and whether voice is heard, test Words and Schemes. Do NOT reset Expo Go / SQLite data / SDK stashes or auto-grade unheard listening.
