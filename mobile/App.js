@@ -11,6 +11,7 @@ import originals from './originals';
 import alphabet from './alphabet';
 import sourceAcademy from '../data/core.json';
 import schemePractice from './scheme-practice';
+import schemeSources from './scheme-sources';
 import Storage from 'expo-sqlite/kv-store';
 import learning from './learning';
 import journeyModel from './journey';
@@ -414,7 +415,8 @@ export default function App(){
         </View>}
         <Action secondary onPress={()=>{setSchemeQuestion(v=>(v+1)%schemePractice.questionCount(schemeIndex));setSchemeDraft('');setSchemeFeedback(null);}}>Следующее упражнение →</Action>
       </View>
-      <Action secondary onPress={()=>{setSourceGroup('notes');setLibraryMode('originals');}}>Открыть рукописные конспекты</Action>
+      <View style={s.section}><Text style={s.h3}>Происхождение схемы</Text><Note>{schemeSources.getSource(schemeIndex).detail}</Note><Note>Архивный номер источника: {String(schemeSources.getSource(schemeIndex).legacySource??'не указан')}. Этот номер не равен идентификатору страницы NOTES.</Note></View>
+      <Action secondary onPress={()=>{setSourceGroup('notes');setLibraryMode('originals');}}>Посмотреть архив семи конспектов</Action>
     </Panel>
   </>}
   {libraryMode==='alphabet'&&<>
