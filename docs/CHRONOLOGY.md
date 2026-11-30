@@ -1,0 +1,28 @@
+# MI ESPAÑOL — APPEND-ONLY CHRONOLOGY / CHANGE LEDGER
+**Never rewrite or erase historical entries. Append session IDs with date, base SHA, code SHA, accepted SHA, decisions, tests, OPEN items, next action.** Evidence levels: SOURCE, STATIC, NODE, BROWSER, BUNDLE, DEVICE, OWNER. Historical references are not live pointers: current status is `CURRENT_POINTER.json`.
+
+| Date | Evidence / source | Historical milestone | What remains OPEN |
+|---|---|---|---|
+| <=2026-11-03 | user master v3 (18 pages) and `Mi_Espanol_v3_Requirements_Gap_and_Draft_QA_2026-11-03.md` | Earlier internal HTML candidate recorded 459 vocabulary entries, 58 exercises, 85 grammar tables, 84 day questions + 84 free responses, 24 listening situations, 25 originals. These figures describe a **different candidate** and browser-checkpoint, not automatically R7 data. | Exact original HTML assets/version access, mapping of 85 vs 73 tables, provenance/source line comparison, real-device acceptance |
+| 2026-11-05/06 | `main` R4 tag `r4-checkpoint-2026-11-05`, `docs/CURRENT_STATUS.md` | R4 483 vocabulary entries, 73 tables/16 sections, 8 schemes, 25 images, 84 *technical* dayPlans, backups and historical R2 iPhone word-audio PASS | 18 ambiguous source entries; R4 physical acceptance, real 84 lessons |
+| 2026-11-06 | `r5-content-review` `docs/r5/RESTORATION_R5.md` | R5 364 table rows compared to 16 originals, 10 grammar corrections, 483 vocab reviewed, 6 Spanish + 56 Russian corrections, 103 new examples with provenance, 7 scheme-to-note links, 8th unsourced | Full source transcription, all exceptions, source IDs, user tests |
+| 2026-11-07 | `r6-a1-lessons` `docs/r6-quality-review/REPORT.md` | Six A1 lessons reviewed; 858 old IDs retained, 36 additional IDs, refined explanations, 41 controls, error-based review, safeguard of drafts/progress; historical R6 baseline | A2/B1/B2 not published; ELE editorial review, real-device reviewed build |
+| 2026-11-22/23 | `r7-adaptive-learning` `PROJECT_CONTINUITY.md` | Standalone HTML R7 preview + mobile Expo course (six A1 lessons, 120 steps), adaptive daily plan, local history; export JSON; read-only restoration preview | Sound, import, parity and actual content coverage |
+| 2026-11-29 | Owner Mac terminal `.audit/qa/local-r7-20261129T235739Z` | Node 0, Web build 0 and Expo JS bundle PASS_BUNDLE_ONLY on code `93cb6d98` | Device, audio, content |
+| 2026-11-30 | Owner Mac terminal `.audit/qa/local-r7-20261130T043429Z` | Fast-forwarded R7 to `293c65f6`, stashed dependency changes without dropping older stashes, Node 0, Web 0, iOS JS bundle PASS_BUNDLE_ONLY | No visual/device confirmation of that bundle yet |
+| 2026-11-30 | Owner iPhone QA `docs/r7/IPHONE_QA_2026-11-30_293c65f6.md` | 4 PASS: source groups, sampled source pages, zoom/rotate/pages, A1 persisted step; 2 FAIL: alphabet UI and audible Spanish speech | 25/25 image proof, audio, native UI acceptance |
+| 2026-11-30 | `docs/r7/DEVICE_QA_FIX_CANDIDATE_2026-11-30.md` | New alphabet verdict display + two independent voice diagnostic paths, tests. | Real audio and alphabet device re-test |
+| 2026-11-30 | code sequence `2768cb6` → `9b4bb64` → `b7fa796` → `2375d77` → `2ecd946` → `ba5312e` | Candidate R7 replaced grammar long feed with compact **Rules/Schemes/Alphabet/Originals** screens; reused eight digital schemes from older Web source; explicit retry/record-error path; partial settings with saved voice speed; in-app wordmark/loading; Expo display name Mi Español. | This code was never formally Mac-built or iPhone-accepted. Splash/icon and full settings not delivered, HTML parity incomplete. |
+| 2026-11-30 | **GOV-MI-CONTINUITY-001** (this audit and owner request) | Audited earlier branches, exact v3 and MAX Hub. Created stable `START_HERE.md`, chronology and source-to-feature/roadmap records. | Verify Hub pointer, Mac QA on latest code, native preview visual, source fidelity, approved 15-pass ledger. |
+
+## MANDATORY NEW SESSION ENTRY
+```text
+YYYY-MM-DD / SESSION-ID / owner request exact summary
+Before: live head SHA, last owner-accepted SHA
+Scope & decision: APPROVED/PROPOSED/OPEN
+Change: file paths and commits
+Verification: source / Node / browser / Expo bundle / iPhone / owner, each separately
+Risk & rollback: preserved data and last verified code
+After: new live head and next action; update CURRENT_POINTER and Hub
+```
+No auto-claims from HEAD, CI, test counts, or historical summaries. Historical 15 major product passes: confirmed remaining UNKNOWN. No scheduled background work.
