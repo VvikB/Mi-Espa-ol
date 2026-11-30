@@ -1,7 +1,10 @@
 /* Portable R7 mobile course assessment and progress helpers.
    R6 IDs are immutable. Mobile results are kept separate from legacy R6.
 */
-const COURSE=require('./content/course.json');
+const BASE_COURSE=require('./content/course.json');
+const A2_01=require('./content/a2-01.js');
+// Append new authored course material: existing A1 records and IDs remain untouched.
+const COURSE={...BASE_COURSE,lessons:[...BASE_COURSE.lessons,A2_01]};
 const validTypes=['input','reading','listening','writing','speaking','gap'];
 const fresh=()=>({schema:1,results:{},active:null,cardReviews:{},completedLessons:{}});
 const clone=x=>JSON.parse(JSON.stringify(x));
