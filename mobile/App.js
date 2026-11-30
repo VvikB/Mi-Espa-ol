@@ -534,7 +534,7 @@ export default function App(){
        {!!reviewDue[0].task.options?.length?learning.optionsFor(reviewDue[0].task).map((x,i)=>
         <Pressable key={i} onPress={()=>{setReviewAnswer(x);setReviewResult(null);}} style={[s.option,reviewAnswer===x&&s.optionSelected]}><Text style={s.body}>{x}</Text></Pressable>):
         <TextInput style={s.input} value={reviewAnswer} onChangeText={v=>{setReviewAnswer(v);setReviewResult(null);}} placeholder="Ответ на испанском" placeholderTextColor={colors.muted} autoCapitalize="none" autoCorrect={false}/>}
-       {reviewResult?.taskId===reviewDue[0].id?<><Text style={s.h3}>{reviewResult.ok?'Верно':'Нужно повторить'}</Text><Text style={s.spanish}>Ответ: {reviewResult.expected}</Text><Note>{reviewResult.explanation}</Note><Action onPress={finishReview}>Записать результат и продолжить</Action></>:
+       {reviewResult?.taskId===reviewDue[0].id?<><Text style={s.h3}>{reviewResult.ok?'Верно':'Нужно повторить'}</Text><Text style={s.spanish}>Ответ: {reviewResult.expected}</Text><Note>{reviewResult.explanation}</Note>{!!grammarLinks.forTask(reviewDue[0].id)&&<Action secondary onPress={()=>{const link=grammarLinks.forTask(reviewDue[0].id);setSection(link.sectionIndex);setTableIndex(link.tableIndex);setLibraryMode('tables');setTab('grammar');}}>Открыть правило для повторения</Action>}<Action onPress={finishReview}>Записать результат и продолжить</Action></>:
         <Action onPress={submitReview}>Проверить повторение</Action>}
      </>}
   </Panel>
