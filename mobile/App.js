@@ -17,6 +17,7 @@ import feedbackModel from './feedback';
 const adaptive=require('../src/adaptive/core.js');
 const bridge=require('../src/adaptive/bridge.js');
 const KEY='mi-espanol-r7-native-preview-v1';
+const PREF_KEY='mi-espanol-r7-interface-preferences-v1';
 const NAV=[['today','Сегодня'],['lessons','Уроки'],['words','Слова'],['grammar','Грамматика'],['progress','Прогресс']];
 const SKILLS=[['vocabulary','Слова'],['grammar','Грамматика'],['reading','Чтение'],['listening','Аудирование'],['writing','Письмо'],['speaking','Разговор']];
 const format=n=>Math.max(0,Math.floor(n||0));
@@ -27,6 +28,7 @@ function Action({children,onPress,secondary=false,disabled=false}){
  return <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress} style={[s.action,secondary&&s.secondary,disabled&&s.disabled]}>
  <Text style={[s.actionText,secondary&&s.secondaryText]}>{children}</Text></Pressable>;
 }
+function BrandSignature(){return <View style={s.brandRow}><View style={s.brandSeal}><Text style={s.brandLetter}>M</Text><Text style={s.brandAccent}>´</Text></View><View><Text style={s.brandName}>Mi Español</Text><Text style={s.brandTag}>TU ACADEMIA PERSONAL</Text></View></View>;}
 function Panel({children}){return <View style={s.panel}>{children}</View>;}
 function Heading({children}){return <Text style={s.h2}>{children}</Text>;}
 function Note({children}){return <Text style={s.note}>{children}</Text>;}
@@ -39,6 +41,8 @@ export default function App(){
  const [store,setStore]=useState(null);
  const [loadError,setLoadError]=useState('');
  const [tab,setTab]=useState('today');
+ const [settingsOpen,setSettingsOpen]=useState(false);
+ const [voiceRate,setVoiceRate]=useState(0.82);
  const [minutes,setMinutes]=useState('15');
  const [lessonId,setLessonId]=useState(null);
  const [answer,setAnswer]=useState('');
@@ -73,6 +77,7 @@ export default function App(){
    const raw=await Storage.getItem(KEY);
    const next=raw?JSON.parse(raw):initial();
    bridge.read(next);learning.read(next);
+   try{const prefs=await Storage.getItem(PREF_KEY);if(prefs){const parsed=JSON.parse(prefs);if([0.7,0.82,1].includes(parsed?.voiceRate)&&alive)setVoiceRate(parsed.voiceRate);}}catch(_){/* Preference damage must never hide saved course data. */}
    if(alive){
     setStore(next);setMinutes(String(bridge.read(next).availableMinutes));
     // Restore the visible lesson route, not only the saved course payload.
@@ -93,6 +98,10 @@ export default function App(){
    setStore(next);return true;
   }catch(e){Alert.alert('Сохранение не выполнено',e.message);return false;}
  }
+ async function saveVoiceRate(rate){
+  if(![0.7,0.82,1].includes(rate))return;
+  try{await Storage.setItem(PREF_KEY,JSON.stringify({voiceRate:rate}));const check=JSON.parse(await Storage.getItem(PREF_KEY));if(check.voiceRate!==rate)throw Error('Сохранение настройки не подтвердилось');setVoiceRate(rate);}catch(e){Alert.alert('Настройка звука',String(e.message||e));}
+ }
  async function say(text,callback,voiceId=null){
   if(!text)return;
   const token=++speechSerial.current;
@@ -101,7 +110,7 @@ export default function App(){
    // Stop is asynchronous; await it to prevent stopping the next utterance.
    await Speech.stop();
    if(token!==speechSerial.current)return;
-   Speech.speak(text,{language:'es-ES',rate:0.82,voice:voiceId||undefined,
+   Speech.speak(text,{language:'es-ES',rate:voiceRate,voice:voiceId||undefined,
      onStart:()=>{if(token===speechSerial.current)setSpeechStatus('Воспроизведение запущено. Если тишина — проверь бесшумный режим iPhone.');},
      onDone:()=>{if(token===speechSerial.current){setSpeechStatus('Синтезатор завершил речь. Подтверди, что действительно слышал(а) её.');callback?.();}},
      onStopped:()=>{if(token===speechSerial.current)setSpeechStatus('Воспроизведение остановлено.');},
@@ -202,8 +211,8 @@ export default function App(){
    if(await save(next)){setCardRevealed(false);setCardIndex((cardIndex+1)%learning.COURSE.words.length);}
   }catch(e){Alert.alert('Карточки',e.message);}
  }
- if(loadError)return <View style={s.loading}><Text style={s.h2}>Не удалось открыть сохранённые данные</Text><Note>{loadError}</Note><Note>Мы не обнуляем и не заменяем неизвестный прогресс. Проверь предыдущую версию или обратись к отчёту разработчика.</Note></View>;
- if(!store)return <View style={s.loading}><ActivityIndicator/><Text>Загрузка Mi Español…</Text></View>;
+ if(loadError)return <View style={s.loading}><BrandSignature/><Text style={s.h2}>Не удалось открыть сохранённые данные</Text><Note>{loadError}</Note><Note>Мы не обнуляем и не заменяем неизвестный прогресс. Проверь предыдущую версию или обратись к отчёту разработчика.</Note></View>;
+ if(!store)return <View style={s.loading}><BrandSignature/><ActivityIndicator/><Text>Подготавливаем твою академию…</Text></View>;
  const profile=bridge.read(store),course=learning.read(store),report=adaptive.weekSummary(profile.events,today());
  const lessonJourney=journeyModel.journey(store);
  const dailyPulse=adaptive.dayProgress(profile.events,today(),profile.availableMinutes);
@@ -408,8 +417,17 @@ export default function App(){
    {sourceGroup==='words'&&<Panel><Heading>Электронный словарь</Heading><Note>483 записи уже доступны во вкладке «Слова». Построчная проверка обеих рукописных страниц ещё не завершена.</Note><Action onPress={()=>setTab('words')}>Открыть электронный словарь</Action></Panel>}
   </>}
  </>;
+ if(tab==='progress'&&settingsOpen)return <>
+  <Pressable accessibilityRole="button" onPress={()=>setSettingsOpen(false)}><Text style={s.back}>‹ Назад к прогрессу</Text></Pressable>
+  <Text style={s.eyebrow}>PERSONALIZACIÓN</Text><Text style={s.title}>Настройки</Text>
+  <Panel><Heading>Испанское произношение</Heading><Note>Выбранная скорость применяется к речи в уроках, словаре и речевых схемах и сохраняется отдельно от учебного прогресса.</Note><View style={s.chips}>{[[0.7,'Медленно'],[0.82,'Обычно'],[1,'Быстро']].map(([rate,label])=>chip(label,()=>saveVoiceRate(rate),voiceRate===rate))}</View><Note>Текущая скорость: {voiceRate}</Note><Action secondary onPress={()=>testVoice(false)}>🔊 Проверить автоматический голос</Action><Action secondary onPress={()=>testVoice(true)}>🔊 Проверить установленный Español</Action><Note>{voiceInventory}</Note><Note>{speechStatus}</Note></Panel>
+  <Panel><Heading>Учебное время</Heading><Note>Ежедневный ориентир задаётся в разделе «Сегодня». Он не является обязательной нормой и не списывает пропущенные занятия.</Note><Action secondary onPress={()=>{setSettingsOpen(false);setTab('today');}}>Настроить учебное время</Action></Panel>
+  <Panel><Heading>Библиотека и источники</Heading><Note>16 грамматических оригиналов, 7 личных конспектов, 2 словарных листа. Электронные материалы открываются отдельно от сканов.</Note><Action secondary onPress={()=>{setSettingsOpen(false);setLibraryMode('tables');setTab('grammar');}}>Открыть библиотеку</Action></Panel>
+  <Panel><Heading>Версия и данные</Heading><Note>Mi Español R7 · учебная сборка. Учебный прогресс хранится локально; автоматической синхронизации между HTML и Expo сейчас нет.</Note><Action onPress={exportNativeProgress}>Сохранить резервную копию JSON</Action><Note>Открытие системного меню не гарантирует, что файл действительно сохранён в «Файлы».</Note></Panel>
+  <Panel><Heading>Дальнейшие настройки</Heading><Note>Светлая, тёмная и системная темы, размер текста, уменьшение анимации и подробные подсказки входят в утверждённый план, но пока не представлены как работающие переключатели.</Note></Panel>
+ </>;
  if(tab==='progress')return <>
-  <Text style={s.eyebrow}>MI PROGRESO</Text><Text style={s.title}>Мой прогресс</Text>
+  <Text style={s.eyebrow}>MI PROGRESO</Text><Text style={s.title}>Мой прогресс</Text><Action secondary onPress={()=>setSettingsOpen(true)}>⚙ Настройки и справка</Action>
   <View style={s.stats}><SmallStat number={format(report.minutes)} caption="минут за неделю"/><SmallStat number={report.activeDays} caption="активных дней"/><SmallStat number={report.wordsPracticed} caption="слов в практике"/></View>
   <Panel><Heading>Календарь занятий · 28 дней</Heading>
    <Note>Подсвечены дни, когда ты записывал занятия. Это не оценка знаний.</Note>
@@ -453,14 +471,19 @@ export default function App(){
  </>;
  };
  return <View style={s.screen}><StatusBar style="dark"/><OriginalViewer visible={originalId!==null} initialId={originalId} onClose={()=>setOriginalId(null)}/><ScrollView key={tab+'-'+(lessonId||'')+'-'+(active?.step??'')} style={s.main} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
-   {body()}{!!notice&&<Note>{notice}</Note>}
+   <BrandSignature/>{body()}{!!notice&&<Note>{notice}</Note>}
    <Text style={s.footer}>Mi Español · Учись в удобном ритме</Text>
   </ScrollView>
-  <View style={s.nav}>{NAV.map(([id,label])=><Pressable accessibilityRole="tab" accessibilityState={{selected:tab===id}} key={id} onPress={()=>{speechSerial.current++;Speech.stop().catch(()=>{});setTab(id);setLessonId(null);setNotice('');}} style={[s.navItem,tab===id&&s.navSelected]}><Text numberOfLines={1} style={[s.navLabel,tab===id&&s.navTextSelected]}>{label}</Text></Pressable>)}</View>
+  <View style={s.nav}>{NAV.map(([id,label])=><Pressable accessibilityRole="tab" accessibilityState={{selected:tab===id}} key={id} onPress={()=>{speechSerial.current++;Speech.stop().catch(()=>{});setTab(id);setSettingsOpen(false);setLessonId(null);setNotice('');}} style={[s.navItem,tab===id&&s.navSelected]}><Text numberOfLines={1} style={[s.navLabel,tab===id&&s.navTextSelected]}>{label}</Text></Pressable>)}</View>
  </View>;
 }
 const s=StyleSheet.create({
  screen:{flex:1,backgroundColor:colors.background},
+ brandRow:{flexDirection:'row',alignItems:'center',gap:11,paddingBottom:8},
+ brandSeal:{width:39,height:39,borderRadius:12,backgroundColor:colors.navy,justifyContent:'center',alignItems:'center'},
+ brandLetter:{fontSize:25,fontWeight:'800',color:'#FFF8EA'},
+ brandAccent:{fontSize:15,color:'#D2A65F',position:'absolute',top:0,right:6},
+ brandName:{fontSize:18,fontWeight:'800',color:colors.navy},brandTag:{fontSize:9,color:colors.muted,letterSpacing:1.3,fontWeight:'700'},
  libraryNav:{flexDirection:'row',flexWrap:'wrap',gap:7,marginVertical:10},
  libraryTab:{borderWidth:1,borderColor:colors.line,backgroundColor:colors.white,borderRadius:12,paddingVertical:11,paddingHorizontal:13,minHeight:44,justifyContent:'center'},
  libraryTabSelected:{backgroundColor:colors.navy,borderColor:colors.navy},
