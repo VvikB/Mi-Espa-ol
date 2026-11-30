@@ -6,10 +6,10 @@
   "repository": "VvikB/Mi-Espa-ol",
   "working_branch": "r7-adaptive-learning",
   "current_candidate": {
-    "sha": "0b177c6034764289672e38d674f0cfa77925ff7a",
-    "source": "A2-WEB-SAVE-ROLLBACK-01 code+regression test; previous authored 7 lessons/140 tasks unchanged",
-    "qa": "GITHUB_SOURCE_READBACK_PENDING_NODE_TEST_NOT_RUN",
-    "note": "Restore in-memory previous A2 HTML state if save() returns false or throws, for step advancement and restart. No persisted schema changes. Full Node/Web/Expo/Safari/iPhone not executed."
+    "sha": "bedd04a3c57f9056b855a830acf5132f262041ae",
+    "source": "A2-02-DUAL-PLATFORM-01 new substantive lesson and related code/tests/checkpoint; documentation commits follow",
+    "qa": "ISOLATED_V8_A2_02_20_UNIQUE_AND_BOTH_HTML_20_STEP_SMOKE_PASS",
+    "note": "2 published A2 lessons, 8 total and 160 task IDs. A2-01 & six A1 lessons untouched. No full Mac Node/HTML build/Expo/Safari/iPhone since prior QA; no owner acceptance."
   },
   "last_owner_tested_mac": {
     "sha": "293c65f67180f8644dfd0b11ad7c6ba7a88f83a0",
@@ -48,10 +48,11 @@
     "vocab_entries": 483,
     "grammar_tables": 73,
     "schemes": 8,
-    "published_a2_lessons": 1,
-    "published_total_lessons": 7,
-    "published_native_tasks": 140,
-    "web_a2_lesson_added_in_r7_preview": true
+    "published_a2_lessons": 2,
+    "published_total_lessons": 8,
+    "published_native_tasks": 160,
+    "web_a2_lesson_added_in_r7_preview": true,
+    "web_a2_02_lesson_added_in_r7_preview": true
   },
   "historical_15_passes": {
     "historical_claim_completed": 10,
@@ -81,9 +82,10 @@
     "grammar_learning_bridge": "SOURCE_QA_38_OF_38_ONLY",
     "native_table_recall": "SOURCE_DATA_SMOKE_364_OF_364",
     "a2_01_publication": "CODE_SOURCE_SMOKE_ONLY",
-    "web_a2_save_rollback": "CODE_AND_TEST_WRITTEN_NODE_NOT_RUN"
+    "web_a2_save_rollback": "CODE_AND_TEST_WRITTEN_NODE_NOT_RUN",
+    "a2_02_publication": "CODE_SAVED_LIMITED_V8_SMOKE_ONLY"
   },
-  "next": "Run full Mac verifier and A2 HTML storage-failure tests, then physical iPhone/Safari dual-platform QA; continue substantive authored A2/B1/B2.",
+  "next": "Run Mac verifier and iPhone/Safari A2-01/A2-02 saved progress after restart; 25 source scans fidelity and exact logo recovery; continue A2 and design B1/B2 content without placeholder publication.",
   "sources": [
     "Mi_Espanol_MASTER_SPECIFICATION_v3_0_2026-11-03(3).docx",
     "docs/CHRONOLOGY.md",
