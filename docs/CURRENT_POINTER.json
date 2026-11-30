@@ -9,7 +9,7 @@
     "sha": "ba5312e0d81cc4d1fc35664c7ccd3cb575a342bb",
     "source": "verified branch compare was identical on 2026-11-30",
     "qa": "CODE_PRESENT_UNVERIFIED",
-    "note": "Do not treat this as owner accepted; update after current docs commit by checking live HEAD"
+    "note": "Code SHA ba5312e is verified as branch HEAD before documentation-only audit commits. To verify current branch compare file diff since code SHA; no new product-code test implied by docs commits."
   },
   "last_owner_tested_mac": {
     "sha": "293c65f67180f8644dfd0b11ad7c6ba7a88f83a0",
@@ -50,9 +50,13 @@
     "schemes": 8
   },
   "historical_15_passes": {
+    "historical_claim_completed": 10,
+    "historical_claim_remaining": 5,
+    "open_pass": 11,
     "completed_verified": null,
     "remaining_verified": null,
-    "reason": "Historical approval ledger not directly reconciled; 15 proposed roadmap rows are not 15 remaining passes"
+    "source": "Mi_Espanol_MASTER_PROJECT_HANDOVER_2026-11-03.docx",
+    "reason": "Original Stage10/11 executable HTML absent; historical ledger is not modern owner-accepted code completion."
   },
   "gates": {
     "node_on_current_candidate": "NOT_RUN",
