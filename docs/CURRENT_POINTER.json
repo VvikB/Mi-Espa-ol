@@ -6,10 +6,10 @@
   "repository": "VvikB/Mi-Espa-ol",
   "working_branch": "r7-adaptive-learning",
   "current_candidate": {
-    "sha": "70453ffd6b03237edafd106a067e9f2fab881267",
+    "sha": "a9cebd48fe60325db883002a4472fa2e96c8e8a6",
     "source": "latest code+test SHA before documentation-only checkpoint commits; verify Git diff after this SHA",
-    "qa": "PURE_JS_STATIC_SMOKE_ONLY",
-    "note": "Adds native short-answer garbage guard in lessons/review on top of ba5312e UI candidate. 293c65f6 remains last owner-tested code. Mac Node/Web/Expo NOT RUN on this candidate; no owner device QA."
+    "qa": "PURE_JS_TEST_CASE_SMOKE_ONLY",
+    "note": "Latest product source includes INPUT-QUALITY-01 and correction of plausible grave-accent typo. Subsequent commits may be DOCUMENTATION; confirm live branch diff from this code SHA, do not mistake docs for product changes."
   },
   "last_owner_tested_mac": {
     "sha": "293c65f67180f8644dfd0b11ad7c6ba7a88f83a0",
