@@ -1,3 +1,7 @@
+## ALPHABET-TAP-02 — OWNER CONFIRMED WORKS (2026-11-30)
+- Owner: “работает. Алфавит стал лучше”. Alphabet letter-tap interaction now **PASS_OWNER**, report `docs/r7/ALPHABET_TAP_02_OWNER_QA_2026-11-30.md`. Precise locally tested SHA not printed; cannot infer 27 individual sound/phonetic checks or installed-voice persistence from general result.
+- Preserve working behavior; priority remains exact previously approved **logo not recovered** (temporary M rejected), source-fidelity 16 grammar / 7 note / 2 vocab and A1–B2 completion. No regression to old letter-audio button.
+
 ## ALPHABET-TAP-02 + MISSING APPROVED LOGO — CURRENT NEXT STEP (2026-11-30)
 - User requested that pressing any letter immediately speaks its name instead of separate name button. Latest product/test code `4e541a34fbae82f9ee67cde428967e2e90f5e364`; source patterns **94/94 MATCH**, no full build/iPhone QA. `docs/r7/ALPHABET_TAP_02_LOGO_RECOVERY.md`.
 - User reminds that previously APPROVED LOGO remains absent. Existing `BrandSignature` is temporary letter M; `mobile/app.json` has no native icon/splash file. Exact previously approved artwork was NOT recovered in checked docs/project file search. Do NOT substitute an invented graphic or claim final branding; recover exact design/asset first, then implement same identity in HTML and Expo.
