@@ -6,10 +6,10 @@
   "repository": "VvikB/Mi-Espa-ol",
   "working_branch": "r7-adaptive-learning",
   "current_candidate": {
-    "sha": "4e8a654e278447dbe47ef02d835d7c5e21de40d9",
-    "source": "Last product code/test commit before AUDIO-ROUTE-02 documentation",
-    "qa": "SOURCE_CONTRACT_88_ASSERTIONS_MATCHED_ONLY",
-    "note": "Owner physically heard AUTO, installed Español and app-session diagnostic (3/3 PASS), but did not print local SHA or test word/scheme/lesson listening. Full Mac Node/Web/Expo bundle not yet evidenced."
+    "sha": "8e6a4b6cc044640a8ad4331f4c8206a76bec0a53",
+    "source": "Latest product code/test before ALPHABET-VOICE-PICKER-01 documentation commits",
+    "qa": "SOURCE_CONTRACT_107_OF_107_MATCH_ONLY",
+    "note": "New audio per alphabet letter name (27), real installed Spanish voice selection/persistence and explicit week-vs-month metric label; current code NOT Mac-built/iPhone accepted. Owner previously heard 3/3 AUDIO-ROUTE-02 diagnostics on earlier candidate."
   },
   "last_owner_tested_mac": {
     "sha": "293c65f67180f8644dfd0b11ad7c6ba7a88f83a0",
@@ -62,14 +62,16 @@
     "node_on_current_candidate": "NOT_RUN",
     "web_on_current_candidate": "NOT_RUN",
     "expo_bundle_on_current_candidate": "NOT_RUN",
-    "device_on_current_candidate": "PARTIAL_AUDIO_ONLY_OWNER_3_OF_3_DIAGNOSTIC_PASS",
+    "device_on_current_candidate": "NOT_TESTED_ON_NEW_PICKER",
     "owner_acceptance": "OPEN",
     "audible_speech": "PASS_DEVICE_THREE_DIAGNOSTIC_MODES_2026_11_30",
     "source_line_by_line": "OPEN",
     "restore_import": "OPEN",
-    "audio_across_lessons_words_schemes": "NOT_TESTED_ON_DEVICE"
+    "audio_across_lessons_words_schemes": "NOT_TESTED_ON_DEVICE",
+    "alphabet_letter_audio": "CODE_ONLY_27_LETTERS",
+    "voice_picker": "CODE_ONLY_REQUIRES_DEVICE"
   },
-  "next": "Preserve owner-audible TTS diagnostic 3/3 PASS; focused iPhone word, dialogue, scheme, alphabet and listening accuracy tests; Mac exact SHA and Node/Web/Expo logs; continue A1–B2.",
+  "next": "Mac full QA and device 27-letter separate name/examples, 18 voice list, selected voice persists and speaks in Words/Schemes after relaunch, two progress windows, then HTML parity and full content.",
   "sources": [
     "Mi_Espanol_MASTER_SPECIFICATION_v3_0_2026-11-03(3).docx",
     "docs/CHRONOLOGY.md",
@@ -85,5 +87,13 @@
     "explicit_espanol_voice": "PASS_AUDIBLE",
     "application_audio_session": "PASS_AUDIBLE",
     "cross_screen_audio": "OPEN"
+  },
+  "latest_ux_report": {
+    "date": "2026-11-30",
+    "source": "IMG_8086.PNG and IMG_8087.PNG",
+    "device_spanish_voice_count_observed": 18,
+    "preferred_voice_observed": "Mónica (es-ES)",
+    "request": "Each letter name should be pronounced; choose between different installed Spanish voices",
+    "progress_windows": "7d vs 28d clarified in candidate"
   }
 }
