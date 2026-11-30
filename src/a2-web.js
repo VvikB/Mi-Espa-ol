@@ -3,11 +3,13 @@
  * MI_A2_WEB_DATA is injected at build time by tools/build_r7_preview.py.
  */
 const A2Web=(()=>{
- const lesson=MI_A2_WEB_DATA;
+ const lessons=[MI_A2_WEB_DATA,MI_A2_WEB_DATA_02];
+ let lesson=lessons[0];
+ const storageKey=()=>lesson.id==='A2-01'?'miA2Web':'miA2Web02';
  let feedback=null,openedTranscript=false;
  const base=()=>({step:0,results:{},completed:false});
  const read=()=>{
-  const p=state.miA2Web;
+  const p=state[storageKey()];
   if(!p||typeof p!=='object'||!Number.isInteger(p.step)||p.step<0||p.step>lesson.tasks.length)return base();
   return p;
  };
@@ -19,8 +21,9 @@ const A2Web=(()=>{
  const dialogue=()=>'<details class="lesson"><summary>Диалог · '+lesson.dialogue.length+' реплик</summary>'+lesson.dialogue.map(x=>'<div class="lesson"><b>'+esc(x.speaker)+'</b><p lang="es">'+esc(x.es)+' '+audio(x.es)+'</p><p class="muted">'+esc(x.ru)+'</p></div>').join('')+'</details>';
  function render(){
   const p=read(),t=lesson.tasks[p.step];
-  const intro='<section class="panel"><p class="muted">A2 · НОВЫЙ АВТОРСКИЙ УРОК · единый текст с Expo</p><h2>'+esc(lesson.title)+'</h2><p>'+esc(lesson.objective)+'</p><p class="warning">Материал написан для Mi Español. Он не является дословной оцифровкой личных конспектов. Региональные варианты испанского объяснены в справке.</p><p>Пройдено шагов: '+Object.keys(p.results||{}).length+' из '+lesson.tasks.length+'. Самостоятельные письменные и устные ответы не оцениваются как объективно правильные.</p></section>';
-  if(!t)return intro+'<section class="panel"><h3>Урок пройден</h3><p>Все 20 шагов просмотрены. Это не сертификат A2: проверьте ошибки и продолжайте курс.</p><button type="button" data-a2-restart>Пройти заново</button></section>';
+  const selector='<nav aria-label="Выбор опубликованного урока A2" class="row">'+lessons.map(x=>'<button type="button" data-a2-select="'+x.id+'" '+(lesson.id===x.id?'aria-current="true"':'')+'>'+esc(x.id+' · '+x.title)+'</button>').join('')+'</nav>';
+  const intro='<section class="panel">'+selector+'<p class="muted">A2 · НОВЫЙ АВТОРСКИЙ УРОК · единый текст с Expo</p><h2>'+esc(lesson.title)+'</h2><p>'+esc(lesson.objective)+'</p><p class="warning">Материал написан для Mi Español. Он не является дословной оцифровкой личных конспектов. Региональные варианты испанского объяснены в справке.</p><p>Пройдено шагов: '+Object.keys(p.results||{}).length+' из '+lesson.tasks.length+'. Самостоятельные письменные и устные ответы не оцениваются как объективно правильные.</p></section>';
+  if(!t)return intro+'<section class="panel"><h3>Урок пройден</h3><p>Все '+lesson.tasks.length+' шагов просмотрены. Это не сертификат A2: проверьте ошибки и продолжайте курс.</p><button type="button" data-a2-restart>Пройти заново</button></section>';
   let extra='';
   if(t.stage==='explanation')extra=explain();
   if(t.stage==='dialogue')extra=dialogue();
@@ -59,32 +62,33 @@ const A2Web=(()=>{
    answer:feedback.answer||'',transcriptOpened:openedTranscript
   };
   const updated={step:p.step+1,results:{...(p.results||{}),[t.id]:result},completed:p.step+1===lesson.tasks.length};
-  const previous=state.miA2Web;
-  state.miA2Web=updated;
+  const previous=state[storageKey()];
+  state[storageKey()]=updated;
   try {
    if(save()===true){feedback=null;openedTranscript=false;renderPage();}
-   else state.miA2Web=previous;
+   else state[storageKey()]=previous;
   } catch(error) {
-   state.miA2Web=previous;
+   state[storageKey()]=previous;
    throw error;
   }
  }
  function renderPage(){const area=document.getElementById('app');if(area&&libMode==='a2'&&view==='library')area.innerHTML=libraryHTML();}
  function restart(){
-  const previous=state.miA2Web;
-  state.miA2Web=base();
+  const previous=state[storageKey()];
+  state[storageKey()]=base();
   try {
    if(save()===true){feedback=null;openedTranscript=false;renderPage();}
-   else state.miA2Web=previous;
+   else state[storageKey()]=previous;
   } catch(error) {
-   state.miA2Web=previous;
+   state[storageKey()]=previous;
    throw error;
   }
  }
  document.addEventListener('click',e=>{
-  const target=e.target.closest('[data-a2-check],[data-a2-next],[data-a2-retry],[data-a2-restart],[data-a2-audio],[data-a2-transcript]');
+  const target=e.target.closest('[data-a2-check],[data-a2-next],[data-a2-retry],[data-a2-restart],[data-a2-audio],[data-a2-transcript],[data-a2-select]');
   if(!target||libMode!=='a2'||view!=='library')return;
-  if(target.hasAttribute('data-a2-check'))check();
+  if(target.hasAttribute('data-a2-select')){const chosen=lessons.find(x=>x.id===target.dataset.a2Select);if(chosen){lesson=chosen;feedback=null;openedTranscript=false;renderPage();}}
+  else if(target.hasAttribute('data-a2-check'))check();
   else if(target.hasAttribute('data-a2-next'))next();
   else if(target.hasAttribute('data-a2-retry')){feedback=null;renderPage();}
   else if(target.hasAttribute('data-a2-restart'))restart();
