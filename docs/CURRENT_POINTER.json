@@ -6,10 +6,10 @@
   "repository": "VvikB/Mi-Espa-ol",
   "working_branch": "r7-adaptive-learning",
   "current_candidate": {
-    "sha": "ba5312e0d81cc4d1fc35664c7ccd3cb575a342bb",
-    "source": "verified branch compare was identical on 2026-11-30",
-    "qa": "CODE_PRESENT_UNVERIFIED",
-    "note": "Code SHA ba5312e is verified as branch HEAD before documentation-only audit commits. To verify current branch compare file diff since code SHA; no new product-code test implied by docs commits."
+    "sha": "70453ffd6b03237edafd106a067e9f2fab881267",
+    "source": "latest code+test SHA before documentation-only checkpoint commits; verify Git diff after this SHA",
+    "qa": "PURE_JS_STATIC_SMOKE_ONLY",
+    "note": "Adds native short-answer garbage guard in lessons/review on top of ba5312e UI candidate. 293c65f6 remains last owner-tested code. Mac Node/Web/Expo NOT RUN on this candidate; no owner device QA."
   },
   "last_owner_tested_mac": {
     "sha": "293c65f67180f8644dfd0b11ad7c6ba7a88f83a0",
@@ -68,7 +68,7 @@
     "source_line_by_line": "OPEN",
     "restore_import": "OPEN"
   },
-  "next": "Local Mac verify on current code SHA, real iPhone validation of reorganized grammar/feedback/alphabet/audio; content matrix and visual signoff; then full A1-B2 teaching.",
+  "next": "Mac validate current code including INPUT-QUALITY-01, then iPhone accepted UI/answer/audio. Full content proof A1-B2 OPEN.",
   "sources": [
     "Mi_Espanol_MASTER_SPECIFICATION_v3_0_2026-11-03(3).docx",
     "docs/CHRONOLOGY.md",
