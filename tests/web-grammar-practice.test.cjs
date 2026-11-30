@@ -8,7 +8,7 @@ test('digital grammar can transition to accessible self practice or distinct pub
  assert.match(core,/studyHide=true;render\(\)/);
  assert.match(core,/Перейти к упражнениям/);
  assert.match(core,/onclick="navTo\('practice'\)"/);
- assert.match(core,/Скрытые ячейки/);
+ assert.match(core,/studycell cellhidden/);
 });
 test('web does not claim all practice tasks are directly mapped to the chosen table',()=>{
  assert.match(core,/точное соответствие каждого задания выбранной таблице ещё не проверено/);
