@@ -334,7 +334,10 @@ export default function App(){
  </>;
  if(tab==='grammar')return <>
   <Text style={s.eyebrow}>BIBLIOTECA</Text><Text style={s.title}>Грамматика</Text>
-   <Panel><Heading>Оригинальные страницы · 16</Heading><Note>Все 16 листов из библиотеки. Открываются без интернета, увеличиваются и не заменяют цифровые таблицы.</Note><View style={s.chips}>{originals.IDS.map(id=><Pressable key={id} accessibilityRole="button" onPress={()=>setOriginalId(id)} style={s.chip}><Text style={s.chipText}>{id.replace('GRAMMAR-','Лист ')}</Text></Pressable>)}</View><Action secondary onPress={()=>setOriginalId(originals.IDS[0])}>Открыть первую страницу</Action></Panel>
+   <Panel><Heading>Личные оригиналы · {originals.IDS.length}</Heading><Note>16 грамматических листов, 7 страниц рукописных конспектов и 2 словарных листа. Изображения исходные, доступны без сети. Наличие страницы не означает, что она уже полностью перенесена в цифровые упражнения.</Note>
+    {originals.GROUPS.map(group=><View key={group.id} style={s.section}><Text style={s.h3}>{group.title} · {group.ids.length}</Text><View style={s.chips}>{group.ids.map(id=><Pressable key={id} accessibilityRole="button" onPress={()=>setOriginalId(id)} style={s.chip}><Text style={s.chipText}>{originals.displayName(id)}</Text></Pressable>)}</View></View>)}
+    <Action secondary onPress={()=>setOriginalId(originals.IDS[0])}>Открыть первый оригинал</Action>
+   </Panel>
   <Note>{learning.COURSE.atlas.length} разделов · 73 таблицы. Выбирай тему и изучай формы на примерах.</Note>
   <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{flexGrow:0}} contentContainerStyle={s.chips}>{learning.COURSE.atlas.map((a,i)=>chip((i+1)+'. '+a.title,()=>{setSection(i);setTableIndex(0);},i===section))}</ScrollView>
   <Panel><Heading>{grammar.title}</Heading><View style={s.chips}>{grammar.tables.map((t,i)=>chip(t.title,()=>setTableIndex(i),i===tableIndex))}</View>
