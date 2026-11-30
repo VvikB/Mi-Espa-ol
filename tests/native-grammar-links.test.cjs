@@ -31,6 +31,8 @@ test('native lesson-to-grammar-to-lesson route does not modify progress schema',
  assert.match(app,/setReturnToLesson\(true\);setTab\('grammar'\)/);
  assert.match(app,/Вернуться к текущему заданию/);
  assert.match(app,/Связанные задания A1/);
+ assert.match(app,/Открыть правило для повторения/);
+ assert.match(app,/grammarLinks\.forTask\(reviewDue\[0\]\.id\)/);
  assert.match(app,/relatedExercises\.map\(x=>x\.lessonId\)/);
  assert.match(app,/const KEY='mi-espanol-r7-native-preview-v1'/);
 });
