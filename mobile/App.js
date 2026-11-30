@@ -183,6 +183,8 @@ export default function App(){
   const item=learning.reviewQueue(store)[0];
   if(!item)return;
   if(!reviewAnswer.trim())return Alert.alert('Повторение','Выбери или введи ответ.');
+  const quality=answerQuality.checkShortAnswer(item.task,reviewAnswer);
+  if(!quality.valid)return Alert.alert('Проверь ввод',quality.reason);
   const check=learning.assess(item.task,reviewAnswer);
   setReviewResult({taskId:item.id,ok:check.ok,explanation:item.task.explanation,expected:item.task.expected});
  }
