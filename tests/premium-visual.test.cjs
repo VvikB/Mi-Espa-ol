@@ -76,3 +76,9 @@ test('cold-start lessons and post-write readback are explicit without resetting 
  assert.match(expo,/JSON\.stringify\(JSON\.parse\(stored\)\)!==serialized/);
  assert.doesNotMatch(expo,/Storage\.removeItem\(KEY\)/);
 });
+
+test('voice inventory remains independently visible while TTS callbacks update playback status',()=>{
+ assert.match(expo,/const \[voiceInventory,setVoiceInventory\]=useState/);
+ assert.match(expo,/setVoiceInventory\('Голосов Español, обнаруженных устройством:/);
+ assert.match(expo,/<Note>\{voiceInventory\}<\/Note><Note>\{speechStatus\}<\/Note>/);
+});
