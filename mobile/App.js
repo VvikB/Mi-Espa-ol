@@ -9,6 +9,7 @@ import backup from './backup';
 import OriginalViewer from './OriginalViewer';
 import originals from './originals';
 import alphabet from './alphabet';
+import sourceAcademy from '../data/core.json';
 import Storage from 'expo-sqlite/kv-store';
 import learning from './learning';
 import journeyModel from './journey';
@@ -56,6 +57,9 @@ export default function App(){
  const [section,setSection]=useState(0);
  const [tableIndex,setTableIndex]=useState(0);
  const [originalId,setOriginalId]=useState(null);
+ const [libraryMode,setLibraryMode]=useState('tables');
+ const [schemeIndex,setSchemeIndex]=useState(0);
+ const [sourceGroup,setSourceGroup]=useState('grammar');
  const [alphabetLetter,setAlphabetLetter]=useState('Ñ');
  const [alphabetAnswer,setAlphabetAnswer]=useState('');
  const [alphabetResult,setAlphabetResult]=useState(null);
@@ -342,36 +346,65 @@ export default function App(){
   {found.map(w=><View key={w.id} style={s.wordRow}><View style={{flex:1}}><Text style={s.spanish}>{w.es}</Text><Note>{w.ru}</Note></View><Pressable onPress={()=>say(w.es)}><Text style={s.link}>🔊</Text></Pressable><Pressable onPress={()=>{setCardIndex(w.id);setCardRevealed(false);}}><Text style={s.link}>Карточка</Text></Pressable></View>)}
  </>;
  if(tab==='grammar')return <>
-  <Text style={s.eyebrow}>BIBLIOTECA</Text><Text style={s.title}>Грамматика</Text>
-   <Panel><Heading>Алфавит · 27 букв</Heading><Note>Выбери букву, попробуй вспомнить её испанское название, затем открой ответ. Тренировка не записывает фиктивных результатов. Звук требует рабочего испанского голоса на устройстве.</Note>
+  <Text style={s.eyebrow}>BIBLIOTECA DIGITAL</Text><Text style={s.title}>Грамматика и материалы</Text>
+  <Note>Электронные правила и схемы — для изучения. Оригиналы открываются отдельно по кнопке, без длинной ленты сканов.</Note>
+  <View style={s.libraryNav}>
+   {[
+     ['tables','Правила'],['schemes','Мои схемы'],['alphabet','Алфавит'],['originals','Оригиналы']
+   ].map(([key,label])=><Pressable key={key} accessibilityRole="button" accessibilityState={{selected:libraryMode===key}} onPress={()=>setLibraryMode(key)} style={[s.libraryTab,libraryMode===key&&s.libraryTabSelected]}><Text style={[s.libraryTabText,libraryMode===key&&s.libraryTabTextSelected]}>{label}</Text></Pressable>)}
+  </View>
+  {libraryMode==='tables'&&<>
+   <Panel><Heading>Электронная грамматика</Heading><Note>{learning.COURSE.atlas.length} разделов · {learning.COURSE.atlas.reduce((n,a)=>n+a.tables.length,0)} таблиц. Оригинальные страницы не заменены краткими пересказами; полнота переноса ещё проходит сверку.</Note>
+     <View style={s.chips}>{learning.COURSE.atlas.map((a,i)=>chip((i+1)+'. '+a.title,()=>{setSection(i);setTableIndex(0);},i===section))}</View>
+   </Panel>
+   <Panel><Heading>{grammar.title}</Heading><View style={s.chips}>{grammar.tables.map((t,i)=>chip(t.title,()=>setTableIndex(i),i===tableIndex))}</View>
+    <Text style={s.h3}>{table.title}</Text><Note>Полная таблица прокручивается горизонтально, если не помещается на экран.</Note>
+    <ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={true} indicatorStyle="black"><View style={s.table}>
+     <View style={s.tableRow}>{table.headers.map((h,i)=><Text key={i} style={[s.cell,s.headerCell]}>{String(h)}</Text>)}</View>
+     {table.rows.map((r,i)=><View key={i} style={s.tableRow}>{r.map((v,j)=><Text key={j} style={s.cell}>{String(v)}</Text>)}</View>)}
+    </View></ScrollView>
+    <Action secondary onPress={()=>{setSourceGroup('grammar');setLibraryMode('originals');}}>Посмотреть оригинальные листы грамматики</Action>
+   </Panel>
+  </>}
+  {libraryMode==='schemes'&&<>
+    <Panel><Heading>Восемь цифровых речевых схем</Heading><Note>Ранее восстановленные схемы из HTML-базы. Каждую можно изучать, слушать и сопоставлять с рукописным конспектом. Построчная сверка с оригиналами ещё предстоит.</Note>
+      <View style={s.chips}>{sourceAcademy.schemes.map((sc,i)=>chip(sc.name,()=>setSchemeIndex(i),i===schemeIndex))}</View>
+    </Panel>
+    <Panel><Heading>{sourceAcademy.schemes[schemeIndex].name}</Heading>
+      <Text style={s.body}>{sourceAcademy.schemes[schemeIndex].rule}</Text>
+      <View style={s.table}>
+        {(sourceAcademy.schemes[schemeIndex].rows||sourceAcademy.schemes[schemeIndex].forms||[]).map((r,i)=><View style={s.tableRow} key={i}><Text style={s.cell}>{String(r[0])}</Text><Text style={s.cell}>{String(r[1])}</Text></View>)}
+      </View>
+      <Text style={s.h3}>Примеры</Text>
+      {(sourceAcademy.schemes[schemeIndex].examples||[]).map((ex,i)=>{const phrase=Array.isArray(ex)?ex[0]:ex;return <View style={s.section} key={i}><Text style={s.spanish}>{String(phrase)}</Text>{Array.isArray(ex)&&!!ex[1]&&<Note>{ex[1]}</Note>}<Action secondary onPress={()=>say(String(phrase))}>🔊 Слушать пример</Action></View>;})}
+      <Action secondary onPress={()=>{setSourceGroup('notes');setLibraryMode('originals');}}>Открыть рукописные конспекты</Action>
+    </Panel>
+  </>}
+  {libraryMode==='alphabet'&&<>
+   <Panel><Heading>Алфавит · 27 букв</Heading><Note>Выбери букву и вспомни её название по-испански. Ответ проверяется только после нажатия кнопки.</Note>
     <View style={s.chips}>{alphabet.LETTERS.map(l=><Pressable key={l.letter} accessibilityRole="button" accessibilityLabel={'Буква '+l.letter} onPress={()=>{setAlphabetLetter(l.letter);setAlphabetAnswer('');setAlphabetResult(null);}} style={[s.chip,alphabetLetter===l.letter&&s.chipSelected]}><Text style={[s.chipText,alphabetLetter===l.letter&&s.chipSelectedText]}>{l.letter}</Text></Pressable>)}</View>
     <Text style={s.title}>{alphabetLetter}</Text>
-    <TextInput style={s.input} accessibilityLabel={'Название буквы '+alphabetLetter+' на испанском'} value={alphabetAnswer} onChangeText={v=>{setAlphabetAnswer(v);setAlphabetResult(null);}} placeholder="Как называется буква по-испански?" placeholderTextColor={colors.muted} autoCapitalize="none" autoCorrect={false}/>
+    <TextInput style={s.input} accessibilityLabel={'Название буквы '+alphabetLetter+' на испанском'} value={alphabetAnswer} onChangeText={v=>{setAlphabetAnswer(v);setAlphabetResult(null);}} placeholder="Название буквы по-испански" placeholderTextColor={colors.muted} autoCapitalize="none" autoCorrect={false}/>
     <Action secondary disabled={!alphabetAnswer.trim()} onPress={()=>{const entered=alphabetAnswer.trim();setAlphabetResult({letter:alphabetLetter,entered,ok:alphabet.checkName(alphabetLetter,entered)});}}>Проверить название</Action>
     {alphabetResult?.letter===alphabetLetter&&<View accessibilityLiveRegion="polite" style={s.section}>
-      <Text style={s.h3}>{alphabetResult.ok?'✓ Правильно':'✕ Пока неверно'}</Text>
-      <Note>Твой ответ: {alphabetResult.entered}</Note>
+      <Text style={s.h3}>{alphabetResult.ok?'✓ Правильно':'✕ Пока неверно'}</Text><Note>Твой ответ: {alphabetResult.entered}</Note>
       <Text style={s.spanish}>Правильно: {alphabet.getLetter(alphabetLetter).name}</Text>
-      {!alphabetResult.ok&&<Note>Сравни написание и исправь ответ. Ñ — eñe, а N — ene.</Note>}
-    </View>
+      {!alphabetResult.ok&&<Note>Ñ — eñe, а N — ene. Измени ответ и проверь ещё раз.</Note>}
+    </View>}
     <Text style={s.spanish}>{alphabet.getLetter(alphabetLetter).example}</Text><Note>{alphabet.getLetter(alphabetLetter).ru}</Note>
     <Action secondary onPress={()=>say(alphabet.getLetter(alphabetLetter).example)}>🔊 Произнести пример</Action>
-    {alphabet.NOTES.map(n=><View key={n.id} style={s.section}><Text style={s.h3}>{n.title}</Text><Note>{n.text}</Note></View>)}
    </Panel>
-   <Panel><Heading>Личные оригиналы · {originals.IDS.length}</Heading><Note>16 грамматических листов, 7 страниц рукописных конспектов и 2 словарных листа. Изображения исходные, доступны без сети. Наличие страницы не означает, что она уже полностью перенесена в цифровые упражнения.</Note>
-    {originals.GROUPS.map(group=><View key={group.id} style={s.section}><Text style={s.h3}>{group.title} · {group.ids.length}</Text><View style={s.chips}>{group.ids.map(id=><Pressable key={id} accessibilityRole="button" onPress={()=>setOriginalId(id)} style={s.chip}><Text style={s.chipText}>{originals.displayName(id)}</Text></Pressable>)}</View></View>)}
-    <Action secondary onPress={()=>setOriginalId(originals.IDS[0])}>Открыть первый оригинал</Action>
+   <Panel><Heading>Правила чтения</Heading>{alphabet.NOTES.map(n=><View key={n.id} style={s.section}><Text style={s.h3}>{n.title}</Text><Note>{n.text}</Note></View>)}</Panel>
+  </>}
+  {libraryMode==='originals'&&<>
+   <Panel><Heading>Библиотека оригиналов · {originals.IDS.length}</Heading>
+     <Note>Оригинальные изображения сохранены без изменений. Выбери тип материалов, затем конкретную страницу.</Note>
+     <View style={s.libraryNav}>{originals.GROUPS.map(g=><Pressable key={g.id} accessibilityRole="button" accessibilityState={{selected:sourceGroup===g.id}} onPress={()=>setSourceGroup(g.id)} style={[s.libraryTab,sourceGroup===g.id&&s.libraryTabSelected]}><Text style={[s.libraryTabText,sourceGroup===g.id&&s.libraryTabTextSelected]}>{g.title.replace(' оригиналы','')} · {g.ids.length}</Text></Pressable>)}</View>
+     <View style={s.chips}>{(originals.GROUPS.find(g=>g.id===sourceGroup)?.ids||[]).map(id=><Pressable key={id} accessibilityRole="button" onPress={()=>setOriginalId(id)} style={s.chip}><Text style={s.chipText}>{originals.displayName(id)}</Text></Pressable>)}</View>
+     <Action secondary onPress={()=>setLibraryMode(sourceGroup==='notes'?'schemes':sourceGroup==='words'?'tables':'tables')}>Вернуться к электронным материалам</Action>
    </Panel>
-  <Note>{learning.COURSE.atlas.length} разделов · 73 таблицы. Выбирай тему и изучай формы на примерах.</Note>
-  <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{flexGrow:0}} contentContainerStyle={s.chips}>{learning.COURSE.atlas.map((a,i)=>chip((i+1)+'. '+a.title,()=>{setSection(i);setTableIndex(0);},i===section))}</ScrollView>
-  <Panel><Heading>{grammar.title}</Heading><View style={s.chips}>{grammar.tables.map((t,i)=>chip(t.title,()=>setTableIndex(i),i===tableIndex))}</View>
-   <Text style={s.h3}>{table.title}</Text><Note>Текущий раздел: {grammar.title}. Таблица прокручивается горизонтально →</Note>
-   <ScrollView horizontal nestedScrollEnabled showsHorizontalScrollIndicator={true} indicatorStyle="black"><View style={s.table}>
-    <View style={s.tableRow}>{table.headers.map((h,i)=><Text key={i} style={[s.cell,s.headerCell]}>{String(h)}</Text>)}</View>
-    {table.rows.map((r,i)=><View key={i} style={s.tableRow}>{r.map((c,j)=><Text key={j} style={s.cell}>{String(c)}</Text>)}</View>)}
-   </View></ScrollView>
-  </Panel>
-  <Note>Листай цифровые таблицы вправо и влево. Оригинальные листы доступны выше — офлайн и с увеличением.</Note>
+   {sourceGroup==='words'&&<Panel><Heading>Электронный словарь</Heading><Note>483 записи уже доступны во вкладке «Слова». Построчная проверка обеих рукописных страниц ещё не завершена.</Note><Action onPress={()=>setTab('words')}>Открыть электронный словарь</Action></Panel>}
+  </>}
  </>;
  if(tab==='progress')return <>
   <Text style={s.eyebrow}>MI PROGRESO</Text><Text style={s.title}>Мой прогресс</Text>
@@ -425,7 +458,12 @@ export default function App(){
  </View>;
 }
 const s=StyleSheet.create({
- screen:{flex:1,backgroundColor:colors.background},main:{flex:1},content:{paddingHorizontal:design.spacing.screen,paddingTop:65,paddingBottom:55,gap:design.spacing.section},
+ screen:{flex:1,backgroundColor:colors.background},
+ libraryNav:{flexDirection:'row',flexWrap:'wrap',gap:7,marginVertical:10},
+ libraryTab:{borderWidth:1,borderColor:colors.line,backgroundColor:colors.white,borderRadius:12,paddingVertical:11,paddingHorizontal:13,minHeight:44,justifyContent:'center'},
+ libraryTabSelected:{backgroundColor:colors.navy,borderColor:colors.navy},
+ libraryTabText:{fontSize:13,fontWeight:'700',color:colors.navy},
+ libraryTabTextSelected:{color:colors.white},main:{flex:1},content:{paddingHorizontal:design.spacing.screen,paddingTop:65,paddingBottom:55,gap:design.spacing.section},
  loading:{flex:1,alignItems:'center',justifyContent:'center',padding:30,gap:15},
  eyebrow:{color:colors.accent,fontSize:11,letterSpacing:1.4,fontWeight:'800',textTransform:'uppercase'},
  title:{fontSize:32,fontWeight:'800',color:colors.navy,marginVertical:4},
