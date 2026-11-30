@@ -58,7 +58,7 @@ export default function App(){
  const [originalId,setOriginalId]=useState(null);
  const [alphabetLetter,setAlphabetLetter]=useState('Ñ');
  const [alphabetAnswer,setAlphabetAnswer]=useState('');
- const [alphabetReveal,setAlphabetReveal]=useState(false);
+ const [alphabetResult,setAlphabetResult]=useState(null);
  const [manualSkill,setManualSkill]=useState('vocabulary');
  const [manualMinutes,setManualMinutes]=useState('10');
  const [manualWords,setManualWords]=useState('0');
@@ -339,11 +339,16 @@ export default function App(){
  if(tab==='grammar')return <>
   <Text style={s.eyebrow}>BIBLIOTECA</Text><Text style={s.title}>Грамматика</Text>
    <Panel><Heading>Алфавит · 27 букв</Heading><Note>Выбери букву, попробуй вспомнить её испанское название, затем открой ответ. Тренировка не записывает фиктивных результатов. Звук требует рабочего испанского голоса на устройстве.</Note>
-    <View style={s.chips}>{alphabet.LETTERS.map(l=><Pressable key={l.letter} accessibilityRole="button" accessibilityLabel={'Буква '+l.letter} onPress={()=>{setAlphabetLetter(l.letter);setAlphabetAnswer('');setAlphabetReveal(false);}} style={[s.chip,alphabetLetter===l.letter&&s.chipSelected]}><Text style={[s.chipText,alphabetLetter===l.letter&&s.chipSelectedText]}>{l.letter}</Text></Pressable>)}</View>
+    <View style={s.chips}>{alphabet.LETTERS.map(l=><Pressable key={l.letter} accessibilityRole="button" accessibilityLabel={'Буква '+l.letter} onPress={()=>{setAlphabetLetter(l.letter);setAlphabetAnswer('');setAlphabetResult(null);}} style={[s.chip,alphabetLetter===l.letter&&s.chipSelected]}><Text style={[s.chipText,alphabetLetter===l.letter&&s.chipSelectedText]}>{l.letter}</Text></Pressable>)}</View>
     <Text style={s.title}>{alphabetLetter}</Text>
-    <TextInput style={s.input} value={alphabetAnswer} onChangeText={setAlphabetAnswer} placeholder="Как называется буква по-испански?" placeholderTextColor={colors.muted} autoCapitalize="none" autoCorrect={false}/>
-    <Action secondary onPress={()=>setAlphabetReveal(true)}>Проверить название</Action>
-    {alphabetReveal&&<><Text style={s.spanish}>{alphabet.getLetter(alphabetLetter).name}</Text><Note>{alphabetAnswer.trim()?(alphabet.checkName(alphabetLetter,alphabetAnswer)?'Правильно!':'Сравни с правильным написанием и попробуй снова.'):'Сначала запомни название, затем проверь себя без подсказки.'}</Note></>}
+    <TextInput style={s.input} accessibilityLabel={'Название буквы '+alphabetLetter+' на испанском'} value={alphabetAnswer} onChangeText={v=>{setAlphabetAnswer(v);setAlphabetResult(null);}} placeholder="Как называется буква по-испански?" placeholderTextColor={colors.muted} autoCapitalize="none" autoCorrect={false}/>
+    <Action secondary disabled={!alphabetAnswer.trim()} onPress={()=>{const entered=alphabetAnswer.trim();setAlphabetResult({letter:alphabetLetter,entered,ok:alphabet.checkName(alphabetLetter,entered)});}}>Проверить название</Action>
+    {alphabetResult?.letter===alphabetLetter&&<View accessibilityLiveRegion="polite" style={s.section}>
+      <Text style={s.h3}>{alphabetResult.ok?'✓ Правильно':'✕ Пока неверно'}</Text>
+      <Note>Твой ответ: {alphabetResult.entered}</Note>
+      <Text style={s.spanish}>Правильно: {alphabet.getLetter(alphabetLetter).name}</Text>
+      {!alphabetResult.ok&&<Note>Сравни написание и исправь ответ. Ñ — eñe, а N — ene.</Note>}
+    </View>
     <Text style={s.spanish}>{alphabet.getLetter(alphabetLetter).example}</Text><Note>{alphabet.getLetter(alphabetLetter).ru}</Note>
     <Action secondary onPress={()=>say(alphabet.getLetter(alphabetLetter).example)}>🔊 Произнести пример</Action>
     {alphabet.NOTES.map(n=><View key={n.id} style={s.section}><Text style={s.h3}>{n.title}</Text><Note>{n.text}</Note></View>)}
