@@ -8,6 +8,7 @@ import * as Crypto from 'expo-crypto';
 import backup from './backup';
 import OriginalViewer from './OriginalViewer';
 import originals from './originals';
+import alphabet from './alphabet';
 import Storage from 'expo-sqlite/kv-store';
 import learning from './learning';
 import journeyModel from './journey';
@@ -55,6 +56,9 @@ export default function App(){
  const [section,setSection]=useState(0);
  const [tableIndex,setTableIndex]=useState(0);
  const [originalId,setOriginalId]=useState(null);
+ const [alphabetLetter,setAlphabetLetter]=useState('Ñ');
+ const [alphabetAnswer,setAlphabetAnswer]=useState('');
+ const [alphabetReveal,setAlphabetReveal]=useState(false);
  const [manualSkill,setManualSkill]=useState('vocabulary');
  const [manualMinutes,setManualMinutes]=useState('10');
  const [manualWords,setManualWords]=useState('0');
@@ -334,6 +338,16 @@ export default function App(){
  </>;
  if(tab==='grammar')return <>
   <Text style={s.eyebrow}>BIBLIOTECA</Text><Text style={s.title}>Грамматика</Text>
+   <Panel><Heading>Алфавит · 27 букв</Heading><Note>Выбери букву, попробуй вспомнить её испанское название, затем открой ответ. Тренировка не записывает фиктивных результатов. Звук требует рабочего испанского голоса на устройстве.</Note>
+    <View style={s.chips}>{alphabet.LETTERS.map(l=><Pressable key={l.letter} accessibilityRole="button" accessibilityLabel={'Буква '+l.letter} onPress={()=>{setAlphabetLetter(l.letter);setAlphabetAnswer('');setAlphabetReveal(false);}} style={[s.chip,alphabetLetter===l.letter&&s.chipSelected]}><Text style={[s.chipText,alphabetLetter===l.letter&&s.chipSelectedText]}>{l.letter}</Text></Pressable>)}</View>
+    <Text style={s.title}>{alphabetLetter}</Text>
+    <TextInput style={s.input} value={alphabetAnswer} onChangeText={setAlphabetAnswer} placeholder="Как называется буква по-испански?" placeholderTextColor={colors.muted} autoCapitalize="none" autoCorrect={false}/>
+    <Action secondary onPress={()=>setAlphabetReveal(true)}>Проверить название</Action>
+    {alphabetReveal&&<><Text style={s.spanish}>{alphabet.getLetter(alphabetLetter).name}</Text><Note>{alphabetAnswer.trim()?(alphabet.checkName(alphabetLetter,alphabetAnswer)?'Правильно!':'Сравни с правильным написанием и попробуй снова.'):'Сначала запомни название, затем проверь себя без подсказки.'}</Note></>}
+    <Text style={s.spanish}>{alphabet.getLetter(alphabetLetter).example}</Text><Note>{alphabet.getLetter(alphabetLetter).ru}</Note>
+    <Action secondary onPress={()=>say(alphabet.getLetter(alphabetLetter).example)}>🔊 Произнести пример</Action>
+    {alphabet.NOTES.map(n=><View key={n.id} style={s.section}><Text style={s.h3}>{n.title}</Text><Note>{n.text}</Note></View>)}
+   </Panel>
    <Panel><Heading>Личные оригиналы · {originals.IDS.length}</Heading><Note>16 грамматических листов, 7 страниц рукописных конспектов и 2 словарных листа. Изображения исходные, доступны без сети. Наличие страницы не означает, что она уже полностью перенесена в цифровые упражнения.</Note>
     {originals.GROUPS.map(group=><View key={group.id} style={s.section}><Text style={s.h3}>{group.title} · {group.ids.length}</Text><View style={s.chips}>{group.ids.map(id=><Pressable key={id} accessibilityRole="button" onPress={()=>setOriginalId(id)} style={s.chip}><Text style={s.chipText}>{originals.displayName(id)}</Text></Pressable>)}</View></View>)}
     <Action secondary onPress={()=>setOriginalId(originals.IDS[0])}>Открыть первый оригинал</Action>
