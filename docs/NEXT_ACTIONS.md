@@ -1,3 +1,10 @@
+## Immediate next QA — A2-02-REGRESSION-01 (2026-12-01)
+1. Run `node --test tests/a2-01-course.test.cjs tests/native-journey.test.cjs tests/web-a2-course.test.cjs`.
+2. Run `python3 tools/build_r7_preview.py` and verify both A2 lesson selectors, independent browser progress keys and reload persistence.
+3. Run Expo export; owner verifies A2-01/A2-02 on iPhone and old A1 progress survives close/reopen.
+4. Only after these checks, author and integrate A2-03; B1/B2 remain in the release scope.
+5. Do not deduct any of the historical 15 passes until a complete package is accepted.
+
 ## A2-02-DUAL-PLATFORM-01 — NEXT PHYSICAL & EDITORIAL QA (2026-11-30)
 - Added complete new A2-02 in Expo and separate R7 HTML from canonical JS, 20 steps; now 8 published lessons / 160 unique tasks. A2-01 and all 120 A1 source task IDs unchanged. HTML A2-01 saves in `miA2Web`; A2-02 in `miA2Web02`. Limited runtime JS/DOM simulated both 20-step lessons PASS; full local Node/Web build/Expo export, Safari and physical iPhone NOT RUN.
 - Next Mac safe `git status --short; git pull --ff-only origin r7-adaptive-learning; bash tools/verify_r7_local.sh --expo` on clean/reconciled tree. Device: finish part of A2-01, restart and confirm exact step plus prior A1 result; A2-02 start, return A2-01, restart. Safari: separate A2 keys and no R6 data loss. Exact approved logo recovery, scan fidelity and remaining substantive A2/B1/B2 open. Never deduct historical nominal 5 until owner-accepted QA.
