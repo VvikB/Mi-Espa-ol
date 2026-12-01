@@ -6,10 +6,10 @@
   "repository": "VvikB/Mi-Espa-ol",
   "working_branch": "r7-adaptive-learning",
   "current_candidate": {
-    "sha": "4edc890aa4771960b513ad7c05cf3ea9b4c2e9b9",
-    "source": "A2-02-DUAL-PLATFORM-01 final source+tests+local/CI wiring before documentation commits",
-    "qa": "ISOLATED_V8_A2_02_20_UNIQUE_AND_BOTH_HTML_20_STEP_SMOKE_PASS",
-    "note": "2 published A2 lessons, 8 total and 160 task IDs. A2-01 & six A1 lessons untouched. No full Mac Node/HTML build/Expo/Safari/iPhone since prior QA; no owner acceptance."
+    "sha": "b2a8f7d57d06acee5c414a7686308a0ea004d532",
+    "source": "A2-02 regression test extension; prior dual-platform lesson implementation at 4edc890",
+    "qa": "TESTS_ADDED_NOT_EXECUTED; prior isolated V8/HTML 20-step smoke at 4edc890 only",
+    "note": "A2-02 was already present in current branch; this session added test coverage for complete lesson shape, objective/listening assessment and preservation of A1/A2-01 progress. No curriculum or application source changed in this test-only commit."
   },
   "last_owner_tested_mac": {
     "sha": "293c65f67180f8644dfd0b11ad7c6ba7a88f83a0",
@@ -83,9 +83,10 @@
     "native_table_recall": "SOURCE_DATA_SMOKE_364_OF_364",
     "a2_01_publication": "CODE_SOURCE_SMOKE_ONLY",
     "web_a2_save_rollback": "CODE_AND_TEST_WRITTEN_NODE_NOT_RUN",
-    "a2_02_publication": "CODE_SAVED_LIMITED_V8_SMOKE_ONLY"
+    "a2_02_publication": "CODE_SAVED_LIMITED_V8_SMOKE_ONLY",
+    "a2_02_regression_tests": "WRITTEN_NOT_RUN"
   },
-  "next": "Run Mac verifier and iPhone/Safari A2-01/A2-02 saved progress after restart; 25 source scans fidelity and exact logo recovery; continue A2 and design B1/B2 content without placeholder publication.",
+  "next": "Run node --test tests/a2-01-course.test.cjs tests/native-journey.test.cjs tests/web-a2-course.test.cjs and tools/build_r7_preview.py, then Expo export and real iPhone/Safari QA for both A2 lessons; proceed with A2-03 after gates.",
   "sources": [
     "Mi_Espanol_MASTER_SPECIFICATION_v3_0_2026-11-03(3).docx",
     "docs/CHRONOLOGY.md",
