@@ -4,6 +4,7 @@ const base=require('../mobile/content/course.json');
 const learning=require('../mobile/learning.js');
 const {journey}=require('../mobile/journey.js');
 const extra=require('../mobile/content/a2-01.js');
+const extra2=require('../mobile/content/a2-02.js');
 const initial=()=>({miMobileCourse7:learning.fresh()});
 
 test('new A2-01 is additive: all R6 A1 content and immutable IDs remain byte-equivalent in memory',()=>{
@@ -65,4 +66,40 @@ test('A2 is published in journey; other future levels stay unpublished, and old 
  assert.equal(learning.read(begun).active.lessonId,'A2-01');
  assert.equal(learning.read(begun).results['A1-01:task:04'].at,123);
  assert.equal(learning.read(learning.begin(begun,'A2-01')).active.step,0);
+});
+
+test('A2-02 is a complete independently authored lesson and preserves all previous lessons',()=>{
+ assert.equal(extra2.id,'A2-02');
+ assert.equal(extra2.level,'A2');
+ assert.equal(extra2.tasks.length,20);
+ assert.equal(extra2.explanations.length,4);
+ assert.equal(extra2.lexicon.length,10);
+ assert.ok(extra2.dialogue.length>=6);
+ assert.ok(extra2.reading.text.length>200);
+ assert.ok(extra2.listening.text.length>200);
+ assert.ok(extra2.tasks.some(t=>t.type==='writing'));
+ assert.ok(extra2.tasks.some(t=>t.type==='speaking'));
+ assert.deepEqual(learning.COURSE.lessons.slice(0,7),[...base.lessons,extra]);
+ assert.equal(learning.COURSE.lessons[7].id,'A2-02');
+ assert.equal(new Set(extra2.tasks.map(t=>t.id)).size,20);
+});
+test('A2-02 objective answers and listening evidence are assessed honestly',()=>{
+ for(const task of extra2.tasks.filter(t=>['input','reading','listening'].includes(t.type))){
+  assert.equal(learning.assess(task,task.expected,{heard:true}).ok,true,task.id);
+  assert.equal(learning.assess(task,'wrong answer',{heard:true}).ok,false,task.id);
+  if(task.type==='listening'){
+   assert.equal(learning.assess(task,task.expected,{heard:false}).objective,false);
+   assert.equal(learning.assess(task,task.expected,{heard:true,transcript:true}).objective,false);
+  }
+ }
+});
+test('A2-02 can start without mutating or replacing previous A1 and A2 progress',()=>{
+ const state=initial();
+ state.miMobileCourse7.results['A1-01:task:04']={objective:true,ok:true,at:123};
+ state.miMobileCourse7.results['A2-01:task:04']={objective:true,ok:true,at:456};
+ const started=learning.begin(state,'A2-02');
+ assert.equal(learning.read(started).active.lessonId,'A2-02');
+ assert.equal(learning.read(started).results['A1-01:task:04'].at,123);
+ assert.equal(learning.read(started).results['A2-01:task:04'].at,456);
+ assert.equal(learning.read(state).active,null);
 });
