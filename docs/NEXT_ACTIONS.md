@@ -148,9 +148,10 @@
 - Прежний R6 отчет остаётся в `docs/r6-quality-review/`; не удалять.
 
 
-## Immediate next action — after 2026-12-04 QA repair
+## Immediate next action — after 2026-12-04 second QA repair
 
-1. From repository root: `git pull --ff-only origin r7-adaptive-learning`.
-2. In `mobile/`, run `npx expo install --check` after syncing the package manifest; if packages are not installed at the required versions, run `npx expo install --fix` and retain the resulting local install state. Do not clear caches or delete local audit directories.
-3. From repository root run `bash tools/verify_r7_local.sh --expo`; send the new `SUMMARY.txt`, failed-test excerpts from `node.log`, and `expo.log` if any gate fails.
-4. Do not claim iPhone/Safari acceptance until owner tests A2-01/A2-02 on device and the standalone HTML preview in Safari.
+1. From repository root, run `git pull --ff-only origin r7-adaptive-learning`. Latest fix commit is `3c3f5a2`; continuity documentation follows it.
+2. Preserve the local untracked `audit/r7-preview/`, `mobile/.expo/`, `mobile/node_modules/`, and `mobile/package-lock.json`; do not delete, reset, clean, or stage these artifacts as part of this QA step. Preserve the local `mobile/package.json` modification made by `expo install --fix` and inspect it before any further action.
+3. Run `bash tools/verify_r7_local.sh --expo` from repository root. Send the new QA directory path, `SUMMARY.txt`, and the failing sections of `node.log` / `expo.log` if any gate fails.
+4. The previous run at `7d171e28` showed HTML build PASS, Expo iOS JS bundle PASS_BUNDLE_ONLY, and one Node failure: `tests/native-scheme-sources.test.cjs:30` expected the retired notes button label. That assertion is now aligned with the current UI label in commit `3c3f5a2`; no rerun has yet been performed on the fix.
+5. Do not claim iPhone/Safari acceptance until owner tests A2-01/A2-02 on device and the standalone HTML preview in Safari.
