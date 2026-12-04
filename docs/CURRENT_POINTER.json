@@ -7,9 +7,9 @@
   "working_branch": "r7-adaptive-learning",
   "current_candidate": {
     "sha": "3c3f5a2a59c247dea5e9a2fbbf459577946f85a0",
-    "source": "A2-01/A2-02 regression QA; Expo SDK package alignment; both native handwritten-notes UI label assertions aligned with current button text",
-    "qa": "FIX_COMMITTED_AWAITING_OWNER_RERUN",
-    "note": "Owner local run at 7d171e28: HTML build PASS and Expo iOS JS bundle PASS_BUNDLE_ONLY; Node suite failed 1 test. Exact failure is tests/native-scheme-sources.test.cjs:30, which still expected the retired label 'Посмотреть архив семи конспектов'. The first related test already expected 'Открыть рукописные конспекты'. Updated only the stale second assertion to the current UI label; source-uncertainty assertions and app navigation unchanged. Re-run full local QA required; physical iPhone/Safari not tested."
+    "source": "A2-01/A2-02 regression QA; Expo SDK package alignment; native handwritten-notes button label assertions aligned with current UI",
+    "qa": "MAC_AUTOMATED_GATES_PASS_2026-12-04",
+    "note": "Owner ran bash tools/verify_r7_local.sh --expo after fast-forward to branch HEAD dea17bfa9a30bc1a81b65910a371e56eaa35b8d9. Node test exit 0; separate R7 HTML build exit 0; Expo iOS JS bundle PASS_BUNDLE_ONLY. Evidence: .audit/qa/local-r7-20261204T204306Z. Physical iPhone, audio, visuals, Safari runtime and owner acceptance remain NOT_TESTED. Verifier requested comparison of git-before.txt and git-after.txt for source changes; no comparison result was included in the supplied terminal output."
   },
   "last_owner_tested_mac": {
     "sha": "293c65f67180f8644dfd0b11ad7c6ba7a88f83a0",
@@ -64,10 +64,10 @@
     "reason": "Original Stage10/11 executable HTML absent; historical ledger is not modern owner-accepted code completion."
   },
   "gates": {
-    "node_on_current_candidate": "NOT_RUN_AFTER_FIX",
-    "web_on_current_candidate": "NOT_RUN_AFTER_FIX",
-    "expo_bundle_on_current_candidate": "NOT_RUN_AFTER_FIX",
-    "device_on_current_candidate": "NOT_RUN",
+    "node_on_current_candidate": "PASS_OWNER_TERMINAL_EXIT_0",
+    "web_on_current_candidate": "PASS_OWNER_TERMINAL_EXIT_0",
+    "expo_bundle_on_current_candidate": "PASS_BUNDLE_ONLY",
+    "device_on_current_candidate": "NOT_TESTED",
     "owner_acceptance": "OPEN",
     "audible_speech": "PASS_DEVICE_THREE_DIAGNOSTIC_MODES_2026_11_30",
     "source_line_by_line": "OPEN",
@@ -81,12 +81,12 @@
     "grammar_web_parity": "SOURCE_SMOKE_ONLY",
     "grammar_learning_bridge": "SOURCE_QA_38_OF_38_ONLY",
     "native_table_recall": "SOURCE_DATA_SMOKE_364_OF_364",
-    "a2_01_publication": "CODE_SOURCE_SMOKE_ONLY",
+    "a2_01_publication": "MAC_AUTOMATED_GATES_PASS_DEVICE_AND_SAFARI_OPEN",
     "web_a2_save_rollback": "CODE_AND_TEST_WRITTEN_NODE_NOT_RUN",
-    "a2_02_publication": "CODE_SAVED_LIMITED_V8_SMOKE_ONLY",
-    "a2_02_regression_tests": "WRITTEN_NOT_RUN"
+    "a2_02_publication": "MAC_AUTOMATED_GATES_PASS_DEVICE_AND_SAFARI_OPEN",
+    "a2_02_regression_tests": "PASS_OWNER_TERMINAL_NODE_SUITE"
   },
-  "next": "Pull latest r7-adaptive-learning commit 3c3f5a2a, then run bash tools/verify_r7_local.sh --expo and inspect the new QA logs. Do not clear caches or delete local audit/install artifacts. Only after all technical gates pass perform iPhone and Safari owner QA for A2-01/A2-02.",
+  "next": "Perform owner acceptance on the same local candidate: iPhone Expo Go A2-01/A2-02 navigation, step persistence after app close/reopen, and preservation of existing A1 progress; then Safari standalone R7 preview, separate A2-01/A2-02 browser progress keys and reload persistence. Do not clear app/browser storage. Also inspect git-before.txt and git-after.txt in .audit/qa/local-r7-20261204T204306Z and report any source changes.",
   "sources": [
     "Mi_Espanol_MASTER_SPECIFICATION_v3_0_2026-11-03(3).docx",
     "docs/CHRONOLOGY.md",
