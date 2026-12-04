@@ -30,5 +30,5 @@ test('eighth scheme explicitly has no confirmed handwritten manuscript',()=>{
 test('Expo visibly explains source uncertainty rather than automatically claiming a precise note page',()=>{
  assert.match(app,/schemeSources\.getSource\(schemeIndex\)\.detail/);
  assert.match(app,/Этот номер не равен идентификатору страницы NOTES/);
- assert.match(app,/Посмотреть архив семи конспектов/);
+ assert.match(app,/Открыть рукописные конспекты/);
 });
