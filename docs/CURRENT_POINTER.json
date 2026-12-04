@@ -1,15 +1,15 @@
 {
   "schema": 1,
   "project": "MI-ESPANOL",
-  "updated_on": "2026-11-30",
+  "updated_on": "2026-12-04",
   "canonical_entrypoint": "START_HERE.md",
   "repository": "VvikB/Mi-Espa-ol",
   "working_branch": "r7-adaptive-learning",
   "current_candidate": {
-    "sha": "b2a8f7d57d06acee5c414a7686308a0ea004d532",
-    "source": "A2-02 regression test extension; prior dual-platform lesson implementation at 4edc890",
-    "qa": "TESTS_ADDED_NOT_EXECUTED; prior isolated V8/HTML 20-step smoke at 4edc890 only",
-    "note": "A2-02 was already present in current branch; this session added test coverage for complete lesson shape, objective/listening assessment and preservation of A1/A2-01 progress. No curriculum or application source changed in this test-only commit."
+    "sha": "6a4be082184a170359b2b502b47f94ddf1860aef",
+    "source": "A2-01/A2-02 full regression QA and targeted repair of handwritten-notes entry label plus Expo SDK package alignment",
+    "qa": "FIX_COMMITTED_AWAITING_OWNER_RERUN",
+    "note": "Owner terminal run at a8efa8a0: selective A2 tests 19/19 and HTML build PASS; full suite 129/130 (one stale exact-label assertion) and Expo export FAIL because expo and expo-file-system versions were below SDK expected versions. Fixed the UI label without changing navigation or test; aligned package.json to expo ~58.1.1 and expo-file-system ~58.0.16. Re-run full local QA required; physical iPhone/Safari still not tested."
   },
   "last_owner_tested_mac": {
     "sha": "293c65f67180f8644dfd0b11ad7c6ba7a88f83a0",
@@ -64,9 +64,9 @@
     "reason": "Original Stage10/11 executable HTML absent; historical ledger is not modern owner-accepted code completion."
   },
   "gates": {
-    "node_on_current_candidate": "NOT_RUN",
-    "web_on_current_candidate": "NOT_RUN",
-    "expo_bundle_on_current_candidate": "NOT_RUN",
+    "node_on_current_candidate": "NOT_RUN_AFTER_FIX",
+    "web_on_current_candidate": "NOT_RUN_AFTER_FIX",
+    "expo_bundle_on_current_candidate": "NOT_RUN_AFTER_FIX",
     "device_on_current_candidate": "NOT_RUN",
     "owner_acceptance": "OPEN",
     "audible_speech": "PASS_DEVICE_THREE_DIAGNOSTIC_MODES_2026_11_30",
@@ -86,7 +86,7 @@
     "a2_02_publication": "CODE_SAVED_LIMITED_V8_SMOKE_ONLY",
     "a2_02_regression_tests": "WRITTEN_NOT_RUN"
   },
-  "next": "Run node --test tests/a2-01-course.test.cjs tests/native-journey.test.cjs tests/web-a2-course.test.cjs and tools/build_r7_preview.py, then Expo export and real iPhone/Safari QA for both A2 lessons; proceed with A2-03 after gates.",
+  "next": "Pull latest r7-adaptive-learning commit 6a4be082, install the two Expo SDK-aligned dependencies from mobile, rerun bash tools/verify_r7_local.sh --expo, inspect exact logs; only after technical gates pass perform iPhone and Safari owner QA for A2-01/A2-02.",
   "sources": [
     "Mi_Espanol_MASTER_SPECIFICATION_v3_0_2026-11-03(3).docx",
     "docs/CHRONOLOGY.md",
