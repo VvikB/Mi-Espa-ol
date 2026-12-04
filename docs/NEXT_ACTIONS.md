@@ -1,3 +1,12 @@
+## Owner acceptance after successful automated QA — 2026-12-04
+
+- Owner fast-forwarded to branch HEAD `dea17bfa9a30bc1a81b65910a371e56eaa35b8d9` and ran `bash tools/verify_r7_local.sh --expo`.
+- **PASS:** Node suite (exit 0); separate R7 HTML build (exit 0); Expo iOS JS bundle (`PASS_BUNDLE_ONLY`). Evidence: `.audit/qa/local-r7-20261204T204306Z`.
+- **Still open:** physical iPhone, audible speech across lesson/word/scheme routes, visual acceptance, Safari runtime, and owner acceptance. A JS bundle is not proof of physical-device behavior.
+- Next: on iPhone Expo Go, open A2-01, complete part of a lesson, close/reopen the app and verify exact-step persistence and unchanged earlier A1 progress; open A2-02, switch back to A2-01, close/reopen and verify each lesson resumes independently. On Safari, open the standalone R7 preview, verify A2-01 and A2-02 selectors, independent browser progress keys, and reload persistence. Do not clear Expo Go or browser storage.
+- Inspect `git-before.txt` and `git-after.txt` in the QA evidence folder and report whether the verifier observed any source changes. Do not infer the answer from the summary line alone.
+- No historical major pass is closed or deducted by this technical QA run.
+
 ## Immediate next QA — A2-02-REGRESSION-01 (2026-12-01)
 1. Run `node --test tests/a2-01-course.test.cjs tests/native-journey.test.cjs tests/web-a2-course.test.cjs`.
 2. Run `python3 tools/build_r7_preview.py` and verify both A2 lesson selectors, independent browser progress keys and reload persistence.
