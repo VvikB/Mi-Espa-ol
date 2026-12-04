@@ -146,3 +146,11 @@
 - По завершении крупного прохода: код/тесты/чекпоинт/решения/следующие задачи в GitHub, коммит SHA, повторное чтение сохранённого, CI/bundle/browser/device/owner статусы отдельно.
 - Исторические 15 продуктовых проходов вести отдельно от R1–R7; остаток сейчас UNKNOWN, пока не восстановлен исходный реестр.
 - Прежний R6 отчет остаётся в `docs/r6-quality-review/`; не удалять.
+
+
+## Immediate next action — after 2026-12-04 QA repair
+
+1. From repository root: `git pull --ff-only origin r7-adaptive-learning`.
+2. In `mobile/`, run `npx expo install --check` after syncing the package manifest; if packages are not installed at the required versions, run `npx expo install --fix` and retain the resulting local install state. Do not clear caches or delete local audit directories.
+3. From repository root run `bash tools/verify_r7_local.sh --expo`; send the new `SUMMARY.txt`, failed-test excerpts from `node.log`, and `expo.log` if any gate fails.
+4. Do not claim iPhone/Safari acceptance until owner tests A2-01/A2-02 on device and the standalone HTML preview in Safari.
