@@ -20,7 +20,27 @@ python3 tools/build_r7_preview.py >"$OUT/web.log" 2>&1
 WEB_RC=$?
 if [ "$WEB_RC" -eq 0 ] && [ -s ".audit/working/Mi_Espanol_R7_WEB_PREVIEW.html" ]; then
   shasum -a 256 ".audit/working/Mi_Espanol_R7_WEB_PREVIEW.html" >"$OUT/web.sha256" 2>/dev/null || true
-else FAILED=1; fi
+  echo "Verifying final R7 artifact manifest"
+  python3 - "$ROOT" <<'PY'
+import hashlib, json, pathlib, sys
+root = pathlib.Path(sys.argv[1])
+artifact = root/'.audit/working/Mi_Espanol_R7_WEB_PREVIEW.html'
+manifest_path = root/'audit/r7-preview/r7-build.json'
+manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
+actual = hashlib.sha256(artifact.read_bytes()).hexdigest()
+if manifest.get('revision') != 'R7':
+    raise SystemExit('FAIL: manifest revision is not R7')
+if manifest.get('artifact_sha256') != actual:
+    raise SystemExit('FAIL: R7 manifest SHA-256 does not match HTML')
+print('R7 manifest SHA-256: PASS')
+print('R7 revision: PASS')
+print('SHA-256:', actual)
+PY
+  MANIFEST_RC=$?
+  if [ "$MANIFEST_RC" -ne 0 ]; then FAILED=1; fi
+else
+  FAILED=1
+fi
 EXPO="SKIPPED"
 if [ "$#" -gt 0 ] && [ "$1" = "--expo" ]; then
   if [ -x "mobile/node_modules/.bin/expo" ]; then
@@ -34,6 +54,7 @@ git status --short >"$OUT/git-after.txt"
  echo "Mi Espanol R7 | branch=$BRANCH | commit=$HEAD"
  echo "Node test exit: $NODE_RC"
  echo "Web build exit: $WEB_RC"
+ echo "R7 manifest check: $([ "${MANIFEST_RC:-1}" -eq 0 ] && echo PASS || echo FAIL_OR_NOT_RUN)"
  echo "Expo iOS JS bundle: $EXPO"
  echo "Physical iPhone, audio, visuals, owner acceptance: NOT_TESTED"
  echo "Compare git-before.txt and git-after.txt for source changes."
