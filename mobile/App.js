@@ -474,7 +474,7 @@ export default function App(){
         <Action secondary onPress={()=>{setSchemeQuestion(v=>(v+1)%schemePractice.questionCount(schemeIndex));setSchemeDraft('');setSchemeFeedback(null);}}>Следующее упражнение →</Action>
       </View>
       <View style={s.section}><Text style={s.h3}>Происхождение схемы</Text><Note>{schemeSources.getSource(schemeIndex).detail}</Note><Note>Архивный номер источника: {String(schemeSources.getSource(schemeIndex).legacySource??'не указан')}. Этот номер не равен идентификатору страницы NOTES.</Note></View>
-      <Action secondary onPress={()=>{setSourceGroup('notes');setLibraryMode('originals');}}>Посмотреть архив семи конспектов</Action>
+      <Action secondary onPress={()=>{setSourceGroup('notes');setLibraryMode('originals');}}>Открыть рукописные конспекты</Action>
     </Panel>
   </>}
   {libraryMode==='alphabet'&&<>
