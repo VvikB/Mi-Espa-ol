@@ -6,10 +6,10 @@
   "repository": "VvikB/Mi-Espa-ol",
   "working_branch": "r7-adaptive-learning",
   "current_candidate": {
-    "sha": "6a4be082184a170359b2b502b47f94ddf1860aef",
-    "source": "A2-01/A2-02 full regression QA and targeted repair of handwritten-notes entry label plus Expo SDK package alignment",
+    "sha": "3c3f5a2a59c247dea5e9a2fbbf459577946f85a0",
+    "source": "A2-01/A2-02 regression QA; Expo SDK package alignment; both native handwritten-notes UI label assertions aligned with current button text",
     "qa": "FIX_COMMITTED_AWAITING_OWNER_RERUN",
-    "note": "Owner terminal run at a8efa8a0: selective A2 tests 19/19 and HTML build PASS; full suite 129/130 (one stale exact-label assertion) and Expo export FAIL because expo and expo-file-system versions were below SDK expected versions. Fixed the UI label without changing navigation or test; aligned package.json to expo ~58.1.1 and expo-file-system ~58.0.16. Re-run full local QA required; physical iPhone/Safari still not tested."
+    "note": "Owner local run at 7d171e28: HTML build PASS and Expo iOS JS bundle PASS_BUNDLE_ONLY; Node suite failed 1 test. Exact failure is tests/native-scheme-sources.test.cjs:30, which still expected the retired label 'Посмотреть архив семи конспектов'. The first related test already expected 'Открыть рукописные конспекты'. Updated only the stale second assertion to the current UI label; source-uncertainty assertions and app navigation unchanged. Re-run full local QA required; physical iPhone/Safari not tested."
   },
   "last_owner_tested_mac": {
     "sha": "293c65f67180f8644dfd0b11ad7c6ba7a88f83a0",
@@ -86,7 +86,7 @@
     "a2_02_publication": "CODE_SAVED_LIMITED_V8_SMOKE_ONLY",
     "a2_02_regression_tests": "WRITTEN_NOT_RUN"
   },
-  "next": "Pull latest r7-adaptive-learning commit 6a4be082, install the two Expo SDK-aligned dependencies from mobile, rerun bash tools/verify_r7_local.sh --expo, inspect exact logs; only after technical gates pass perform iPhone and Safari owner QA for A2-01/A2-02.",
+  "next": "Pull latest r7-adaptive-learning commit 3c3f5a2a, then run bash tools/verify_r7_local.sh --expo and inspect the new QA logs. Do not clear caches or delete local audit/install artifacts. Only after all technical gates pass perform iPhone and Safari owner QA for A2-01/A2-02.",
   "sources": [
     "Mi_Espanol_MASTER_SPECIFICATION_v3_0_2026-11-03(3).docx",
     "docs/CHRONOLOGY.md",
