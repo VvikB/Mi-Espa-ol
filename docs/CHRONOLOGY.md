@@ -94,3 +94,12 @@ No auto-claims from HEAD, CI, test counts, or historical summaries. Historical 1
 - The second test still expected the retired label `Посмотреть архив семи конспектов`. Updated only that exact UI-label assertion to `Открыть рукописные конспекты`; preserved the source-uncertainty assertions, test coverage, app navigation and progress behavior.
 - Fix committed as `3c3f5a2a59c247dea5e9a2fbbf459577946f85a0`. `docs/CURRENT_POINTER.json` updated in `109e83a7088d6a3e13c29dfb7d434af861ae9d3d`.
 - Await owner pull and rerun of the complete local verifier. Prior run on `7d171e28`: HTML build PASS; Expo iOS JS bundle PASS_BUNDLE_ONLY; Node suite failed only the stale assertion above. No new Node/HTML/Expo run yet on the fixed candidate; physical iPhone/Safari and owner acceptance remain OPEN.
+
+## 2026-12-04 — R7 automated QA passed on owner Mac
+
+- Owner fast-forwarded `r7-adaptive-learning` from `7d171e28` to `dea17bfa` and ran `bash tools/verify_r7_local.sh --expo`.
+- Terminal evidence: Node test exit **0**; separate HTML build exit **0**; Expo iOS JS bundle **PASS_BUNDLE_ONLY**.
+- QA evidence directory: `.audit/qa/local-r7-20261204T204306Z`.
+- This validates the automated local gates on the owner checkout. It does not validate physical iPhone execution/audio/visuals, Safari runtime, or owner acceptance. The terminal output says to compare `git-before.txt` and `git-after.txt`, but does not include the comparison result; this remains to be inspected.
+- Next gate: owner tests A2-01/A2-02 on iPhone Expo Go, verifies independent lesson resume and preservation of prior A1 progress, then tests both A2 lessons and independent progress persistence in standalone HTML/Safari. No historical 15-pass ledger deduction is made.
+
