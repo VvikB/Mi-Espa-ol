@@ -77,3 +77,12 @@ No auto-claims from HEAD, CI, test counts, or historical summaries. Historical 1
 - No curriculum or app source changed in this test-only commit. Test execution, complete HTML build, Expo export, Safari/iPhone, and owner acceptance **NOT RUN**. A2-02 exists as 2nd A2 lesson; B1/B2 remain unpublished.
 - Next: run targeted Node suites and HTML build, then Expo bundle and device QA for both A2 lessons; only then author A2-03.
 - Historical 15-pass ledger unchanged: 10 historical claims, #11 open, 5 nominal; verified count still UNKNOWN.
+
+
+## 2026-12-04 — R7 full local QA diagnosis and targeted fixes
+
+- Owner ran `bash tools/verify_r7_local.sh --expo` twice on `a8efa8a0`.
+- Evidence: selective A2 suite 19/19 and standalone HTML build PASS; full Node suite 129/130. The only failure was an exact UI-label assertion in `tests/native-scheme-practice.test.cjs`: app navigation already opened the notes archive, but the button text no longer matched `Открыть рукописные конспекты`.
+- Expo dependency check reported `expo@58.1.0` where `~58.1.1` is expected and `expo-file-system@58.0.15` where `~58.0.16` is expected.
+- Targeted fixes committed: `7133229` changes only the notes-entry button label, preserving its existing route; `6a4be08` aligns the two package versions in `mobile/package.json`. Test assertion was not weakened or removed.
+- Both fixes were read back from GitHub. Full Node/Expo verification on the new candidate is pending. No physical-device or Safari acceptance is claimed.
