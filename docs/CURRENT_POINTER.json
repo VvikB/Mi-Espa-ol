@@ -1,15 +1,15 @@
 {
   "schema": 1,
   "project": "MI-ESPANOL",
-  "updated_on": "2026-12-04",
+  "updated_on": "2026-12-05",
   "canonical_entrypoint": "START_HERE.md",
   "repository": "VvikB/Mi-Espa-ol",
   "working_branch": "r7-adaptive-learning",
   "current_candidate": {
-    "sha": "3c3f5a2a59c247dea5e9a2fbbf459577946f85a0",
-    "source": "A2-01/A2-02 regression QA; Expo SDK package alignment; native handwritten-notes button label assertions aligned with current UI",
-    "qa": "MAC_AUTOMATED_GATES_PASS_2026-12-04",
-    "note": "Owner ran bash tools/verify_r7_local.sh --expo after fast-forward to branch HEAD dea17bfa9a30bc1a81b65910a371e56eaa35b8d9. Node test exit 0; separate R7 HTML build exit 0; Expo iOS JS bundle PASS_BUNDLE_ONLY. Evidence: .audit/qa/local-r7-20261204T204306Z. Physical iPhone, audio, visuals, Safari runtime and owner acceptance remain NOT_TESTED. Verifier requested comparison of git-before.txt and git-after.txt for source changes; no comparison result was included in the supplied terminal output."
+    "sha": "44289abc33309a9d58be43e845fe6196081b7241",
+    "source": "R7 preview manifest integrity repair: separate R6 base evidence from final R7 artifact manifest; add final HTML SHA-256 read-back verification to local QA script",
+    "qa": "NOT_RUN_AFTER_MANIFEST_FIX",
+    "note": "Two source commits: ced9386 updates tools/build_r7_preview.py to write audit/r7-preview/r7-build.json with revision R7, base R6 SHA, and hashes for the final on-disk HTML plus six R7 source modules; 44289ab updates tools/verify_r7_local.sh to fail if the final R7 manifest does not match the HTML. These changes were written and re-read through GitHub. No local execution or test result exists yet. Previous owner run at 7d171e28 remains valid historical evidence for its then-current builder only; it does not verify the new R7 manifest gate."
   },
   "last_owner_tested_mac": {
     "sha": "293c65f67180f8644dfd0b11ad7c6ba7a88f83a0",
@@ -33,16 +33,8 @@
     ]
   },
   "scope": {
-    "level_release": [
-      "A1",
-      "A2",
-      "B1",
-      "B2"
-    ],
-    "future_extension": [
-      "C1",
-      "C2"
-    ],
+    "level_release": ["A1", "A2", "B1", "B2"],
+    "future_extension": ["C1", "C2"],
     "native_a1_lessons": 6,
     "source_pages": 25,
     "vocab_entries": 483,
@@ -64,9 +56,10 @@
     "reason": "Original Stage10/11 executable HTML absent; historical ledger is not modern owner-accepted code completion."
   },
   "gates": {
-    "node_on_current_candidate": "PASS_OWNER_TERMINAL_EXIT_0",
-    "web_on_current_candidate": "PASS_OWNER_TERMINAL_EXIT_0",
-    "expo_bundle_on_current_candidate": "PASS_BUNDLE_ONLY",
+    "node_on_current_candidate": "NOT_RUN_AFTER_MANIFEST_FIX",
+    "web_on_current_candidate": "NOT_RUN_AFTER_MANIFEST_FIX",
+    "expo_bundle_on_current_candidate": "NOT_RUN_AFTER_MANIFEST_FIX",
+    "r7_manifest_sha256": "NOT_RUN_AFTER_MANIFEST_FIX",
     "device_on_current_candidate": "NOT_TESTED",
     "owner_acceptance": "OPEN",
     "audible_speech": "PASS_DEVICE_THREE_DIAGNOSTIC_MODES_2026_11_30",
@@ -86,12 +79,13 @@
     "a2_02_publication": "MAC_AUTOMATED_GATES_PASS_DEVICE_AND_SAFARI_OPEN",
     "a2_02_regression_tests": "PASS_OWNER_TERMINAL_NODE_SUITE"
   },
-  "next": "Perform owner acceptance on the same local candidate: iPhone Expo Go A2-01/A2-02 navigation, step persistence after app close/reopen, and preservation of existing A1 progress; then Safari standalone R7 preview, separate A2-01/A2-02 browser progress keys and reload persistence. Do not clear app/browser storage. Also inspect git-before.txt and git-after.txt in .audit/qa/local-r7-20261204T204306Z and report any source changes.",
+  "next": "Safely pull branch r7-adaptive-learning to local Mac after preserving all local changes. Run bash tools/verify_r7_local.sh --expo. Confirm Node suite, R7 HTML build, R7 manifest revision and SHA-256 equality, and Expo iOS JS bundle separately. Inspect git-before.txt/git-after.txt. Then manually test Expo Go A2-01/A2-02 progress persistence and old A1 progress, and Safari standalone HTML lesson/progress persistence. Do not clear app/browser storage.",
   "sources": [
     "Mi_Espanol_MASTER_SPECIFICATION_v3_0_2026-11-03(3).docx",
     "docs/CHRONOLOGY.md",
     "docs/FEATURE_MATRIX.md",
-    "docs/ROADMAP_EXECUTION.md"
+    "docs/ROADMAP_EXECUTION.md",
+    "docs/r7/R7_MANIFEST_INTEGRITY_FIX_01.md"
   ],
   "latest_device_audio_report": {
     "date": "2026-11-30",
