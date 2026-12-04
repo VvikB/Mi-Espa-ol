@@ -86,3 +86,11 @@ No auto-claims from HEAD, CI, test counts, or historical summaries. Historical 1
 - Expo dependency check reported `expo@58.1.0` where `~58.1.1` is expected and `expo-file-system@58.0.15` where `~58.0.16` is expected.
 - Targeted fixes committed: `7133229` changes only the notes-entry button label, preserving its existing route; `6a4be08` aligns the two package versions in `mobile/package.json`. Test assertion was not weakened or removed.
 - Both fixes were read back from GitHub. Full Node/Expo verification on the new candidate is pending. No physical-device or Safari acceptance is claimed.
+
+
+## 2026-12-04 — R7 second stale handwritten-notes label assertion repaired
+
+- Owner diagnostic on local HEAD `7d171e28fdb15b40cc327bdcc196a1423fa221ed` confirmed that `tests/native-scheme-practice.test.cjs` already expected the current label `Открыть рукописные конспекты`, while the actual remaining Node failure was in `tests/native-scheme-sources.test.cjs:30`.
+- The second test still expected the retired label `Посмотреть архив семи конспектов`. Updated only that exact UI-label assertion to `Открыть рукописные конспекты`; preserved the source-uncertainty assertions, test coverage, app navigation and progress behavior.
+- Fix committed as `3c3f5a2a59c247dea5e9a2fbbf459577946f85a0`. `docs/CURRENT_POINTER.json` updated in `109e83a7088d6a3e13c29dfb7d434af861ae9d3d`.
+- Await owner pull and rerun of the complete local verifier. Prior run on `7d171e28`: HTML build PASS; Expo iOS JS bundle PASS_BUNDLE_ONLY; Node suite failed only the stale assertion above. No new Node/HTML/Expo run yet on the fixed candidate; physical iPhone/Safari and owner acceptance remain OPEN.
