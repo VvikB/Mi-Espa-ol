@@ -40,9 +40,10 @@ The maps are generated from the eight existing records in `data/core.json`. They
 
 ## Validation status
 - GitHub branch writes completed and draft PR opened.
-- Latest verified feature head at this checkpoint: `f82ace68f14e04036ee21ae4c51de96c2912220f`.
-- GitHub Actions run `47680164692`: **SUCCESS**. The R7 preview job passed syntax/adaptive tests (136 passed), generated the standalone HTML preview and uploaded its artifact. The Expo job installed dependencies including `expo-document-picker` and completed the iOS JavaScript bundle.
-- This CI result does not prove actual iPhone audio, document-picker behavior, restore/rollback on device, Safari visual quality, local storage persistence or owner acceptance; those remain pending.
+- Previous verified feature head: `a24103362ca413d9be05bdf7a2fa79487887fb71`; current branch has additional backup behavior tests and documentation corrections after that checkpoint.
+- CI run `47680264462` passed both the R7 preview and Expo iOS bundle jobs at the earlier head. A new CI run is triggered for the current changes.
+- New `tests/native-backup-behavior.test.cjs` exercises backup round-trip, unrelated profile-data preservation, checksum tampering, unsupported versions, restore-preview conflicts, no writes and invalid-schema rejection.
+- CI and Node tests do not prove actual iPhone audio, document-picker behavior, restore/rollback on device, Safari visual quality, local storage persistence or owner acceptance; those remain pending.
 - No historical 15-pass ledger item has been closed or deducted.
 - No claim of release readiness.
 
