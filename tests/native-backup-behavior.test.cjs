@@ -8,7 +8,7 @@ const restore=require('../mobile/restore-preview.js');
 const sha256=async value=>crypto.createHash('sha256').update(value,'utf8').digest('hex');
 const profile=()=>({
   unrelatedPreference:{theme:'dark',fontScale:'large'},
-  miAdaptive7:bridge.fresh(),
+  miAdaptive7:{schema:1,events:[],availableMinutes:15,createdAt:1},
   miMobileCourse7:learning.fresh()
 });
 
