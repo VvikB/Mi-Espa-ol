@@ -1,0 +1,48 @@
+# ACADEMY-INTEGRATED-UX-01 — implementation checkpoint
+Date: 2026-12-06
+Branch: `feature/r7-academy-integrated-ux`
+Base branch: `r7-adaptive-learning`
+Pull request: #2 (draft) — https://github.com/VvikB/Mi-Espa-ol/pull/2
+
+## Implemented in this branch
+- `mobile/App.js`
+  - Adds a Settings entry in the global header, available regardless of the current bottom tab.
+  - Makes the existing Settings destination independent of Progress; it returns to the previous academy context.
+  - Adds Today quick links to Alphabet, completed lessons/progress, Grammar, Schemes and Words.
+  - Checks a persisted voice identifier against the current iOS voice inventory before speaking.
+  - Clears a stale selected identifier and retries with the automatic device voice if iOS still rejects a selected identifier.
+  - Keeps the five approved text-only bottom tabs unchanged.
+  - Adds progressive disclosure for grammar section and table lists; search, previous/next and recall controls remain.
+  - Renders a coloured memory map for the selected digital scheme.
+- `mobile/scheme-memory-map.js`
+  - New source-driven diagram component; uses the existing rule, forms and examples from `data/core.json`.
+  - Does not invent grammar facts or claim to reproduce the handwritten page.
+- `src/schemes.js`, `src/shell.html`
+  - Adds the equivalent source-driven coloured memory map to standalone HTML and its responsive styles.
+- `src/routes.js`
+  - Adds direct standalone HTML shortcuts to Alphabet, completed learning/progress, Grammar, Schemes, Words and original materials.
+- `tests/native-academy-integrated-ux.test.cjs`
+  - Adds source-contract tests for navigation, stale voice fallback, all eight digital schemes, HTML parity and compact grammar selectors.
+- `.github/workflows/r7-preview.yml`
+  - Adds the feature branch to push triggers, adds pull-request trigger and includes the new source-contract test.
+
+## Source fidelity
+The maps are generated from the eight existing records in `data/core.json`. They are a pedagogical visual layer. The seven handwritten NOTES pages remain intact; exact page-to-scheme mapping is still not verified. Habilidades (scheme 8) remains an electronic scheme without a confirmed manuscript facsimile. Original scan bytes and progress records are not intentionally modified.
+
+## Not implemented yet (explicitly)
+- Actual native backup import/restore. Current `backup.js` exports and validates; `restore-preview.js` remains read-only. A compatible document picker, pre-restore backup, conflict policy, transactional write/rollback and physical-device test are still required.
+- New theme, font-size, contrast and reduced-motion native toggles. Do not represent planned settings as active.
+- Full visual redesign of all grammar table internals; this slice reduces selector density while preserving existing tables.
+- Full A1–B2 course completion; existing content gaps remain.
+- Automatic HTML↔Expo progress synchronization.
+- Physical iPhone voice/navigation QA and Safari visual/persistence QA.
+
+## Validation status
+- GitHub branch writes completed and draft PR opened.
+- The CI workflow was updated in the feature branch, but no workflow run has yet been observed for this branch/PR.
+- Node tests, HTML build, Expo bundle, manifest SHA, Safari, physical iPhone and owner visual acceptance are **NOT YET VERIFIED for this feature branch**.
+- No historical 15-pass ledger item has been closed or deducted.
+- No claim of release readiness.
+
+## Safe local review
+Before switching branches, the owner should preserve any running Expo session and local untracked audit/dependency artifacts. Review the diff in the draft PR first. Do not clear Expo Go, app storage, browser storage or local audit folders.
