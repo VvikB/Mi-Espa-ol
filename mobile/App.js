@@ -11,6 +11,7 @@ import originals from './originals';
 import alphabet from './alphabet';
 import sourceAcademy from '../data/core.json';
 import schemePractice from './scheme-practice';
+import SchemeMemoryMap from './scheme-memory-map';
 import schemeSources from './scheme-sources';
 import libraryIndex from './library-index';
 import grammarLinks from './grammar-links';
@@ -72,6 +73,8 @@ export default function App(){
  const [section,setSection]=useState(0);
  const [tableIndex,setTableIndex]=useState(0);
  const [grammarSearch,setGrammarSearch]=useState('');
+ const [grammarSectionsOpen,setGrammarSectionsOpen]=useState(false);
+ const [grammarTablesOpen,setGrammarTablesOpen]=useState(false);
  const [recallEnabled,setRecallEnabled]=useState(false);
  const [recallIndex,setRecallIndex]=useState(0);
  const [recallRevealed,setRecallRevealed]=useState(false);
@@ -448,9 +451,9 @@ export default function App(){
      {!!grammarSearch.trim()&&<><Note>Найдено таблиц: {grammarMatches.length}{grammarMatches.length===25?' (первые 25)':''}</Note>{grammarMatches.length===0&&<Note>Совпадений не найдено. Попробуй другое слово или название правила.</Note>}
        {grammarMatches.map(hit=><Pressable key={hit.id} accessibilityRole="button" onPress={()=>{setSection(hit.sectionIndex);setTableIndex(hit.tableIndex);setGrammarSearch('');}} style={s.section}><Text style={s.h3}>{hit.title}</Text><Note>{hit.sectionTitle} · {hit.preview}</Note></Pressable>)}
      </>}
-     {!grammarSearch.trim()&&<View style={s.chips}>{learning.COURSE.atlas.map((a,i)=>chip((i+1)+'. '+a.title,()=>{setSection(i);setTableIndex(0);},i===section))}</View>}
+     {!grammarSearch.trim()&&<><View style={s.inline}><Text style={s.body}>Раздел: {grammar.title}</Text><Action secondary onPress={()=>setGrammarSectionsOpen(v=>!v)}>{grammarSectionsOpen?'Скрыть разделы':'Все разделы'}</Action></View>{grammarSectionsOpen&&<View style={s.chips}>{learning.COURSE.atlas.map((a,i)=>chip((i+1)+'. '+a.title,()=>{setSection(i);setTableIndex(0);setGrammarSectionsOpen(false);},i===section))}</View>}</>}
    </Panel>
-   <Panel><Heading>{grammar.title}</Heading><View style={s.chips}>{grammar.tables.map((t,i)=>chip(t.title,()=>setTableIndex(i),i===tableIndex))}</View>
+   <Panel><Heading>{grammar.title}</Heading><View style={s.inline}><Text style={s.body}>Таблица {tableIndex+1} из {grammar.tables.length}</Text><Action secondary onPress={()=>setGrammarTablesOpen(v=>!v)}>{grammarTablesOpen?'Скрыть список':'Все таблицы'}</Action></View>{grammarTablesOpen&&<View style={s.chips}>{grammar.tables.map((t,i)=>chip(t.title,()=>{setTableIndex(i);setGrammarTablesOpen(false);},i===tableIndex))}</View>}
     <Text style={s.h3}>{table.title}</Text><Note>Полная таблица прокручивается горизонтально, если не помещается на экран.</Note>
     <View style={s.inline}><Action secondary disabled={!libraryIndex.adjacent(section,tableIndex,-1)} onPress={()=>{const prev=libraryIndex.adjacent(section,tableIndex,-1);if(prev){setSection(prev.sectionIndex);setTableIndex(prev.tableIndex);}}}>← Предыдущая</Action><Action secondary disabled={!libraryIndex.adjacent(section,tableIndex,1)} onPress={()=>{const next=libraryIndex.adjacent(section,tableIndex,1);if(next){setSection(next.sectionIndex);setTableIndex(next.tableIndex);}}}>Следующая →</Action></View>
     <Action secondary onPress={()=>{setRecallEnabled(v=>!v);setRecallIndex(0);setRecallRevealed(false);}}>{recallEnabled?'Вернуться к полной таблице':'Тренировать формы · скрыть ответы'}</Action>
@@ -475,6 +478,8 @@ export default function App(){
       <View style={s.chips}>{sourceAcademy.schemes.map((sc,i)=>chip(sc.name,()=>{setSchemeIndex(i);setSchemeQuestion(0);setSchemeDraft('');setSchemeFeedback(null);},i===schemeIndex))}</View>
     </Panel>
     <Panel><Heading>{sourceAcademy.schemes[schemeIndex].name}</Heading>
+      <Note>Цветная карта памяти построена из цифровой схемы. Это учебная визуализация, а не факсимиле рукописного листа.</Note>
+      <SchemeMemoryMap scheme={sourceAcademy.schemes[schemeIndex]} index={schemeIndex}/>
       <Text style={s.body}>{sourceAcademy.schemes[schemeIndex].rule}</Text>
       <View style={s.table}>
         {(sourceAcademy.schemes[schemeIndex].rows||sourceAcademy.schemes[schemeIndex].forms||[]).map((r,i)=><View style={s.tableRow} key={i}><Text style={s.cell}>{String(r[0])}</Text><Text style={s.cell}>{String(r[1])}</Text></View>)}
