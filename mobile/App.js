@@ -315,7 +315,6 @@ export default function App(){
       backup.validateState(latest);
       if(JSON.stringify(latest)!==JSON.stringify(store))
        throw Error('Прогресс изменился после открытия копии. Импорт отменён без изменений. Открой восстановление ещё раз, чтобы увидеть актуальное сравнение.');
-      const latestPreview=await restorePreview.previewRestore(latest,envelope,sha256);
       const latestIncoming=await backup.validateBackup(envelope,sha256);
       const safety=await backup.makeBackup(latest,sha256);
       const safetyUri=FileSystem.documentDirectory+'Mi_Espanol_before_restore_'+Date.now()+'.json';
