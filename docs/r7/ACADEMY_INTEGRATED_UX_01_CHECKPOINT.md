@@ -6,6 +6,7 @@ Pull request: #2 (draft) — https://github.com/VvikB/Mi-Espa-ol/pull/2
 
 ## Implemented in this branch
 - `mobile/App.js`
+  - Adds JSON document selection and guarded restore after an explicit confirmation; creates and verifies a pre-restore safety backup and attempts exact rollback if the verified write fails.
   - Adds a Settings entry in the global header, available regardless of the current bottom tab.
   - Makes the existing Settings destination independent of Progress; it returns to the previous academy context.
   - Adds Today quick links to Alphabet, completed lessons/progress, Grammar, Schemes and Words.
@@ -39,8 +40,8 @@ The maps are generated from the eight existing records in `data/core.json`. They
 
 ## Validation status
 - GitHub branch writes completed and draft PR opened.
-- The CI workflow was updated in the feature branch, but no workflow run has yet been observed for this branch/PR.
-- Node tests, HTML build, Expo bundle, manifest SHA, Safari, physical iPhone and owner visual acceptance are **NOT YET VERIFIED for this feature branch**.
+- GitHub Actions has started for the feature branch; latest run is still in progress at this checkpoint.
+- Node tests, HTML build, Expo bundle, manifest SHA, Safari, physical iPhone and owner visual acceptance are **NOT YET VERIFIED for the latest feature head**.
 - No historical 15-pass ledger item has been closed or deducted.
 - No claim of release readiness.
 
