@@ -6,7 +6,7 @@ const app=fs.readFileSync(path.resolve(__dirname,'../mobile/App.js'),'utf8');
 
 test('all Spanish voice buttons share dedicated iOS speech session by default',()=>{
  assert.match(app,/async function say\(text,callback,voiceId=undefined,appAudioSession=false\)/);
- assert.match(app,/Speech\.speak\(text,\{language:'es-ES',rate:voiceRate,voice:\(voiceId===undefined\?selectedVoiceId:voiceId\)\|\|undefined,volume:1,useApplicationAudioSession:appAudioSession,/);
+ assert.match(app,/Speech\.speak\(text,\{language:'es-ES',rate:voiceRate,voice:safeVoiceId\|\|undefined,volume:1,useApplicationAudioSession:appAudioSession,/);
  assert.match(app,/await Speech\.stop\(\)/);
  assert.match(app,/if\(token!==speechSerial\.current\)return/);
 });
