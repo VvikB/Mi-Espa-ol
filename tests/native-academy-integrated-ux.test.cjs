@@ -52,3 +52,14 @@ test('grammar section and table selectors use progressive disclosure without del
  assert.match(app,/libraryIndex\.adjacent/);
  assert.match(app,/tableRecall\.items/);
 });
+test('native restore requires picker, integrity preflight, a verified safety copy and rollback',()=>{
+ const app=read('mobile/App.js');
+ assert.match(app,/DocumentPicker\.getDocumentAsync/);
+ assert.match(app,/restorePreview\.previewRestore/);
+ assert.match(app,/backup\.validateBackup\(envelope,sha256\)/);
+ assert.match(app,/backup\.makeBackup\(store,sha256\)/);
+ assert.match(app,/Mi_Espanol_before_restore_/);
+ assert.match(app,/Storage\.setItem\(KEY,previous\)/);
+ assert.match(app,/Восстановить из копии/);
+});
+
