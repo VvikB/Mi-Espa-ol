@@ -6,7 +6,7 @@ Pull request: #2 (draft) — https://github.com/VvikB/Mi-Espa-ol/pull/2
 
 ## Implemented in this branch
 - `mobile/App.js`
-  - Adds JSON document selection and guarded restore after an explicit confirmation; creates and verifies a pre-restore safety backup and attempts exact rollback if the verified write fails.
+  - Adds JSON document selection and guarded restore after an explicit confirmation; creates and verifies a pre-restore safety backup, detects progress changes while the picker/confirmation is open (aborts rather than applying a stale snapshot), and attempts exact rollback if the verified write fails. The UI identifies the local safety-copy path.
   - Adds a Settings entry in the global header, available regardless of the current bottom tab.
   - Makes the existing Settings destination independent of Progress; it returns to the previous academy context.
   - Adds Today quick links to Alphabet, completed lessons/progress, Grammar, Schemes and Words.
@@ -23,7 +23,9 @@ Pull request: #2 (draft) — https://github.com/VvikB/Mi-Espa-ol/pull/2
 - `src/routes.js`
   - Adds direct standalone HTML shortcuts to Alphabet, completed learning/progress, Grammar, Schemes, Words and original materials.
 - `tests/native-academy-integrated-ux.test.cjs`
-  - Adds source-contract tests for navigation, stale voice fallback, all eight digital schemes, HTML parity and compact grammar selectors.
+  - Adds source-contract tests for navigation, stale voice fallback, all eight digital schemes, HTML parity, compact grammar selectors and stale-snapshot restore protection.
+- `tests/native-backup-behavior.test.cjs`
+  - Exercises backup round-trip, preservation of unrelated profile data, checksum tampering, unsupported versions, restore-preview conflicts, no writes and malformed-state rejection.
 - `.github/workflows/r7-preview.yml`
   - Adds the feature branch to push triggers, adds pull-request trigger and includes the new source-contract test.
 
