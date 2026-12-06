@@ -127,14 +127,35 @@ export default function App(){
   const token=++speechSerial.current;
   setSpeechStatus('Подготовка испанского голоса…');
   try{
-   // Stop is asynchronous; await it to prevent stopping the next utterance.
+   let safeVoiceId=(voiceId===undefined?selectedVoiceId:voiceId)||null;
+   if(safeVoiceId){
+    try{
+     const inventory=await Speech.getAvailableVoicesAsync();
+     if(!inventory.some(v=>v.identifier===safeVoiceId)){
+      const stale=safeVoiceId;safeVoiceId=null;
+      if(stale===selectedVoiceId){
+       setSelectedVoiceId(null);
+       setVoiceSelectionNotice('Сохранённый голос больше недоступен. Используется автоматический испанский голос.');
+       try{await Storage.setItem(PREF_KEY,JSON.stringify({voiceRate,voiceId:null}));}catch(_){/* Runtime fallback still works if preference storage is unavailable. */}
+      }
+     }
+    }catch(_){safeVoiceId=null;setSpeechStatus('Не удалось проверить выбранный голос. Пробуем автоматический голос устройства…');}
+   }
    await Speech.stop();
    if(token!==speechSerial.current)return;
-   Speech.speak(text,{language:'es-ES',rate:voiceRate,voice:(voiceId===undefined?selectedVoiceId:voiceId)||undefined,volume:1,useApplicationAudioSession:appAudioSession,
+   Speech.speak(text,{language:'es-ES',rate:voiceRate,voice:safeVoiceId||undefined,volume:1,useApplicationAudioSession:appAudioSession,
      onStart:()=>{if(token===speechSerial.current)setSpeechStatus('Воспроизведение запущено. Если тишина — проверь бесшумный режим iPhone.');},
      onDone:()=>{if(token===speechSerial.current){setSpeechStatus('Синтезатор завершил речь. Подтверди, что действительно слышал(а) её.');callback?.();}},
      onStopped:()=>{if(token===speechSerial.current)setSpeechStatus('Воспроизведение остановлено.');},
-     onError:e=>{if(token===speechSerial.current){setSpeechStatus('Ошибка воспроизведения: '+String(e?.message||'неизвестная ошибка'));Alert.alert('Озвучка','Проверь звук на iPhone, бесшумный режим и доступность голоса Español.');}}
+     onError:e=>{if(token===speechSerial.current){
+      const message=String(e?.message||e||'неизвестная ошибка');
+      if(safeVoiceId&&/voice|identifier|cannot find/i.test(message)){
+       setSelectedVoiceId(null);setVoiceSelectionNotice('Выбранный голос недоступен. Переключено на автоматический голос.');
+       Storage.setItem(PREF_KEY,JSON.stringify({voiceRate,voiceId:null})).catch(()=>{});
+       setSpeechStatus('Выбранный голос недоступен. Повторяем через автоматический голос…');
+       say(text,callback,null,appAudioSession);
+      }else{setSpeechStatus('Ошибка воспроизведения: '+message);}
+     }}
    });
   }catch(e){if(token===speechSerial.current){setSpeechStatus('Не удалось запустить речь: '+e.message);Alert.alert('Озвучка',e.message);}}
  }
@@ -302,7 +323,8 @@ export default function App(){
    <Action secondary onPress={()=>{if(active){openLesson(active.lessonId);}else if(firstPending){startLesson(firstPending.id);}else setTab('lessons');}}>{active?'Продолжить текущий урок':firstPending?'Начать следующий урок':'Открыть уроки'}</Action>
   </View>
   <View style={s.stats}><SmallStat number={learning.COURSE.words.length} caption="слов в библиотеке"/><SmallStat number={learning.COURSE.lessons.length} caption="уроков A1–B2 опубликовано"/><SmallStat number={report.activeDays} caption="дней практики за 7 дней"/></View>
-  <Panel><Heading>Сегодня · {today()}</Heading><Note>Время — ориентир, а не обязательный норматив. Пропущенные занятия не считаются поражением.</Note>
+  <Panel><Heading>Быстрый доступ</Heading><View style={s.chips}>{chip('Алфавит',()=>{setLibraryMode('alphabet');setTab('grammar');})}{chip('Пройденные уроки',()=>setTab('progress'))}{chip('Грамматика',()=>{setLibraryMode('tables');setTab('grammar');})}{chip('Мои схемы',()=>{setLibraryMode('schemes');setTab('grammar');})}{chip('Словарь',()=>setTab('words'))}</View></Panel>
+   <Panel><Heading>Сегодня · {today()}</Heading><Note>Время — ориентир, а не обязательный норматив. Пропущенные занятия не считаются поражением.</Note>
    <View style={s.inline}><TextInput value={minutes} onChangeText={setMinutes} keyboardType="number-pad" accessibilityLabel="Доступные минуты" style={[s.input,{width:90}]}/><Action onPress={()=>{const n=Number(minutes);if(!Number.isInteger(n)||n<0||n>180)return Alert.alert('Время','Введите от 0 до 180 минут');save(bridge.setMinutes(store,n));}}>Сохранить</Action></View>
    <Note>Выделено: {profile.availableMinutes} минут · карточек к повторению: {nextWordReview(course)}</Note>
    <Text style={s.body}>Сегодня: записано {format(dailyPulse.actualMinutes)} мин из ориентировочных {dailyPulse.plannedMinutes} мин · {dailyPulse.wordsPracticed} слов в практике.</Text>
@@ -504,8 +526,8 @@ export default function App(){
    {sourceGroup==='words'&&<Panel><Heading>Электронный словарь</Heading><Note>483 записи уже доступны во вкладке «Слова». Построчная проверка обеих рукописных страниц ещё не завершена.</Note><Action onPress={()=>setTab('words')}>Открыть электронный словарь</Action></Panel>}
   </>}
  </>;
- if(tab==='progress'&&settingsOpen)return <>
-  <Pressable accessibilityRole="button" onPress={()=>setSettingsOpen(false)}><Text style={s.back}>‹ Назад к прогрессу</Text></Pressable>
+ if(settingsOpen)return <>
+  <Pressable accessibilityRole="button" onPress={()=>setSettingsOpen(false)}><Text style={s.back}>‹ Вернуться в академию</Text></Pressable>
   <Text style={s.eyebrow}>PERSONALIZACIÓN</Text><Text style={s.title}>Настройки</Text>
   <Panel><Heading>Испанское произношение</Heading><Note>Выбранная скорость применяется к речи в уроках, словаре и речевых схемах и сохраняется отдельно от учебного прогресса.</Note><View style={s.chips}>{[[0.7,'Медленно'],[0.82,'Обычно'],[1,'Быстро']].map(([rate,label])=>chip(label,()=>saveVoiceRate(rate),voiceRate===rate))}</View><Note>Текущая скорость: {voiceRate}</Note><Action secondary onPress={()=>testVoice(false)}>🔊 Проверить автоматический голос</Action><Action secondary onPress={()=>testVoice(true)}>🔊 Проверить установленный Español</Action><Action secondary onPress={()=>testVoice(true,true)}>🔊 Сравнить аудиосессию приложения</Action>
    <Action secondary onPress={listVoices}>Выбрать испанский голос · {selectedVoiceId?'выбран':'автоматически'}</Action>
@@ -570,7 +592,7 @@ export default function App(){
  </>;
  };
  return <View style={s.screen}><StatusBar style="dark"/><OriginalViewer visible={originalId!==null} initialId={originalId} onClose={()=>setOriginalId(null)}/><ScrollView key={tab+'-'+(lessonId||'')+'-'+(active?.step??'')} style={s.main} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
-   <BrandSignature/>{body()}{!!notice&&<Note>{notice}</Note>}
+   <View style={s.headerRow}><BrandSignature/><Pressable accessibilityRole="button" accessibilityLabel="Открыть настройки" onPress={()=>setSettingsOpen(true)} style={s.settingsEntry}><Text style={s.settingsEntryText}>Настройки</Text></Pressable></View>{body()}{!!notice&&<Note>{notice}</Note>}
    <Text style={s.footer}>Mi Español · Учись в удобном ритме</Text>
   </ScrollView>
   <View style={s.nav}>{NAV.map(([id,label])=><Pressable accessibilityRole="tab" accessibilityState={{selected:tab===id}} key={id} onPress={()=>{speechSerial.current++;Speech.stop().catch(()=>{});setTab(id);setSettingsOpen(false);setLessonId(null);setNotice('');}} style={[s.navItem,tab===id&&s.navSelected]}><Text numberOfLines={1} style={[s.navLabel,tab===id&&s.navTextSelected]}>{label}</Text></Pressable>)}</View>
@@ -580,7 +602,8 @@ const s=StyleSheet.create({
  screen:{flex:1,backgroundColor:colors.background},
  voiceList:{maxHeight:240},
  voiceChoice:{minHeight:46,paddingVertical:12,paddingHorizontal:10,borderBottomWidth:1,borderColor:colors.line},
- brandRow:{flexDirection:'row',alignItems:'center',gap:11,paddingBottom:8},
+ headerRow:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:10},settingsEntry:{paddingVertical:9,paddingHorizontal:12,borderRadius:12,backgroundColor:colors.sky},settingsEntryText:{fontSize:12,fontWeight:'700',color:colors.navy},
+  brandRow:{flexDirection:'row',alignItems:'center',gap:11,paddingBottom:8},
  brandSeal:{width:39,height:39,borderRadius:12,backgroundColor:colors.navy,justifyContent:'center',alignItems:'center'},
  brandLetter:{fontSize:25,fontWeight:'800',color:'#FFF8EA'},
  brandAccent:{fontSize:15,color:'#D2A65F',position:'absolute',top:0,right:6},
