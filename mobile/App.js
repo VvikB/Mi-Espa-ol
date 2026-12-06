@@ -309,12 +309,20 @@ export default function App(){
      (async()=>{
       const previous=await Storage.getItem(KEY);
       if(previous===null)throw Error('Не удалось прочитать текущее состояние для страховочной копии');
-      const safety=await backup.makeBackup(store,sha256);
+      // Progress may have changed while the picker/confirmation was open. Never overwrite
+      // a newer profile using the stale React closure captured before the confirmation.
+      const latest=JSON.parse(previous);
+      backup.validateState(latest);
+      if(JSON.stringify(latest)!==JSON.stringify(store))
+       throw Error('Прогресс изменился после открытия копии. Импорт отменён без изменений. Открой восстановление ещё раз, чтобы увидеть актуальное сравнение.');
+      const latestPreview=await restorePreview.previewRestore(latest,envelope,sha256);
+      const latestIncoming=await backup.validateBackup(envelope,sha256);
+      const safety=await backup.makeBackup(latest,sha256);
       const safetyUri=FileSystem.documentDirectory+'Mi_Espanol_before_restore_'+Date.now()+'.json';
       await FileSystem.writeAsStringAsync(safetyUri,JSON.stringify(safety,null,2));
       const savedSafety=JSON.parse(await FileSystem.readAsStringAsync(safetyUri));
       await backup.validateBackup(savedSafety,sha256);
-      const next={...store,miAdaptive7:incoming.miAdaptive7,miMobileCourse7:incoming.miMobileCourse7};
+      const next={...latest,miAdaptive7:latestIncoming.miAdaptive7,miMobileCourse7:latestIncoming.miMobileCourse7};
       const ok=await save(next);
       if(!ok){
        try{
@@ -325,12 +333,12 @@ export default function App(){
         Alert.alert('Восстановление отменено','Текущие данные возвращены из страховочной копии. Сам импорт не применён.');
        }catch(rollbackError){
         setLoadError('Не удалось подтвердить откат после ошибки восстановления: '+String(rollbackError.message||rollbackError));
-        Alert.alert('Требуется проверка данных','Не удалось подтвердить автоматический откат. Не закрывай приложение; страховочная копия создана в локальном хранилище приложения.');
+        Alert.alert('Требуется проверка данных','Не удалось подтвердить автоматический откат. Не закрывай приложение. Страховочная копия сохранена здесь: '+safetyUri);
        }
        return;
       }
       setNotice('Резервная копия восстановлена. Текущий прогресс предварительно сохранён в локальную страховочную копию.');
-      Alert.alert('Восстановление завершено','Данные импортированы после проверки контрольной суммы. Страховочная копия текущего состояния сохранена локально.');
+      Alert.alert('Восстановление завершено','Данные импортированы после проверки контрольной суммы. Страховочная копия текущего состояния сохранена локально:\\n'+safetyUri);
      })().catch(e=>Alert.alert('Восстановление не выполнено',String(e.message||e)));
     }}
    ]);
