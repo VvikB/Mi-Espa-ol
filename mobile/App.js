@@ -296,13 +296,13 @@ export default function App(){
    if(!Object.prototype.hasOwnProperty.call(incoming,'miAdaptive7')||!Object.prototype.hasOwnProperty.call(incoming,'miMobileCourse7'))
     throw Error('В копии отсутствуют обязательные разделы учебного прогресса');
    const changed=preview.namespaces.filter(x=>x.differs);
-   const detail='Файл: '+asset.name+'\\n'+
-    'Завершённые уроки: '+preview.backup.lessonsCompleted+'\\n'+
-    'Ответы заданий: '+preview.backup.taskResults+'\\n'+
-    'Повторения слов: '+preview.backup.wordReviews+'\\n'+
-    'События практики: '+preview.backup.journalEvents+'\\n\\n'+
+   const detail='Файл: '+asset.name+'\n'+
+    'Завершённые уроки: '+preview.backup.lessonsCompleted+'\n'+
+    'Ответы заданий: '+preview.backup.taskResults+'\n'+
+    'Повторения слов: '+preview.backup.wordReviews+'\n'+
+    'События практики: '+preview.backup.journalEvents+'\n\n'+
     (changed.length?'Будут заменены разделы: '+changed.map(x=>x.namespace).join(', '):'Содержимое совпадает с текущими данными')+
-    '\\n\\nПеред заменой приложение создаст и проверит локальную страховочную копию текущего состояния. HTML-прогресс не затрагивается.';
+    '\n\nПеред заменой приложение создаст и проверит локальную страховочную копию текущего состояния. HTML-прогресс не затрагивается.';
    Alert.alert('Проверка резервной копии',detail,[
     {text:'Отмена',style:'cancel'},
     {text:'Создать копию и восстановить',style:'destructive',onPress:()=>{
