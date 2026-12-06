@@ -2,6 +2,8 @@ name: R7 preview and adaptive tests
 on:
   push:
     branches: [r7-adaptive-learning, feature/r7-academy-integrated-ux]
+  pull_request:
+    branches: [r7-adaptive-learning]
   workflow_dispatch:
 
 jobs:
