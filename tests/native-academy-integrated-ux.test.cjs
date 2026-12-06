@@ -57,7 +57,9 @@ test('native restore requires picker, integrity preflight, a verified safety cop
  assert.match(app,/DocumentPicker\.getDocumentAsync/);
  assert.match(app,/restorePreview\.previewRestore/);
  assert.match(app,/backup\.validateBackup\(envelope,sha256\)/);
- assert.match(app,/backup\.makeBackup\(store,sha256\)/);
+ assert.match(app,/backup\.makeBackup\(latest,sha256\)/);
+ assert.match(app,/const latest=JSON\.parse\(previous\)/);
+ assert.match(app,/Прогресс изменился после открытия копии/);
  assert.match(app,/Mi_Espanol_before_restore_/);
  assert.match(app,/Storage\.setItem\(KEY,previous\)/);
  assert.match(app,/Восстановить из копии/);
