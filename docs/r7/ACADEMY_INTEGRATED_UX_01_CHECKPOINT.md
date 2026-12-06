@@ -40,8 +40,9 @@ The maps are generated from the eight existing records in `data/core.json`. They
 
 ## Validation status
 - GitHub branch writes completed and draft PR opened.
-- GitHub Actions has started for the feature branch; latest run is still in progress at this checkpoint.
-- Node tests, HTML build, Expo bundle, manifest SHA, Safari, physical iPhone and owner visual acceptance are **NOT YET VERIFIED for the latest feature head**.
+- Latest verified feature head at this checkpoint: `f82ace68f14e04036ee21ae4c51de96c2912220f`.
+- GitHub Actions run `47680164692`: **SUCCESS**. The R7 preview job passed syntax/adaptive tests (136 passed), generated the standalone HTML preview and uploaded its artifact. The Expo job installed dependencies including `expo-document-picker` and completed the iOS JavaScript bundle.
+- This CI result does not prove actual iPhone audio, document-picker behavior, restore/rollback on device, Safari visual quality, local storage persistence or owner acceptance; those remain pending.
 - No historical 15-pass ledger item has been closed or deducted.
 - No claim of release readiness.
 
