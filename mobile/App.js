@@ -5,7 +5,9 @@ import * as Speech from 'expo-speech';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import * as Crypto from 'expo-crypto';
+import * as DocumentPicker from 'expo-document-picker';
 import backup from './backup';
+import restorePreview from './restore-preview';
 import OriginalViewer from './OriginalViewer';
 import originals from './originals';
 import alphabet from './alphabet';
@@ -280,6 +282,60 @@ export default function App(){
    setNotice('Открылось системное меню. Выбери «Сохранить в Файлы» или другую надёжную папку. Само открытие меню не гарантирует сохранение копии.');
   }catch(e){Alert.alert('Резервная копия',String(e.message||e));}
  }
+ async function importNativeProgress(){
+  try{
+   if(!store)throw Error('Учебные данные ещё не загружены');
+   const picked=await DocumentPicker.getDocumentAsync({type:['application/json','text/json'],copyToCacheDirectory:true,multiple:false});
+   if(picked.canceled)return;
+   const asset=picked.assets?.[0];if(!asset?.uri)throw Error('Файл не выбран');
+   if(asset.size&&asset.size>15*1024*1024)throw Error('Файл больше допустимых 15 МБ');
+   const envelope=JSON.parse(await FileSystem.readAsStringAsync(asset.uri));
+   const sha256=text=>Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256,text);
+   const preview=await restorePreview.previewRestore(store,envelope,sha256);
+   const incoming=await backup.validateBackup(envelope,sha256);
+   if(!Object.prototype.hasOwnProperty.call(incoming,'miAdaptive7')||!Object.prototype.hasOwnProperty.call(incoming,'miMobileCourse7'))
+    throw Error('В копии отсутствуют обязательные разделы учебного прогресса');
+   const changed=preview.namespaces.filter(x=>x.differs);
+   const detail='Файл: '+asset.name+'\\n'+
+    'Завершённые уроки: '+preview.backup.lessonsCompleted+'\\n'+
+    'Ответы заданий: '+preview.backup.taskResults+'\\n'+
+    'Повторения слов: '+preview.backup.wordReviews+'\\n'+
+    'События практики: '+preview.backup.journalEvents+'\\n\\n'+
+    (changed.length?'Будут заменены разделы: '+changed.map(x=>x.namespace).join(', '):'Содержимое совпадает с текущими данными')+
+    '\\n\\nПеред заменой приложение создаст и проверит локальную страховочную копию текущего состояния. HTML-прогресс не затрагивается.';
+   Alert.alert('Проверка резервной копии',detail,[
+    {text:'Отмена',style:'cancel'},
+    {text:'Создать копию и восстановить',style:'destructive',onPress:()=>{
+     (async()=>{
+      const previous=await Storage.getItem(KEY);
+      if(previous===null)throw Error('Не удалось прочитать текущее состояние для страховочной копии');
+      const safety=await backup.makeBackup(store,sha256);
+      const safetyUri=FileSystem.documentDirectory+'Mi_Espanol_before_restore_'+Date.now()+'.json';
+      await FileSystem.writeAsStringAsync(safetyUri,JSON.stringify(safety,null,2));
+      const savedSafety=JSON.parse(await FileSystem.readAsStringAsync(safetyUri));
+      await backup.validateBackup(savedSafety,sha256);
+      const next={...store,miAdaptive7:incoming.miAdaptive7,miMobileCourse7:incoming.miMobileCourse7};
+      const ok=await save(next);
+      if(!ok){
+       try{
+        await Storage.setItem(KEY,previous);
+        const restored=await Storage.getItem(KEY);
+        if(restored!==previous)throw Error('Контрольное чтение после отката не совпало');
+        setStore(JSON.parse(previous));
+        Alert.alert('Восстановление отменено','Текущие данные возвращены из страховочной копии. Сам импорт не применён.');
+       }catch(rollbackError){
+        setLoadError('Не удалось подтвердить откат после ошибки восстановления: '+String(rollbackError.message||rollbackError));
+        Alert.alert('Требуется проверка данных','Не удалось подтвердить автоматический откат. Не закрывай приложение; страховочная копия создана в локальном хранилище приложения.');
+       }
+       return;
+      }
+      setNotice('Резервная копия восстановлена. Текущий прогресс предварительно сохранён в локальную страховочную копию.');
+      Alert.alert('Восстановление завершено','Данные импортированы после проверки контрольной суммы. Страховочная копия текущего состояния сохранена локально.');
+     })().catch(e=>Alert.alert('Восстановление не выполнено',String(e.message||e)));
+    }}
+   ]);
+  }catch(e){Alert.alert('Проверка резервной копии',String(e.message||e));}
+ }
  async function rateCard(remembered){
   try{const next=learning.updateCard(store,cardIndex,remembered);
    if(await save(next)){setCardRevealed(false);setCardIndex((cardIndex+1)%learning.COURSE.words.length);}
@@ -549,7 +605,7 @@ export default function App(){
    <Note>{voiceInventory}</Note><Note>{speechStatus}</Note></Panel>
   <Panel><Heading>Учебное время</Heading><Note>Ежедневный ориентир задаётся в разделе «Сегодня». Он не является обязательной нормой и не списывает пропущенные занятия.</Note><Action secondary onPress={()=>{setSettingsOpen(false);setTab('today');}}>Настроить учебное время</Action></Panel>
   <Panel><Heading>Библиотека и источники</Heading><Note>16 грамматических оригиналов, 7 личных конспектов, 2 словарных листа. Электронные материалы открываются отдельно от сканов.</Note><Action secondary onPress={()=>{setSettingsOpen(false);setLibraryMode('tables');setTab('grammar');}}>Открыть библиотеку</Action></Panel>
-  <Panel><Heading>Версия и данные</Heading><Note>Mi Español R7 · учебная сборка. Учебный прогресс хранится локально; автоматической синхронизации между HTML и Expo сейчас нет.</Note><Action onPress={exportNativeProgress}>Сохранить резервную копию JSON</Action><Note>Открытие системного меню не гарантирует, что файл действительно сохранён в «Файлы».</Note></Panel>
+  <Panel><Heading>Версия и данные</Heading><Note>Mi Español R7 · учебная сборка. Учебный прогресс хранится локально; автоматической синхронизации между HTML и Expo сейчас нет.</Note><Action onPress={exportNativeProgress}>Создать резервную копию JSON</Action><Action secondary onPress={importNativeProgress}>Восстановить из копии</Action><Note>Перед восстановлением файл проверяется, затем приложение создаёт и проверяет страховочную копию текущих данных. HTML-прогресс не затрагивается.</Note></Panel>
   <Panel><Heading>Дальнейшие настройки</Heading><Note>Светлая, тёмная и системная темы, размер текста, уменьшение анимации и подробные подсказки входят в утверждённый план, но пока не представлены как работающие переключатели.</Note></Panel>
  </>;
  if(tab==='progress')return <>
@@ -593,7 +649,7 @@ export default function App(){
     <Note>Ручная запись не повышает показатель проверенных знаний.</Note>
   </Panel>
   <Panel><Heading>Звук и произношение</Heading><Note>Для выбора другого голоса открой «Настройки и справка» выше, затем «Испанское произношение». Выбранный голос действует во всех учебных разделах.</Note><Action secondary onPress={()=>testVoice(false)}>🔊 Автоматический голос</Action><Action secondary onPress={()=>testVoice(true)}>🔊 Выбрать голос Español</Action><Note>{voiceInventory}</Note><Note>{speechStatus}</Note><Note>Проверь оба варианта при выключенном бесшумном режиме. Сообщение «завершено» не доказывает, что речь была слышна.</Note><Note>На физическом iPhone Expo Speech может не звучать, если включён бесшумный режим. Выключи его и проверь громкость мультимедиа. Проигрывание через голос устройства не заменяет запись диктора.</Note></Panel>
-  <Panel><Heading>Защита данных</Heading><Note>Нативный прогресс хранится локально и пока не синхронизируется с Web R6.</Note><Action onPress={exportNativeProgress}>Сохранить резервную копию JSON</Action><Note>После нажатия выбери «Сохранить в Файлы» в системном меню. Файл содержит учебную историю, поэтому храни его приватно. Импорт появится после отдельной проверки совместимости.</Note></Panel>
+  <Panel><Heading>Защита данных</Heading><Note>Нативный прогресс хранится локально и пока не синхронизируется с Web R6.</Note><Action onPress={exportNativeProgress}>Создать резервную копию JSON</Action><Action secondary onPress={importNativeProgress}>Восстановить из копии</Action><Note>Файл содержит учебную историю, поэтому храни его приватно. Перед импортом создаётся проверенная локальная страховочная копия; данные HTML не изменяются.</Note></Panel>
  </>;
  };
  return <View style={s.screen}><StatusBar style="dark"/><OriginalViewer visible={originalId!==null} initialId={originalId} onClose={()=>setOriginalId(null)}/><ScrollView key={tab+'-'+(lessonId||'')+'-'+(active?.step??'')} style={s.main} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
