@@ -26,11 +26,17 @@ const SchemeUI = (() => {
   function audio(text,label='🔊',cls='') {
     return '<button type="button" class="'+cls+'" data-speech="'+esc(text)+'" aria-label="Произнести: '+esc(text)+'">'+esc(label)+'</button>';
   }
+  function memoryMap(s,i) {
+    const rows=s.rows||s.forms||[],examples=s.examples||[];
+    const cards=rows.map(r=>'<div class="memory-node memory-form"><small>'+esc(r[0])+'</small><b>'+esc(r[1])+'</b></div>').join('');
+    const sample=examples.slice(0,4).map(x=>'<div class="memory-node memory-example"><b lang="es">'+esc(Array.isArray(x)?x[0]:x)+'</b>'+(Array.isArray(x)&&x[1]?'<small>'+esc(x[1])+'</small>':'')+'</div>').join('');
+    return '<section class="memory-map" aria-label="Цветная карта памяти: '+esc(s.name)+'"><div class="memory-node memory-core"><small>ЦЕНТРАЛЬНОЕ ПРАВИЛО</small><b>'+esc(s.name)+'</b><span>'+esc(s.rule)+'</span></div><div class="memory-arrow" aria-hidden="true">↓</div><div class="memory-branch"><small>'+(i<4?'ЛИЦА И ФОРМЫ':'КЛЮЧЕВЫЕ ВЫРАЖЕНИЯ')+'</small><div class="memory-grid">'+cards+'</div></div><div class="memory-arrow" aria-hidden="true">↓</div><div class="memory-branch memory-meaning"><small>ПРИМЕРЫ ДЛЯ ЗАПОМИНАНИЯ</small><div class="memory-grid">'+sample+'</div></div><p class="memory-hint">Правило → форма или конструкция → собственный пример. Вспомни без подсказки, затем проверь по таблице.</p></section>';
+  }
   function html(i) {
     const s=DB.schemes[i],rows=s.rows||s.forms||[],t=task(i),q=t?DB.schemes[i].quiz[t.legacyIndex]:null,f=t?feedback[t.id]:null;
     return '<section class="panel scheme-panel"><label for="scheme-choice">Речевая схема</label><select id="scheme-choice" class="field">'+
     DB.schemes.map((s,j)=>'<option value="'+j+'" '+(j===i?'selected':'')+'>'+esc(s.name)+'</option>').join('')+
-    '</select><h3>'+esc(s.name)+'</h3><p>'+esc(s.rule)+'</p><p class="muted" role="note">'+esc(sourceStatus(i))+'</p><div class="row">'+audio(allSpeech(i),'🔊 Слушать всю схему','primary')+
+    '</select><h3>'+esc(s.name)+'</h3><p>'+esc(s.rule)+'</p>'+memoryMap(s,i)+'<p class="muted" role="note">'+esc(sourceStatus(i))+'</p><div class="row">'+audio(allSpeech(i),'🔊 Слушать всю схему','primary')+
     '<button type="button" data-audio-stop>■ Стоп</button><button type="button" data-scheme-source="'+i+'">Открыть конспекты</button></div>'+
     '<p class="muted">Испанский озвучивается отдельно от перевода. Можно слушать каждую форму и пример.</p>'+
     '<div class="tablewrap"><table class="scheme-forms"><thead><tr><th>'+(i<4?'Лицо':'Испанский')+'</th><th>'+(i<4?'Форма':'Русский')+'</th><th>Звук</th></tr></thead><tbody>'+
