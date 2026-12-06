@@ -1,6 +1,7 @@
 /* Read-only R7 backup restoration preflight.
- * NEVER writes to SQLite, never merges automatically and never imports Web R6 backups.
- * Run before any future user-confirmed restore. Integrity is not authenticity.
+ * NEVER writes to SQLite or returns a replacement profile. App.js owns the separately
+ * confirmed import, pre-restore backup and rollback sequence. Web R6 backups are unsupported.
+ * Integrity is not authenticity.
  */
 const backup=require('./backup.js');
 const learning=require('./learning.js');

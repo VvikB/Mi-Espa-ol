@@ -29,7 +29,7 @@ test('selected voice is retained independently of protected learning state and u
  assert.match(app,/JSON\.stringify\(\{voiceRate,voiceId:identifier\}\)/);
  assert.match(app,/setSelectedVoiceId\(identifier\)/);
  assert.match(app,/setSelectedVoiceId\(parsed\.voiceId\)/);
- assert.match(app,/voice:\(voiceId===undefined\?selectedVoiceId:voiceId\)\|\|undefined/);
+ assert.match(app,/voice:safeVoiceId\|\|undefined/);
  assert.match(app,/useApplicationAudioSession:appAudioSession/);
  assert.match(app,/const KEY='mi-espanol-r7-native-preview-v1'/);
 });

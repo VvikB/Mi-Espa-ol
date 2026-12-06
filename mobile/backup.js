@@ -1,5 +1,6 @@
-/* Native R7 backup envelope. Export-only for now: no destructive import.
-   Integrity SHA-256 detects accidental file corruption; it is not encryption/authentication.
+/* Native R7 backup envelope and integrity/schema validation.
+   The guarded import flow lives in App.js; this module never writes storage.
+   SHA-256 detects accidental corruption; it is not encryption/authentication.
 */
 const learning=require('./learning.js');
 const adaptive=require('../src/adaptive/core.js');

@@ -106,7 +106,7 @@ test('Settings have a real entry point, separate stored rate and an honest futur
  assert.match(expo,/async function saveVoiceRate\(rate\)/);
  assert.match(expo,/rate:voiceRate/);
  assert.match(expo,/setSettingsOpen\(true\)/);
- assert.match(expo,/if\(tab==='progress'&&settingsOpen\)/);
+ assert.match(expo,/if\(settingsOpen\)return/);
  assert.match(expo,/пока не представлены как работающие переключатели/);
  assert.match(expo,/function BrandSignature\(\)/);
  assert.match(expo,/<BrandSignature\/>/);

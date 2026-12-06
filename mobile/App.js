@@ -5,12 +5,15 @@ import * as Speech from 'expo-speech';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import * as Crypto from 'expo-crypto';
+import * as DocumentPicker from 'expo-document-picker';
 import backup from './backup';
+import restorePreview from './restore-preview';
 import OriginalViewer from './OriginalViewer';
 import originals from './originals';
 import alphabet from './alphabet';
 import sourceAcademy from '../data/core.json';
 import schemePractice from './scheme-practice';
+import SchemeMemoryMap from './scheme-memory-map';
 import schemeSources from './scheme-sources';
 import libraryIndex from './library-index';
 import grammarLinks from './grammar-links';
@@ -72,6 +75,8 @@ export default function App(){
  const [section,setSection]=useState(0);
  const [tableIndex,setTableIndex]=useState(0);
  const [grammarSearch,setGrammarSearch]=useState('');
+ const [grammarSectionsOpen,setGrammarSectionsOpen]=useState(false);
+ const [grammarTablesOpen,setGrammarTablesOpen]=useState(false);
  const [recallEnabled,setRecallEnabled]=useState(false);
  const [recallIndex,setRecallIndex]=useState(0);
  const [recallRevealed,setRecallRevealed]=useState(false);
@@ -127,14 +132,35 @@ export default function App(){
   const token=++speechSerial.current;
   setSpeechStatus('Подготовка испанского голоса…');
   try{
-   // Stop is asynchronous; await it to prevent stopping the next utterance.
+   let safeVoiceId=(voiceId===undefined?selectedVoiceId:voiceId)||null;
+   if(safeVoiceId){
+    try{
+     const inventory=await Speech.getAvailableVoicesAsync();
+     if(!inventory.some(v=>v.identifier===safeVoiceId)){
+      const stale=safeVoiceId;safeVoiceId=null;
+      if(stale===selectedVoiceId){
+       setSelectedVoiceId(null);
+       setVoiceSelectionNotice('Сохранённый голос больше недоступен. Используется автоматический испанский голос.');
+       try{await Storage.setItem(PREF_KEY,JSON.stringify({voiceRate,voiceId:null}));}catch(_){/* Runtime fallback still works if preference storage is unavailable. */}
+      }
+     }
+    }catch(_){safeVoiceId=null;setSpeechStatus('Не удалось проверить выбранный голос. Пробуем автоматический голос устройства…');}
+   }
    await Speech.stop();
    if(token!==speechSerial.current)return;
-   Speech.speak(text,{language:'es-ES',rate:voiceRate,voice:(voiceId===undefined?selectedVoiceId:voiceId)||undefined,volume:1,useApplicationAudioSession:appAudioSession,
+   Speech.speak(text,{language:'es-ES',rate:voiceRate,voice:safeVoiceId||undefined,volume:1,useApplicationAudioSession:appAudioSession,
      onStart:()=>{if(token===speechSerial.current)setSpeechStatus('Воспроизведение запущено. Если тишина — проверь бесшумный режим iPhone.');},
      onDone:()=>{if(token===speechSerial.current){setSpeechStatus('Синтезатор завершил речь. Подтверди, что действительно слышал(а) её.');callback?.();}},
      onStopped:()=>{if(token===speechSerial.current)setSpeechStatus('Воспроизведение остановлено.');},
-     onError:e=>{if(token===speechSerial.current){setSpeechStatus('Ошибка воспроизведения: '+String(e?.message||'неизвестная ошибка'));Alert.alert('Озвучка','Проверь звук на iPhone, бесшумный режим и доступность голоса Español.');}}
+     onError:e=>{if(token===speechSerial.current){
+      const message=String(e?.message||e||'неизвестная ошибка');
+      if(safeVoiceId&&/voice|identifier|cannot find/i.test(message)){
+       setSelectedVoiceId(null);setVoiceSelectionNotice('Выбранный голос недоступен. Переключено на автоматический голос.');
+       Storage.setItem(PREF_KEY,JSON.stringify({voiceRate,voiceId:null})).catch(()=>{});
+       setSpeechStatus('Выбранный голос недоступен. Повторяем через автоматический голос…');
+       say(text,callback,null,appAudioSession);
+      }else{setSpeechStatus('Ошибка воспроизведения: '+message);}
+     }}
    });
   }catch(e){if(token===speechSerial.current){setSpeechStatus('Не удалось запустить речь: '+e.message);Alert.alert('Озвучка',e.message);}}
  }
@@ -256,6 +282,67 @@ export default function App(){
    setNotice('Открылось системное меню. Выбери «Сохранить в Файлы» или другую надёжную папку. Само открытие меню не гарантирует сохранение копии.');
   }catch(e){Alert.alert('Резервная копия',String(e.message||e));}
  }
+ async function importNativeProgress(){
+  try{
+   if(!store)throw Error('Учебные данные ещё не загружены');
+   const picked=await DocumentPicker.getDocumentAsync({type:['application/json','text/json'],copyToCacheDirectory:true,multiple:false});
+   if(picked.canceled)return;
+   const asset=picked.assets?.[0];if(!asset?.uri)throw Error('Файл не выбран');
+   if(asset.size&&asset.size>15*1024*1024)throw Error('Файл больше допустимых 15 МБ');
+   const envelope=JSON.parse(await FileSystem.readAsStringAsync(asset.uri));
+   const sha256=text=>Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256,text);
+   const preview=await restorePreview.previewRestore(store,envelope,sha256);
+   const incoming=await backup.validateBackup(envelope,sha256);
+   if(!Object.prototype.hasOwnProperty.call(incoming,'miAdaptive7')||!Object.prototype.hasOwnProperty.call(incoming,'miMobileCourse7'))
+    throw Error('В копии отсутствуют обязательные разделы учебного прогресса');
+   const changed=preview.namespaces.filter(x=>x.differs);
+   const detail='Файл: '+asset.name+'\n'+
+    'Завершённые уроки: '+preview.backup.lessonsCompleted+'\n'+
+    'Ответы заданий: '+preview.backup.taskResults+'\n'+
+    'Повторения слов: '+preview.backup.wordReviews+'\n'+
+    'События практики: '+preview.backup.journalEvents+'\n\n'+
+    (changed.length?'Будут заменены разделы: '+changed.map(x=>x.namespace).join(', '):'Содержимое совпадает с текущими данными')+
+    '\n\nПеред заменой приложение создаст и проверит локальную страховочную копию текущего состояния. HTML-прогресс не затрагивается.';
+   Alert.alert('Проверка резервной копии',detail,[
+    {text:'Отмена',style:'cancel'},
+    {text:'Создать копию и восстановить',style:'destructive',onPress:()=>{
+     (async()=>{
+      const previous=await Storage.getItem(KEY);
+      if(previous===null)throw Error('Не удалось прочитать текущее состояние для страховочной копии');
+      // Progress may have changed while the picker/confirmation was open. Never overwrite
+      // a newer profile using the stale React closure captured before the confirmation.
+      const latest=JSON.parse(previous);
+      backup.validateState(latest);
+      if(JSON.stringify(latest)!==JSON.stringify(store))
+       throw Error('Прогресс изменился после открытия копии. Импорт отменён без изменений. Открой восстановление ещё раз, чтобы увидеть актуальное сравнение.');
+      const latestIncoming=await backup.validateBackup(envelope,sha256);
+      const safety=await backup.makeBackup(latest,sha256);
+      const safetyUri=FileSystem.documentDirectory+'Mi_Espanol_before_restore_'+Date.now()+'.json';
+      await FileSystem.writeAsStringAsync(safetyUri,JSON.stringify(safety,null,2));
+      const savedSafety=JSON.parse(await FileSystem.readAsStringAsync(safetyUri));
+      await backup.validateBackup(savedSafety,sha256);
+      const next={...latest,miAdaptive7:latestIncoming.miAdaptive7,miMobileCourse7:latestIncoming.miMobileCourse7};
+      const ok=await save(next);
+      if(!ok){
+       try{
+        await Storage.setItem(KEY,previous);
+        const restored=await Storage.getItem(KEY);
+        if(restored!==previous)throw Error('Контрольное чтение после отката не совпало');
+        setStore(JSON.parse(previous));
+        Alert.alert('Восстановление отменено','Текущие данные возвращены из страховочной копии. Сам импорт не применён.');
+       }catch(rollbackError){
+        setLoadError('Не удалось подтвердить откат после ошибки восстановления: '+String(rollbackError.message||rollbackError));
+        Alert.alert('Требуется проверка данных','Не удалось подтвердить автоматический откат. Не закрывай приложение. Страховочная копия сохранена здесь: '+safetyUri);
+       }
+       return;
+      }
+      setNotice('Резервная копия восстановлена. Текущий прогресс предварительно сохранён в локальную страховочную копию.');
+      Alert.alert('Восстановление завершено','Данные импортированы после проверки контрольной суммы. Страховочная копия текущего состояния сохранена локально:\\n'+safetyUri);
+     })().catch(e=>Alert.alert('Восстановление не выполнено',String(e.message||e)));
+    }}
+   ]);
+  }catch(e){Alert.alert('Проверка резервной копии',String(e.message||e));}
+ }
  async function rateCard(remembered){
   try{const next=learning.updateCard(store,cardIndex,remembered);
    if(await save(next)){setCardRevealed(false);setCardIndex((cardIndex+1)%learning.COURSE.words.length);}
@@ -302,7 +389,8 @@ export default function App(){
    <Action secondary onPress={()=>{if(active){openLesson(active.lessonId);}else if(firstPending){startLesson(firstPending.id);}else setTab('lessons');}}>{active?'Продолжить текущий урок':firstPending?'Начать следующий урок':'Открыть уроки'}</Action>
   </View>
   <View style={s.stats}><SmallStat number={learning.COURSE.words.length} caption="слов в библиотеке"/><SmallStat number={learning.COURSE.lessons.length} caption="уроков A1–B2 опубликовано"/><SmallStat number={report.activeDays} caption="дней практики за 7 дней"/></View>
-  <Panel><Heading>Сегодня · {today()}</Heading><Note>Время — ориентир, а не обязательный норматив. Пропущенные занятия не считаются поражением.</Note>
+  <Panel><Heading>Быстрый доступ</Heading><View style={s.chips}>{chip('Алфавит',()=>{setLibraryMode('alphabet');setTab('grammar');})}{chip('Пройденные уроки',()=>setTab('progress'))}{chip('Грамматика',()=>{setLibraryMode('tables');setTab('grammar');})}{chip('Мои схемы',()=>{setLibraryMode('schemes');setTab('grammar');})}{chip('Словарь',()=>setTab('words'))}</View></Panel>
+   <Panel><Heading>Сегодня · {today()}</Heading><Note>Время — ориентир, а не обязательный норматив. Пропущенные занятия не считаются поражением.</Note>
    <View style={s.inline}><TextInput value={minutes} onChangeText={setMinutes} keyboardType="number-pad" accessibilityLabel="Доступные минуты" style={[s.input,{width:90}]}/><Action onPress={()=>{const n=Number(minutes);if(!Number.isInteger(n)||n<0||n>180)return Alert.alert('Время','Введите от 0 до 180 минут');save(bridge.setMinutes(store,n));}}>Сохранить</Action></View>
    <Note>Выделено: {profile.availableMinutes} минут · карточек к повторению: {nextWordReview(course)}</Note>
    <Text style={s.body}>Сегодня: записано {format(dailyPulse.actualMinutes)} мин из ориентировочных {dailyPulse.plannedMinutes} мин · {dailyPulse.wordsPracticed} слов в практике.</Text>
@@ -426,9 +514,9 @@ export default function App(){
      {!!grammarSearch.trim()&&<><Note>Найдено таблиц: {grammarMatches.length}{grammarMatches.length===25?' (первые 25)':''}</Note>{grammarMatches.length===0&&<Note>Совпадений не найдено. Попробуй другое слово или название правила.</Note>}
        {grammarMatches.map(hit=><Pressable key={hit.id} accessibilityRole="button" onPress={()=>{setSection(hit.sectionIndex);setTableIndex(hit.tableIndex);setGrammarSearch('');}} style={s.section}><Text style={s.h3}>{hit.title}</Text><Note>{hit.sectionTitle} · {hit.preview}</Note></Pressable>)}
      </>}
-     {!grammarSearch.trim()&&<View style={s.chips}>{learning.COURSE.atlas.map((a,i)=>chip((i+1)+'. '+a.title,()=>{setSection(i);setTableIndex(0);},i===section))}</View>}
+     {!grammarSearch.trim()&&<><View style={s.inline}><Text style={s.body}>Раздел: {grammar.title}</Text><Action secondary onPress={()=>setGrammarSectionsOpen(v=>!v)}>{grammarSectionsOpen?'Скрыть разделы':'Все разделы'}</Action></View>{grammarSectionsOpen&&<View style={s.chips}>{learning.COURSE.atlas.map((a,i)=>chip((i+1)+'. '+a.title,()=>{setSection(i);setTableIndex(0);setGrammarSectionsOpen(false);},i===section))}</View>}</>}
    </Panel>
-   <Panel><Heading>{grammar.title}</Heading><View style={s.chips}>{grammar.tables.map((t,i)=>chip(t.title,()=>setTableIndex(i),i===tableIndex))}</View>
+   <Panel><Heading>{grammar.title}</Heading><View style={s.inline}><Text style={s.body}>Таблица {tableIndex+1} из {grammar.tables.length}</Text><Action secondary onPress={()=>setGrammarTablesOpen(v=>!v)}>{grammarTablesOpen?'Скрыть список':'Все таблицы'}</Action></View>{grammarTablesOpen&&<View style={s.chips}>{grammar.tables.map((t,i)=>chip(t.title,()=>{setTableIndex(i);setGrammarTablesOpen(false);},i===tableIndex))}</View>}
     <Text style={s.h3}>{table.title}</Text><Note>Полная таблица прокручивается горизонтально, если не помещается на экран.</Note>
     <View style={s.inline}><Action secondary disabled={!libraryIndex.adjacent(section,tableIndex,-1)} onPress={()=>{const prev=libraryIndex.adjacent(section,tableIndex,-1);if(prev){setSection(prev.sectionIndex);setTableIndex(prev.tableIndex);}}}>← Предыдущая</Action><Action secondary disabled={!libraryIndex.adjacent(section,tableIndex,1)} onPress={()=>{const next=libraryIndex.adjacent(section,tableIndex,1);if(next){setSection(next.sectionIndex);setTableIndex(next.tableIndex);}}}>Следующая →</Action></View>
     <Action secondary onPress={()=>{setRecallEnabled(v=>!v);setRecallIndex(0);setRecallRevealed(false);}}>{recallEnabled?'Вернуться к полной таблице':'Тренировать формы · скрыть ответы'}</Action>
@@ -453,6 +541,8 @@ export default function App(){
       <View style={s.chips}>{sourceAcademy.schemes.map((sc,i)=>chip(sc.name,()=>{setSchemeIndex(i);setSchemeQuestion(0);setSchemeDraft('');setSchemeFeedback(null);},i===schemeIndex))}</View>
     </Panel>
     <Panel><Heading>{sourceAcademy.schemes[schemeIndex].name}</Heading>
+      <Note>Цветная карта памяти построена из цифровой схемы. Это учебная визуализация, а не факсимиле рукописного листа.</Note>
+      <SchemeMemoryMap scheme={sourceAcademy.schemes[schemeIndex]} index={schemeIndex}/>
       <Text style={s.body}>{sourceAcademy.schemes[schemeIndex].rule}</Text>
       <View style={s.table}>
         {(sourceAcademy.schemes[schemeIndex].rows||sourceAcademy.schemes[schemeIndex].forms||[]).map((r,i)=><View style={s.tableRow} key={i}><Text style={s.cell}>{String(r[0])}</Text><Text style={s.cell}>{String(r[1])}</Text></View>)}
@@ -504,8 +594,8 @@ export default function App(){
    {sourceGroup==='words'&&<Panel><Heading>Электронный словарь</Heading><Note>483 записи уже доступны во вкладке «Слова». Построчная проверка обеих рукописных страниц ещё не завершена.</Note><Action onPress={()=>setTab('words')}>Открыть электронный словарь</Action></Panel>}
   </>}
  </>;
- if(tab==='progress'&&settingsOpen)return <>
-  <Pressable accessibilityRole="button" onPress={()=>setSettingsOpen(false)}><Text style={s.back}>‹ Назад к прогрессу</Text></Pressable>
+ if(settingsOpen)return <>
+  <Pressable accessibilityRole="button" onPress={()=>setSettingsOpen(false)}><Text style={s.back}>‹ Вернуться в академию</Text></Pressable>
   <Text style={s.eyebrow}>PERSONALIZACIÓN</Text><Text style={s.title}>Настройки</Text>
   <Panel><Heading>Испанское произношение</Heading><Note>Выбранная скорость применяется к речи в уроках, словаре и речевых схемах и сохраняется отдельно от учебного прогресса.</Note><View style={s.chips}>{[[0.7,'Медленно'],[0.82,'Обычно'],[1,'Быстро']].map(([rate,label])=>chip(label,()=>saveVoiceRate(rate),voiceRate===rate))}</View><Note>Текущая скорость: {voiceRate}</Note><Action secondary onPress={()=>testVoice(false)}>🔊 Проверить автоматический голос</Action><Action secondary onPress={()=>testVoice(true)}>🔊 Проверить установленный Español</Action><Action secondary onPress={()=>testVoice(true,true)}>🔊 Сравнить аудиосессию приложения</Action>
    <Action secondary onPress={listVoices}>Выбрать испанский голос · {selectedVoiceId?'выбран':'автоматически'}</Action>
@@ -522,7 +612,7 @@ export default function App(){
    <Note>{voiceInventory}</Note><Note>{speechStatus}</Note></Panel>
   <Panel><Heading>Учебное время</Heading><Note>Ежедневный ориентир задаётся в разделе «Сегодня». Он не является обязательной нормой и не списывает пропущенные занятия.</Note><Action secondary onPress={()=>{setSettingsOpen(false);setTab('today');}}>Настроить учебное время</Action></Panel>
   <Panel><Heading>Библиотека и источники</Heading><Note>16 грамматических оригиналов, 7 личных конспектов, 2 словарных листа. Электронные материалы открываются отдельно от сканов.</Note><Action secondary onPress={()=>{setSettingsOpen(false);setLibraryMode('tables');setTab('grammar');}}>Открыть библиотеку</Action></Panel>
-  <Panel><Heading>Версия и данные</Heading><Note>Mi Español R7 · учебная сборка. Учебный прогресс хранится локально; автоматической синхронизации между HTML и Expo сейчас нет.</Note><Action onPress={exportNativeProgress}>Сохранить резервную копию JSON</Action><Note>Открытие системного меню не гарантирует, что файл действительно сохранён в «Файлы».</Note></Panel>
+  <Panel><Heading>Версия и данные</Heading><Note>Mi Español R7 · учебная сборка. Учебный прогресс хранится локально; автоматической синхронизации между HTML и Expo сейчас нет.</Note><Action onPress={exportNativeProgress}>Создать резервную копию JSON</Action><Action secondary onPress={importNativeProgress}>Восстановить из копии</Action><Note>Перед восстановлением файл проверяется, затем приложение создаёт и проверяет страховочную копию текущих данных. Контрольная сумма выявляет случайное повреждение, но не шифрует файл и не подтверждает отправителя. Храни копию в приватном месте. HTML-прогресс не затрагивается.</Note></Panel>
   <Panel><Heading>Дальнейшие настройки</Heading><Note>Светлая, тёмная и системная темы, размер текста, уменьшение анимации и подробные подсказки входят в утверждённый план, но пока не представлены как работающие переключатели.</Note></Panel>
  </>;
  if(tab==='progress')return <>
@@ -566,11 +656,11 @@ export default function App(){
     <Note>Ручная запись не повышает показатель проверенных знаний.</Note>
   </Panel>
   <Panel><Heading>Звук и произношение</Heading><Note>Для выбора другого голоса открой «Настройки и справка» выше, затем «Испанское произношение». Выбранный голос действует во всех учебных разделах.</Note><Action secondary onPress={()=>testVoice(false)}>🔊 Автоматический голос</Action><Action secondary onPress={()=>testVoice(true)}>🔊 Выбрать голос Español</Action><Note>{voiceInventory}</Note><Note>{speechStatus}</Note><Note>Проверь оба варианта при выключенном бесшумном режиме. Сообщение «завершено» не доказывает, что речь была слышна.</Note><Note>На физическом iPhone Expo Speech может не звучать, если включён бесшумный режим. Выключи его и проверь громкость мультимедиа. Проигрывание через голос устройства не заменяет запись диктора.</Note></Panel>
-  <Panel><Heading>Защита данных</Heading><Note>Нативный прогресс хранится локально и пока не синхронизируется с Web R6.</Note><Action onPress={exportNativeProgress}>Сохранить резервную копию JSON</Action><Note>После нажатия выбери «Сохранить в Файлы» в системном меню. Файл содержит учебную историю, поэтому храни его приватно. Импорт появится после отдельной проверки совместимости.</Note></Panel>
+  <Panel><Heading>Защита данных</Heading><Note>Нативный прогресс хранится локально и пока не синхронизируется с Web R6.</Note><Action onPress={exportNativeProgress}>Создать резервную копию JSON</Action><Action secondary onPress={importNativeProgress}>Восстановить из копии</Action><Note>Файл содержит учебную историю, поэтому храни его приватно. Перед импортом создаётся проверенная локальная страховочная копия; данные HTML не изменяются.</Note></Panel>
  </>;
  };
  return <View style={s.screen}><StatusBar style="dark"/><OriginalViewer visible={originalId!==null} initialId={originalId} onClose={()=>setOriginalId(null)}/><ScrollView key={tab+'-'+(lessonId||'')+'-'+(active?.step??'')} style={s.main} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
-   <BrandSignature/>{body()}{!!notice&&<Note>{notice}</Note>}
+   <View style={s.headerRow}><BrandSignature/><Pressable accessibilityRole="button" accessibilityLabel="Открыть настройки" onPress={()=>setSettingsOpen(true)} style={s.settingsEntry}><Text style={s.settingsEntryText}>Настройки</Text></Pressable></View>{body()}{!!notice&&<Note>{notice}</Note>}
    <Text style={s.footer}>Mi Español · Учись в удобном ритме</Text>
   </ScrollView>
   <View style={s.nav}>{NAV.map(([id,label])=><Pressable accessibilityRole="tab" accessibilityState={{selected:tab===id}} key={id} onPress={()=>{speechSerial.current++;Speech.stop().catch(()=>{});setTab(id);setSettingsOpen(false);setLessonId(null);setNotice('');}} style={[s.navItem,tab===id&&s.navSelected]}><Text numberOfLines={1} style={[s.navLabel,tab===id&&s.navTextSelected]}>{label}</Text></Pressable>)}</View>
@@ -580,7 +670,8 @@ const s=StyleSheet.create({
  screen:{flex:1,backgroundColor:colors.background},
  voiceList:{maxHeight:240},
  voiceChoice:{minHeight:46,paddingVertical:12,paddingHorizontal:10,borderBottomWidth:1,borderColor:colors.line},
- brandRow:{flexDirection:'row',alignItems:'center',gap:11,paddingBottom:8},
+ headerRow:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:10},settingsEntry:{paddingVertical:9,paddingHorizontal:12,borderRadius:12,backgroundColor:colors.sky},settingsEntryText:{fontSize:12,fontWeight:'700',color:colors.navy},
+  brandRow:{flexDirection:'row',alignItems:'center',gap:11,paddingBottom:8},
  brandSeal:{width:39,height:39,borderRadius:12,backgroundColor:colors.navy,justifyContent:'center',alignItems:'center'},
  brandLetter:{fontSize:25,fontWeight:'800',color:'#FFF8EA'},
  brandAccent:{fontSize:15,color:'#D2A65F',position:'absolute',top:0,right:6},
