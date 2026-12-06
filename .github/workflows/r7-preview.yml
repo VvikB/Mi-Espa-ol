@@ -1,7 +1,7 @@
 name: R7 preview and adaptive tests
 on:
   push:
-    branches: [r7-adaptive-learning]
+    branches: [r7-adaptive-learning, feature/r7-academy-integrated-ux]
   workflow_dispatch:
 
 jobs:
@@ -22,7 +22,7 @@ jobs:
           node --check src/adaptive/core.js
           node --check src/adaptive/bridge.js
           node --check src/adaptive/web.js
-          node --test tests/adaptive-core.test.cjs tests/adaptive-bridge.test.cjs tests/mobile-course.test.cjs tests/a2-01-course.test.cjs tests/a2-02-course.test.cjs tests/web-a2-course.test.cjs tests/native-backup.test.cjs tests/native-restore-preview.test.cjs tests/native-originals.test.cjs tests/native-alphabet.test.cjs tests/native-answer-quality.test.cjs tests/native-scheme-practice.test.cjs tests/native-scheme-sources.test.cjs tests/web-scheme-sources.test.cjs tests/native-audio-session.test.cjs tests/native-voice-picker.test.cjs tests/native-library-index.test.cjs tests/web-library-search.test.cjs tests/native-grammar-links.test.cjs tests/native-table-recall.test.cjs tests/web-grammar-practice.test.cjs tests/premium-visual.test.cjs tests/native-journey.test.cjs tests/native-feedback.test.cjs tests/web-study-save.test.cjs
+          node --test tests/adaptive-core.test.cjs tests/adaptive-bridge.test.cjs tests/mobile-course.test.cjs tests/a2-01-course.test.cjs tests/a2-02-course.test.cjs tests/web-a2-course.test.cjs tests/native-backup.test.cjs tests/native-restore-preview.test.cjs tests/native-originals.test.cjs tests/native-alphabet.test.cjs tests/native-answer-quality.test.cjs tests/native-scheme-practice.test.cjs tests/native-scheme-sources.test.cjs tests/web-scheme-sources.test.cjs tests/native-audio-session.test.cjs tests/native-voice-picker.test.cjs tests/native-library-index.test.cjs tests/web-library-search.test.cjs tests/native-grammar-links.test.cjs tests/native-table-recall.test.cjs tests/web-grammar-practice.test.cjs tests/premium-visual.test.cjs tests/native-journey.test.cjs tests/native-feedback.test.cjs tests/web-study-save.test.cjs tests/native-academy-integrated-ux.test.cjs
           python -m py_compile tools/build_r7_preview.py
       - name: Build browser preview preserving R6
         run: python tools/build_r7_preview.py
