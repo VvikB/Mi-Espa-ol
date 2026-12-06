@@ -1,7 +1,6 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const crypto=require('node:crypto');
-const bridge=require('../src/adaptive/bridge.js');
 const learning=require('../mobile/learning.js');
 const backup=require('../mobile/backup.js');
 const restore=require('../mobile/restore-preview.js');
